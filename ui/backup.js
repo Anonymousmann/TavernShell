@@ -311,6 +311,8 @@ export function init(api) {
     /** Change `S` in place, keep the old values, save, wait for the server, reload. */
     async function applyPlan(take, keepUndo) {  // keepUndo false = this IS the undo
         if (busy) return;
+        // Restoring reloads the page, which would throw away a reply that is being written: wait for it.
+        if (st.isBusy()) { st.whenIdle(() => applyPlan(take, keepUndo), 'your backup', 'Restoring'); return; }
         const keys = Object.keys(take);
         if (!keys.length) { message = { kind: 'error', text: 'There was nothing to restore in that file.' }; pending = null; render(); return; }
         setBusy(true, 'Restoring…');

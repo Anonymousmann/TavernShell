@@ -164,6 +164,12 @@ export function favoriteCharacters() {
 /** ST ignores a character switch while a reply is being written. ui/bg-reply.js sets this to hold the switch until the reply lands. */
 let deferWhileBusy = null;
 export const setDeferWhileBusy = (fn) => { deferWhileBusy = fn; };
+/** Run fn() now, or (if a reply is being written) right after it is saved. verb: 'Opening' | 'Importing' | 'Restoring'. Returns true when held. */
+export function whenIdle(fn, name, verb) {
+    if (!isGenerating() || !deferWhileBusy) { fn(); return false; }
+    deferWhileBusy(fn, name, verb);
+    return true;
+}
 export const openCharacter = (id) => {
     if (isGenerating() && deferWhileBusy) { deferWhileBusy(() => ctx().selectCharacterById(String(id), { switchMenu: false }), ctx().characters?.[id]?.name); return; }
     return ctx().selectCharacterById(String(id), { switchMenu: false });

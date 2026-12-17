@@ -468,10 +468,11 @@ function closeDetail() {
     setTimeout(done, 220);
 }
 
-async function doImport() {
-    const c = detail.current;
+async function doImport(held) {
+    const c = held || detail.current;
     if (!c?.data) return;
-    if (st.isBusy()) { st.notify('warning', 'Stop the reply that is generating, then import.'); return; }
+    // SillyTavern refuses imports while a reply is being written: hold the import until the reply is saved.
+    if (st.isBusy()) { st.whenIdle(() => doImport(c), c.name || 'this character', 'Importing'); return; }
     setImportState('busy');
     const before = new Set(st.allAvatarFiles());
     // ST shows its own "Character Created" toast; ours (with the picture) replaces it while Explore is open.

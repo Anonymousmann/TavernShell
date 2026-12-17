@@ -22,12 +22,15 @@ export function init(api) {
     box.setAttribute('aria-live', 'polite');
     box.innerHTML = `<button type="button" class="ts-bgr-main"><i class="fa-solid fa-comment-dots"></i><span class="ts-bgr-text"></span></button>
         <button type="button" class="ts-bgr-x" aria-label="Dismiss"><i class="fa-solid fa-xmark"></i></button>`;
-    document.body.appendChild(box);
+    document.documentElement.appendChild(box);
     const text = box.querySelector('.ts-bgr-text');
     const main = box.querySelector('.ts-bgr-main');
     const hide = () => { clearTimeout(hideTimer); box.hidden = true; ready = null; document.title = baseTitle; };
     const show = (msg, sticky) => {
         clearTimeout(hideTimer);
+        // The banner lives on <html> (outside <body>), so copy the skin's colours and font onto it.
+        const cs = getComputedStyle(document.body);
+        for (const v of ['--ts-accent', '--ts-bot-bubble', '--ts-bot-text', '--ts-font', '--ts-ease']) { const x = cs.getPropertyValue(v); if (x) box.style.setProperty(v, x); }
         text.textContent = msg;
         box.hidden = false;
         box.classList.remove('ts-bgr-in'); void box.offsetWidth; box.classList.add('ts-bgr-in');
@@ -51,10 +54,20 @@ export function init(api) {
         hide();
     });
 
-    st.setDeferWhileBusy((run, name) => {
-        pending = { run, name: name || 'that chat' };
-        show(`Opening ${pending.name} when the reply is finished · tap to cancel`, true);
+    st.setDeferWhileBusy((run, name, verb) => {
+        pending = { run, name: name || 'that chat', verb: verb || 'Opening' };
+        show(`${pending.verb} ${pending.name} when the reply is finished · tap to cancel`, true);
     });
+
+    // Taps on character cards in ST's own list never reach the adapter, so catch them here while a reply is being written.
+    document.addEventListener('click', (e) => {
+        if (!st.isGenerating()) return;
+        const card = e.target.closest?.('#rm_print_characters_block .character_select[data-chid]');
+        if (!card || card.classList.contains('character_select_selected')) return;
+        const id = card.getAttribute('data-chid');
+        e.preventDefault(); e.stopImmediatePropagation();
+        st.openCharacter(id);   // held by the adapter until the reply is saved
+    }, true);
 
     const on = (k, fn) => { try { st.on(k, fn); } catch { /* event missing in this ST */ } };
     on('GENERATION_STARTED', (type, _o, dry) => {
@@ -74,7 +87,7 @@ export function init(api) {
             }
             try { await p.run(); } catch (e) { console.warn('[TavernShell] held switch failed', e); }
             hide();
-            if (!stopped) show(`Reply from ${name} is saved in their chat`, false);
+            if (!stopped && p.verb === 'Opening') show(`Reply from ${name} is saved in their chat`, false);
             return;
         }
         if (stopped) return;
