@@ -1,0 +1,57 @@
+/* Dice (ui/dice.js). Sheet shell = the RPG sheet (.ts-rpg-* in ui/rpg-hud.css). */
+body.ts-on .ts-dice-body { display: flex; flex-direction: column; gap: 12px; }
+body.ts-on .ts-dice-body > * { flex: none; }
+body.ts-on .ts-dice-chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 2px 0; }
+body.ts-on .ts-dice-chips::-webkit-scrollbar { display: none; }
+body.ts-on .ts-dice-chip {
+    flex: none; min-width: 46px; height: 40px; padding: 0 12px; border-radius: 999px; border: 1px solid transparent;
+    background: color-mix(in srgb, var(--ts-hud-track) 55%, transparent); color: inherit; font: 600 13.5px var(--ts-font); cursor: pointer;
+    transition: transform 120ms var(--ts-ease), opacity 120ms;
+}
+body.ts-on .ts-dice-chip:active, body.ts-on .ts-dice-segb:active, body.ts-on .ts-dice-roll:active, body.ts-on .ts-dice-sb:active { transform: scale(.96); }
+body.ts-on .ts-dice-chip.ts-on, body.ts-on .ts-dice-segb.ts-on { background: var(--ts-accent); color: #fff; }
+body.ts-on .ts-dice-row { display: flex; align-items: center; justify-content: space-between; font-size: 13.5px; }
+body.ts-on .ts-dice-row.ts-dim { opacity: .5; }
+body.ts-on .ts-dice-step { display: flex; align-items: center; gap: 4px; border-radius: 999px; background: color-mix(in srgb, var(--ts-hud-track) 55%, transparent); }
+body.ts-on .ts-dice-sb {
+    width: 40px; height: 40px; border: 0; border-radius: 50%; background: transparent; color: inherit; font-size: 18px; cursor: pointer;
+    transition: transform 120ms var(--ts-ease), opacity 120ms;
+}
+body.ts-on .ts-dice-sb:disabled { opacity: .3; cursor: default; }
+body.ts-on .ts-dice-sv { min-width: 34px; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
+body.ts-on .ts-dice-seg { display: flex; padding: 3px; gap: 3px; border-radius: 999px; background: color-mix(in srgb, var(--ts-hud-track) 55%, transparent); }
+body.ts-on .ts-dice-seg[hidden] { display: none; }
+body.ts-on .ts-dice-segb {
+    flex: 1; min-width: 0; height: 36px; border: 0; border-radius: 999px; background: transparent; color: inherit;
+    font: 500 12.5px var(--ts-font); cursor: pointer; transition: transform 120ms var(--ts-ease);
+}
+body.ts-on .ts-dice-roll {
+    height: 44px; border: 0; border-radius: 999px; background: var(--ts-accent); color: #fff; font: 600 15px var(--ts-font);
+    display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; transition: transform 120ms var(--ts-ease);
+}
+body.ts-on .ts-dice-result { text-align: center; padding: 10px 0 2px; min-height: 104px; border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+body.ts-on .ts-dice-total { font-size: 56px; line-height: 1.05; font-weight: 700; font-variant-numeric: tabular-nums; }
+body.ts-on .ts-dice-what { font-size: 12.5px; opacity: .6; margin-top: 2px; }
+body.ts-on .ts-dice-break { font-size: 14.5px; margin-top: 6px; font-variant-numeric: tabular-nums; }
+body.ts-on .ts-dice-drop { text-decoration: line-through; opacity: .45; }
+body.ts-on .ts-dice-nat { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 2px; }
+body.ts-on .ts-dice-result.ts-nat20 { color: var(--ts-accent); box-shadow: 0 0 22px color-mix(in srgb, var(--ts-accent) 45%, transparent); background: color-mix(in srgb, var(--ts-accent) 10%, transparent); }
+body.ts-on .ts-dice-result.ts-nat1 { color: var(--ts-hud-hp); background: color-mix(in srgb, var(--ts-hud-hp) 10%, transparent); }
+body.ts-on .ts-dice-result.ts-pop .ts-dice-total { animation: ts-dice-pop 260ms var(--ts-ease); }
+@keyframes ts-dice-pop { from { transform: scale(.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+body.ts-on .ts-dice-acts { display: flex; gap: 8px; }
+body.ts-on .ts-dice-acts[hidden], body.ts-on .ts-dice-histhead[hidden] { display: none; }
+body.ts-on .ts-dice-add, body.ts-on .ts-dice-send {
+    flex: 1; height: 42px; border-radius: 999px; font: 600 14px var(--ts-font); cursor: pointer; color: inherit;
+    border: 1px solid color-mix(in srgb, var(--ts-accent) 55%, transparent); background: transparent;
+}
+body.ts-on .ts-dice-send { background: var(--ts-accent); color: #fff; border-color: transparent; }
+body.ts-on .ts-dice-histhead { display: flex; align-items: center; justify-content: space-between; font-size: 12px; opacity: .6; margin-top: 4px; }
+body.ts-on .ts-dice-clear { min-height: 36px; padding: 0 8px; border: 0; background: transparent; color: inherit; font-size: 12px; cursor: pointer; }
+body.ts-on .ts-dice-hist { display: flex; flex-direction: column; gap: 2px; }
+body.ts-on .ts-dice-hrow { display: flex; justify-content: space-between; padding: 6px 4px; font-size: 13px; opacity: .7; }
+@media (prefers-reduced-motion: reduce) {
+    body.ts-on .ts-dice-result.ts-pop .ts-dice-total { animation: ts-dice-fade 200ms linear; }
+    @keyframes ts-dice-fade { from { opacity: 0; } to { opacity: 1; } }
+    body.ts-on .ts-dice-chip:active, body.ts-on .ts-dice-segb:active, body.ts-on .ts-dice-roll:active, body.ts-on .ts-dice-sb:active { transform: none; }
+}

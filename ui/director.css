@@ -1,0 +1,51 @@
+/* Director (ui/director.js). Sheet shell = the RPG sheet (.ts-rpg-* in ui/rpg-hud.css). */
+body.ts-on .ts-dir-ta {
+    display: block; width: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: 13px; resize: none;
+    font: 14px/1.4 var(--ts-font); color: var(--ts-hud-text); outline: none;
+    background: color-mix(in srgb, var(--ts-hud-track) 55%, transparent);
+    border: 1px solid color-mix(in srgb, var(--ts-hud-text) 12%, transparent);
+}
+body.ts-on .ts-dir-ta:focus { border-color: color-mix(in srgb, var(--ts-accent) 60%, transparent); }
+body.ts-on .ts-dir-ta::placeholder { color: var(--ts-hud-text); opacity: .5; }
+body.ts-on .ts-dir-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 12px; }
+body.ts-on .ts-dir-chip, body.ts-on .ts-dir-seg button, body.ts-on .ts-dir-btns button {
+    font: 600 13px/1 var(--ts-font); color: var(--ts-hud-text); cursor: pointer; -webkit-tap-highlight-color: transparent;
+    transition: transform 120ms var(--ts-ease), opacity 120ms, background-color 120ms;
+}
+body.ts-on .ts-dir-chip {
+    height: 34px; padding: 0 13px; border: 0; border-radius: 999px;
+    background: color-mix(in srgb, var(--ts-hud-track) 60%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ts-accent) 28%, transparent);
+}
+body.ts-on .ts-dir-chip:active, body.ts-on .ts-dir-btns button:active { transform: scale(.96); }
+body.ts-on .ts-dir-seg { display: flex; gap: 4px; padding: 3px; border-radius: 12px; background: color-mix(in srgb, var(--ts-hud-track) 60%, transparent); }
+body.ts-on .ts-dir-seg button { flex: 1; height: 34px; padding: 0 6px; border: 0; border-radius: 9px; background: transparent; opacity: .6; font-size: 12.5px; }
+body.ts-on .ts-dir-seg button.on { opacity: 1; background: var(--ts-hud-bg); box-shadow: 0 1px 4px rgba(0, 0, 0, .3), inset 0 0 0 1px color-mix(in srgb, var(--ts-accent) 45%, transparent); }
+body.ts-on .ts-dir-btns { display: flex; gap: 8px; margin-top: 14px; }
+body.ts-on .ts-dir-btns button { height: 40px; padding: 0 14px; border: 0; border-radius: 999px; background: transparent; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ts-hud-text) 25%, transparent); }
+body.ts-on .ts-dir-btns button[hidden] { display: none; }
+body.ts-on .ts-dir-btns .ts-dir-go {
+    flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 7px; box-shadow: none;
+    background: var(--ts-accent); color: var(--ts-send-icon, var(--ts-drawer-bg));
+}
+
+/* the "Directing" strip above the message box */
+body.ts-on #ts-dir {
+    display: flex; align-items: center; gap: 2px; margin: 6px 12px 0; padding: 0 2px 0 12px; min-height: 40px; box-sizing: border-box;
+    border-radius: 14px; color: var(--ts-input-text);
+    background: color-mix(in srgb, var(--ts-accent) 14%, var(--ts-input-bg));
+    border: 1px solid color-mix(in srgb, var(--ts-accent) 40%, transparent);
+}
+body.ts-on #ts-dir[hidden] { display: none; }
+body.ts-on #ts-dir .ts-dir-open {
+    flex: 1; min-width: 0; height: 38px; display: flex; align-items: center; gap: 8px; padding: 0; border: 0; background: transparent;
+    color: inherit; font: 500 13px/1.2 var(--ts-font); text-align: left; cursor: pointer;
+}
+body.ts-on #ts-dir .ts-dir-open i { flex: none; font-size: 12px; color: var(--ts-accent); }
+body.ts-on #ts-dir .ts-dir-lbl { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.ts-on #ts-dir .ts-dir-x {
+    flex: none; width: 40px; height: 38px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%;
+    background: transparent; color: inherit; font-size: 14px; opacity: .8; cursor: pointer;
+}
+body.ts-on #ts-dir .ts-dir-x:active { opacity: .5; }
+body.ts-on.ts-skin-halo #ts-dir { margin: 4px 10px 0; min-height: 40px; border-radius: 20px; }

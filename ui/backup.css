@@ -1,0 +1,42 @@
+/* Backup and restore (ui/backup.js). Sheet shell = the RPG sheet (.ts-rpg-* in ui/rpg-hud.css). */
+body.ts-on .ts-bk-body { display: flex; flex-direction: column; gap: 12px; }
+body.ts-on .ts-bk-block {
+    display: flex; flex-direction: column; gap: 8px; padding: 12px 14px 14px; border-radius: 14px;
+    background: color-mix(in srgb, var(--ts-hud-track) 40%, transparent);
+}
+body.ts-on .ts-bk-h { margin: 0; font-size: 14px; font-weight: 700; letter-spacing: -.005em; }
+body.ts-on .ts-bk-p { margin: 0; font-size: 13px; line-height: 1.4; opacity: .8; }
+body.ts-on .ts-bk-soft { margin: 0; font-size: 12.5px; line-height: 1.35; color: var(--ts-accent); }
+body.ts-on .ts-bk-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 2px; }
+body.ts-on .ts-bk-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; box-sizing: border-box;
+    min-height: 40px; padding: 0 18px; margin: 0; border-radius: 20px; cursor: pointer;
+    font: 600 13.5px/1 var(--ts-font); -webkit-tap-highlight-color: transparent;
+    border: 1px solid color-mix(in srgb, var(--ts-hud-text) 16%, transparent);
+    background: transparent; color: var(--ts-hud-text);
+    transition: transform 120ms var(--ts-ease), opacity 120ms;
+}
+body.ts-on .ts-bk-btn i { font-size: 12.5px; }
+body.ts-on .ts-bk-btn:active { transform: scale(.96); }
+body.ts-on .ts-bk-btn:disabled { opacity: .5; pointer-events: none; }
+body.ts-on .ts-bk-primary { background: var(--ts-accent); border-color: var(--ts-accent); color: var(--ts-send-icon); }
+body.ts-on .ts-bk-card {
+    display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 12px;
+    background: var(--ts-hud-bg); border: 1px solid color-mix(in srgb, var(--ts-accent) 40%, transparent);
+}
+body.ts-on .ts-bk-card-t { font-size: 13.5px; line-height: 1.3; overflow-wrap: anywhere; }
+body.ts-on .ts-bk-list { margin: 0; padding: 0 0 0 18px; display: flex; flex-direction: column; gap: 3px; font-size: 13px; line-height: 1.35; }
+body.ts-on .ts-bk-list li { overflow-wrap: anywhere; }
+body.ts-on .ts-bk-ign { color: var(--ts-hud-food); }
+body.ts-on .ts-bk-msg { margin: 0; font-size: 13px; line-height: 1.35; }
+body.ts-on .ts-bk-err { color: var(--ts-hud-hp); }
+body.ts-on .ts-bk-ok { color: var(--ts-hud-stamina); }
+body.ts-on .ts-bk-note { margin: 2px 4px 0; font-size: 12px; line-height: 1.4; opacity: .65; }
+@media (prefers-reduced-motion: reduce) {
+    body.ts-on .ts-bk-btn { transition: opacity 120ms; }
+    body.ts-on .ts-bk-btn:active { transform: none; opacity: .7; }
+}
+/* Studio / Halo: softer, rounder blocks to match their sheets */
+body.ts-on.ts-skin-studio .ts-bk-block { background: color-mix(in srgb, var(--ts-hud-track) 32%, transparent); }
+body.ts-on.ts-skin-halo .ts-bk-block { border-radius: 18px; background: color-mix(in srgb, var(--ts-hud-track) 34%, transparent); }
+body.ts-on.ts-skin-halo .ts-bk-primary { box-shadow: 0 0 14px color-mix(in srgb, var(--ts-accent) 45%, transparent); }

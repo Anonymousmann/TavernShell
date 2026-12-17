@@ -1,0 +1,27 @@
+/* Ideas (ui/ideas.js). Sheet shell = the RPG sheet (.ts-rpg-* in ui/rpg-hud.css). */
+body.ts-on .ts-ideas-body { display: flex; flex-direction: column; gap: 9px; }
+body.ts-on .ts-ideas-wait, body.ts-on .ts-ideas-msg { margin: 2px 2px 2px; font-size: 13px; line-height: 1.4; opacity: .7; }
+body.ts-on .ts-idea-sk { height: 62px; border-radius: 14px; background: color-mix(in srgb, var(--ts-hud-track) 55%, transparent); animation: ts-idea-pulse 1.1s ease-in-out infinite alternate; }
+body.ts-on .ts-idea-sk:nth-of-type(2) { animation-delay: .15s; }
+body.ts-on .ts-idea-sk:nth-of-type(3) { animation-delay: .3s; }
+@keyframes ts-idea-pulse { from { opacity: .35; } to { opacity: 1; } }
+body.ts-on .ts-idea {
+    display: flex; flex-direction: column; gap: 9px; padding: 11px 12px; border-radius: 14px;
+    background: color-mix(in srgb, var(--ts-hud-track) 45%, transparent);
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ts-hud-text) 6%, transparent);
+}
+body.ts-on .ts-idea-text { margin: 0; font-size: 14px; line-height: 1.4; overflow-wrap: anywhere; }
+body.ts-on .ts-idea-row { display: flex; gap: 8px; }
+body.ts-on .ts-idea-use, body.ts-on .ts-idea-dir, body.ts-on .ts-ideas-btn {
+    height: 38px; padding: 0 14px; border: 0; border-radius: 999px; cursor: pointer; -webkit-tap-highlight-color: transparent;
+    font: 600 12.5px/1 var(--ts-font); color: var(--ts-hud-text); background: transparent;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ts-hud-text) 25%, transparent);
+    transition: transform 120ms var(--ts-ease), opacity 120ms;
+}
+body.ts-on .ts-idea-use { background: var(--ts-accent); box-shadow: none; color: var(--ts-send-icon, var(--ts-drawer-bg)); }
+body.ts-on .ts-idea-use:active, body.ts-on .ts-idea-dir:active, body.ts-on .ts-ideas-btn:active { transform: scale(.96); }
+body.ts-on .ts-ideas-btn { align-self: center; height: 40px; margin-top: 2px; }
+@media (prefers-reduced-motion: reduce) {
+    body.ts-on .ts-idea-sk { animation: none; opacity: .7; }
+    body.ts-on .ts-idea-use:active, body.ts-on .ts-idea-dir:active, body.ts-on .ts-ideas-btn:active { transform: none; }
+}

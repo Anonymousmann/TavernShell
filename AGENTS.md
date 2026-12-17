@@ -11,7 +11,7 @@ The owner is not a coder: they paste code and test on an Android phone (Termux +
 ## Hard rules
 1. **Never edit SillyTavern's own files.** Only files inside this extension folder.
 2. **Reuse, don't copy.** Click or restyle ST's real elements. Never clone ST controls, never remove ST elements from the page (hiding them with CSS is fine).
-3. **One door.** Only `core/adapter.js` may use ST's element IDs or internal functions. Everything else calls the adapter. If ST renames something, only the adapter changes.
+3. **One door.** Only `core/adapter.js` and the `core/adapter-*.js` files beside it (one per feature, e.g. adapter-tags.js, adapter-backup.js) may use ST's element IDs or internal functions. Everything else calls the adapter. If ST renames something, only the adapter changes.
 4. **Classic mode must stay untouched.** Every CSS rule starts with `body.ts-on`. In JS, if `api.active` is false, do nothing. Only exception: the loading screen (core/boot-css.js, ui/boot.js), which runs before TavernShell; it writes an empty file when TavernShell is off.
 5. **One colour token = one kind of place.** Use only `var(--ts-<token>)` from `core/tokens.js`. Never reuse a token for a different part (e.g. never use `--ts-user-bubble` for a panel). New part that needs its own colour = add a new token to `core/tokens.js` AND to the token table in THEME_GUIDE.md.
 6. **Avatar shapes apply only to avatars** (`img.ts-avatar` inside `.ts-avatar-wrap`). Never mask/clip backgrounds or anything else.

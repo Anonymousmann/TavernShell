@@ -736,5 +736,177 @@ export function onceCharPageToggled(fn) {
 export const topbarAvatarEl = () => document.querySelector('#ts-topbar .ts-tb-avatar');
 export const chatScrollerEl = () => $id('chat');
 
+// ---------- Director / Ideas (v0.5.0) ----------
+/** The AI writes its next reply now (ST's own send button with an empty box: no new user message). False while a reply is running. */
+export function replyNow() {
+    if (isGenerating()) return false;
+    return click('#send_but');
+}
+/** Name of the character (or group) the open chat is with. */
+export const charName = () => ctx().name2 || '';
+// ---------- Dice (v0.5.0) ----------
+/** Add text to what is already in the message box (a space/newline first when it is not empty). Returns the new text, or null. */
+export function appendToComposer(text) {
+    const ta = $id('send_textarea');
+    if (!ta) return null;
+    const cur = ta.value;
+    ta.value = cur && cur.trim() ? cur.replace(/\s+$/, '') + (cur.includes('\n') ? '\n' : ' ') + text : text;
+    ta.dispatchEvent(new Event('input', { bubbles: true }));
+    return ta.value;
+}
+// ---------- Recap (v0.5.0) ----------
+/** The saved recap of the open chat: { text, upto, at, send } or null (chat file key 'ts_recap'). */
+export function recap() {
+    const v = chatMeta('ts_recap');
+    return v && typeof v.text === 'string' && v.text ? v : null;
+}
+export function setRecap(value) { return setChatMeta('ts_recap', value || null); }
+/** Plain text of the open chat for the AI to summarise: messages from index `from` on, hidden/system ones skipped,
+ *  code blocks and "thinking" blocks removed, each message cut to `perMsg` chars, newest kept when over `maxChars`.
+ *  Returns { text, total (messages in the chat), used (messages in the text) }. */
+export function chatTranscript({ from = 0, perMsg = 600, maxChars = 6000 } = {}) {
+    const chat = ctx().chat || [];
+    const strip = (s) => String(s || '')
+        .replace(/<(think|thinking|thought)>[\s\S]*?(<\/\1>|$)/gi, ' ')
+        .replace(/```[\s\S]*?(```|$)/g, ' ')
+        .replace(/\s+/g, ' ').trim();
+    const lines = [];
+    for (let i = Math.max(0, from); i < chat.length; i++) {
+        const m = chat[i];
+        if (!m || m.is_system) continue;
+        let t = strip(m.mes);
+        if (!t) continue;
+        if (t.length > perMsg) t = t.slice(0, perMsg).replace(/\s+\S*$/, '') + '…';
+        lines.push(`${m.name || (m.is_user ? 'User' : 'Character')}: ${t}`);
+    }
+    const out = [];
+    let len = 0;
+    for (let i = lines.length - 1; i >= 0; i--) {
+        if (len + lines[i].length + 1 > maxChars && out.length) break;
+        out.unshift(lines[i].slice(0, maxChars)); len += lines[i].length + 1;
+    }
+    return { text: out.join('\n'), total: chat.length, used: out.length };
+}
+// ---------- Chat search, bookmarks, backup (v0.4.2) ----------
+const post = (url, body) => fetch(url, { method: 'POST', headers: ctx().getRequestHeaders(), body: JSON.stringify(body) });
+/** Every character: { id (index in ST's list), avatar (file name), name }. */
+export function allCharacters() {
+    return (ctx().characters || []).map((c, id) => ({ id, avatar: c.avatar, name: c.name || '' })).filter((c) => c.avatar);
+}
+/** Every group: { id, name, chats: [chat ids] }. */
+export function allGroups() {
+    return (ctx().groups || []).map((g) => ({ id: g.id, name: g.name || 'Group', chats: Array.isArray(g.chats) ? g.chats : [] }));
+}
+/** Which chat is open: { kind: 'char'|'group', avatar, groupId, file, name } or null (home screen). */
+export function currentChatRef() {
+    const c = ctx();
+    const file = c.chatId || '';
+    if (c.groupId) { const g = (c.groups || []).find((x) => x.id === c.groupId); return { kind: 'group', avatar: '', groupId: c.groupId, file, name: g?.name || 'Group' }; }
+    const ch = c.characters?.[c.characterId];
+    if (!ch || !file) return null;
+    return { kind: 'char', avatar: ch.avatar, groupId: '', file, name: ch.name || '' };
+}
+/** ST's own chat search for one character or group. Returns [{ file_name, file_size, message_count, last_mes, preview_message }]. */
+export async function searchChatFiles(query, { avatar = '', groupId = '' } = {}) {
+    const r = await post('/api/chats/search', groupId ? { query, group_id: groupId } : { query, avatar_url: avatar });
+    if (!r.ok) return [];
+    const j = await r.json().catch(() => []);
+    return Array.isArray(j) ? j : [];
+}
+/** All messages of one saved chat (without the first metadata line): [{ name, is_user, mes, send_date }]. */
+export async function loadChatMessages({ avatar = '', groupId = '', file = '', name = '' }) {
+    const r = groupId
+        ? await post('/api/chats/group/get', { id: file })
+        : await post('/api/chats/get', { ch_name: name, file_name: file, avatar_url: avatar });
+    if (!r.ok) return [];
+    const j = await r.json().catch(() => []);
+    return Array.isArray(j) ? j.filter((m) => m && typeof m.mes === 'string') : [];
+}
+/** Open a saved chat (and its character or group). Resolves true when it is open. */
+export async function openSavedChat({ kind = 'char', avatar = '', groupId = '', file = '' }) {
+    const c = ctx();
+    const cur = currentChatRef();
+    if (cur && cur.file === file && (kind === 'group' ? cur.groupId === groupId : cur.avatar === avatar)) return true;
+    if (kind === 'group') {
+        await c.openGroupChat(groupId, file);
+        return true;
+    }
+    const id = (c.characters || []).findIndex((x) => x.avatar === avatar);
+    if (id < 0) return false;
+    if (String(c.characterId) !== String(id)) await c.selectCharacterById(String(id), { switchMenu: false });
+    if (ctx().chatId !== file) await ctx().openCharacterChat(file);
+    return true;
+}
+/** Index of the message in the open chat with this send_date (fallback: the saved index when it still points at a message with the same start of text). */
+export function findMessageIndex(sendDate, fallbackIdx = -1) {
+    const chat = ctx().chat || [];
+    const i = sendDate == null || sendDate === '' ? -1 : chat.findIndex((m) => String(m.send_date) === String(sendDate));
+    if (i >= 0) return i;
+    return fallbackIdx >= 0 && fallbackIdx < chat.length ? fallbackIdx : -1;
+}
+/** Scroll the open chat to message #idx (loads older messages when needed) and flash it. Returns true when found. */
+export async function jumpToMessage(idx) {
+    const chat = ctx().chat || [];
+    if (idx < 0 || idx >= chat.length) return false;
+    try { await ctx().executeSlashCommandsWithOptions(`/chat-jump ${idx}`, { handleParserErrors: false, handleExecutionErrors: false }); } catch { /* fall through */ }
+    return !!document.querySelector(`#chat .mes[mesid="${idx}"]`);
+}
+/** Download a text file from the page (a real save to the phone's Downloads). */
+export function downloadTextFile(name, text, mime = 'application/json') {
+    const url = URL.createObjectURL(new Blob([text], { type: mime }));
+    const a = Object.assign(document.createElement('a'), { href: url, download: name });
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+
 // Tags and folders (ui/library-tags.js)
 export * from "./adapter-tags.js";
+
+// ---------- Long chats (v0.5.0, ui/long-chat.js) ----------
+/** ST's own "Message limit" (how many messages a chat shows at first; 0 = all). */
+export function messageLimit() {
+    const v = Number($id('chat_truncation')?.value);
+    return Number.isFinite(v) ? v : null;
+}
+/** Sets ST's Message limit through its own slider (ST saves it like a drag). */
+export function setMessageLimit(n) {
+    const e = $id('chat_truncation');
+    if (!e) return false;
+    if (Number(e.value) === n) return true;
+    e.value = String(n);
+    e.dispatchEvent(new Event('input', { bubbles: true }));
+    return true;
+}
+/** True while ST has older messages it has not drawn yet (its "Show more messages" button exists). */
+export const hasOlderMessages = () => !!$id('show_more_messages');
+/** Taps ST's own "Show more messages"; resolves when ST has added them (or after ms). */
+export function showOlderMessages(ms = 3000) {
+    const btn = $id('show_more_messages');
+    if (!btn) return Promise.resolve(false);
+    return new Promise((resolve) => {
+        const c = ctx();
+        const type = c.eventTypes.MORE_MESSAGES_LOADED;
+        const done = (v) => { clearTimeout(t); c.eventSource.removeListener?.(type, h); resolve(v); };
+        const h = () => done(true);
+        const t = setTimeout(() => done(false), ms);
+        c.eventSource.on(type, h);
+        btn.click();
+    });
+}
+/** Removes the drawn messages above the newest `keep` (ST keeps them in its chat array; they come back through
+ * "Show more messages"). Returns how many were removed. Does nothing while a message is being edited. */
+export function dropOldDrawnMessages(keep) {
+    const chat = $id('chat');
+    if (!chat || chat.querySelector('.edit_textarea')) return 0;
+    const mes = chat.querySelectorAll(':scope > .mes');
+    const cut = mes.length - keep;
+    if (cut <= 0) return 0;
+    for (let i = 0; i < cut; i++) mes[i].remove();
+    if (!$id('show_more_messages')) {
+        const b = document.createElement('div');
+        b.id = 'show_more_messages';
+        b.textContent = 'Show more messages';
+        chat.prepend(b);
+    }
+    return cut;
+}

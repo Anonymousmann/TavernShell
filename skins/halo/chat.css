@@ -136,7 +136,7 @@ body.ts-on.ts-skin-halo #chat .ts-gen-status {
 }
 body.ts-on.ts-skin-halo #chat .ts-gen-status[data-state="failed"] { border-radius: 18px; }
 
-/* ---------- Composer: ONE capsule [✦ | text | send]. ✦ opens the actions as a row of chips above it ---------- */
+/* ---------- Composer: ONE capsule [✦ | text | send]. ✦ opens the actions as a vertical list above it ---------- */
 body.ts-on.ts-skin-halo #form_sheld {
     border-top: 0; background: linear-gradient(transparent, var(--ts-bg) 38%);
 }
@@ -177,23 +177,25 @@ body.ts-on.ts-skin-halo #ts-send:not(.ts-stop)::before {
 }
 body.ts-on.ts-skin-halo #ts-send.ts-stop { box-shadow: none; }
 
-/* Action chips: the composer's menu (ui/composer.js #ts-menu) laid out as one sideways-scrolling row. */
+/* Actions: the composer's menu (ui/composer.js #ts-menu) as a slim vertical list above ✦ (owner, 2026-12-17: the chip row used too much space). */
 body.ts-on.ts-skin-halo #ts-menu {
-    left: 0; right: 0; bottom: 100%; min-width: 0; max-width: none;
-    display: flex; gap: 6px; padding: 0 12px 8px; overflow-x: auto; scrollbar-width: none;
-    background: transparent; border: 0; border-radius: 0; box-shadow: none;
-    transform-origin: 50% 100%;
+    left: 12px; right: auto; bottom: calc(100% - 2px); min-width: 188px; max-width: min(260px, calc(100vw - 24px));
+    display: flex; flex-direction: column; gap: 1px; padding: 5px;
+    border: 1px solid transparent; border-radius: 18px;
+    background: linear-gradient(var(--th-s1), var(--th-s1)) padding-box, var(--th-edge);
+    box-shadow: 0 10px 28px -10px rgba(0, 0, 0, .6);
+    max-height: min(58dvh, 440px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none;
+    transform-origin: 20px calc(100% + 22px);
 }
-body.ts-on.ts-skin-halo #ts-menu::-webkit-scrollbar { display: none; }
-@starting-style { body.ts-on.ts-skin-halo #ts-menu { opacity: 0; transform: translateY(10px); } }
-body.ts-on.ts-skin-halo #ts-menu[hidden] { display: none; opacity: 0; transform: translateY(10px); }
+@starting-style { body.ts-on.ts-skin-halo #ts-menu { opacity: 0; transform: translateY(8px) scale(.92); } }
+body.ts-on.ts-skin-halo #ts-menu[hidden] { display: none; opacity: 0; transform: translateY(8px) scale(.92); }
 body.ts-on.ts-skin-halo .ts-menu-item {
-    flex: none; width: auto; height: 32px; gap: 7px; padding: 0 13px; border-radius: 999px;
-    background: var(--th-s1); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14);
-    font: 500 13px/1 var(--ts-font); white-space: nowrap;
+    width: 100%; height: 36px; gap: 11px; padding: 0 12px; border-radius: 13px;
+    background: transparent; box-shadow: none;
+    font: 500 14px/1 var(--ts-font); white-space: nowrap;
 }
 body.ts-on.ts-skin-halo .ts-menu-item[hidden] { display: none; }
-body.ts-on.ts-skin-halo .ts-menu-item i { width: auto; font-size: 12.5px; color: var(--ts-accent); opacity: 1; }
+body.ts-on.ts-skin-halo .ts-menu-item i { width: 18px; text-align: center; font-size: 13.5px; color: var(--ts-accent); opacity: 1; }
 body.ts-on.ts-skin-halo .ts-menu-item:hover,
 body.ts-on.ts-skin-halo .ts-menu-item:focus-visible,
 body.ts-on.ts-skin-halo .ts-menu-item:active { background: color-mix(in srgb, var(--ts-accent) 16%, var(--th-s1)); }

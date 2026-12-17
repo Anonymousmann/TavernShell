@@ -6,6 +6,7 @@ export function init({ settings, save, active }) {
     btn.title = active ? 'Switch to Classic ST' : 'Switch to TavernShell';
     btn.textContent = active ? 'Classic' : 'Turn on TavernShell';
     btn.addEventListener('click', () => {
+        if (active) document.dispatchEvent(new CustomEvent('ts:leaving'));  // modules give ST's own settings back
         settings.enabled = !active;
         save();
         btn.textContent = 'Switching…';

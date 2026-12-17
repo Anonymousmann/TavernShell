@@ -3,6 +3,7 @@
 const ROWS = [
     { id: 'explore', icon: 'fa-compass', label: 'Explore characters', sub: 'Browse your library on the laptop' },
     { id: 'themes', icon: 'fa-palette', label: 'Themes and look', sub: 'Colors, bubbles, avatar shape' },
+    { id: 'look', ev: 'ts:open-look', icon: 'fa-swatchbook', label: 'Switch look (live)', sub: 'Original, Studio or Halo: tap to try' },
     { id: 'sys-settings-button', icon: 'fa-plug', label: 'API connections', sub: 'Choose the AI service and key' },
     { id: 'ai-config-button', icon: 'fa-sliders', label: 'AI response settings', sub: 'Presets, temperature, length' },
     { id: 'advanced-formatting-button', icon: 'fa-font', label: 'Advanced formatting', sub: 'Prompt format and templates' },
@@ -11,6 +12,9 @@ const ROWS = [
     { id: 'backgrounds-button', icon: 'fa-panorama', label: 'Backgrounds', sub: 'Pick a chat background' },
     { id: 'extensions-settings-button', icon: 'fa-cubes', label: 'Extensions', sub: 'Manage add-ons' },
     { id: 'persona-management-button', icon: 'fa-face-smile', label: 'Persona', sub: 'Who you are in the chat' },
+    { id: 'search', ev: 'ts:search-chats', icon: 'fa-magnifying-glass', label: 'Search chats', sub: 'Find words in all your old chats' },
+    { id: 'bookmarks', ev: 'ts:bookmarks', icon: 'fa-bookmark', label: 'Bookmarks', sub: 'Saved messages, tap to jump back' },
+    { id: 'backup', ev: 'ts:backup', icon: 'fa-box-archive', label: 'Backup and restore', sub: 'Save TavernShell settings to one file' },
     { id: 'characters', icon: 'fa-address-book', label: 'Characters', sub: 'Browse and create characters' },
     { id: 'classic', icon: 'fa-clock-rotate-left', label: 'Switch to Classic ST', sub: 'Normal SillyTavern look, one tap to return' },
 ];
@@ -69,7 +73,9 @@ export function init(api) {
             const id = row.dataset.target;
             closeHub(true);
             setTimeout(() => {
-                if (id === 'themes') doc.dispatchEvent(new CustomEvent('ts:open-themes'));
+                const ev = ROWS.find((r) => r.id === id)?.ev;
+                if (ev) doc.dispatchEvent(new CustomEvent(ev));
+                else if (id === 'themes') doc.dispatchEvent(new CustomEvent('ts:open-themes'));
                 else if (id === 'explore') doc.dispatchEvent(new CustomEvent('ts:open-explore'));
                 else if (id === 'characters') st.openCharacterList();
                 else if (id === 'classic') doc.getElementById('ts-classic-toggle')?.click();

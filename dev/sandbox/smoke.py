@@ -191,8 +191,8 @@ with sync_playwright() as pw:
     p.evaluate("SillyTavern.getContext().selectCharacterById(0)"); p.wait_for_timeout(2500)
     check('Halo chat: dock hidden, message box shown, portrait on', not p.is_visible('#ts-dock') and p.is_visible('#send_form') and p.is_visible('#ts-hero'))
     p.tap('#ts-spark'); p.wait_for_timeout(400)
-    row = p.evaluate("(()=>{const m=document.getElementById('ts-menu');const t=[...m.querySelectorAll('.ts-menu-item')].filter(b=>!b.hidden).map(b=>Math.round(b.getBoundingClientRect().top));return !m.hidden && t.length>2 && new Set(t).size===1})()")
-    check('Halo ✦ opens the actions as one row of chips', row)
+    row = p.evaluate("(()=>{const m=document.getElementById('ts-menu');const t=[...m.querySelectorAll('.ts-menu-item')].filter(b=>!b.hidden).map(b=>Math.round(b.getBoundingClientRect().top));const r=m.getBoundingClientRect();return !m.hidden && t.length>2 && new Set(t).size===t.length && r.height<460 && r.width<280})()")
+    check('Halo ✦ opens the actions as a slim vertical list', row)
     shot(p, '13-halo-spark')
     # 2026-12-05 owner bug: scrolling the chips sideways made ST make a new reply. Swipe gestures count only on the last message.
     sw = p.evaluate("""(()=>{let n=0;const f=()=>n++;document.addEventListener('swiped-left',f);

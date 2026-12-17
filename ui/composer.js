@@ -6,6 +6,10 @@ const MENU = [
     { id: 'close', icon: 'fa-door-open', label: 'Close chat' },
     { id: 'check', icon: 'fa-stethoscope', label: 'Check card' },
     { id: 'memories', icon: 'fa-thumbtack', label: 'Memories' },
+    { id: 'storytools', icon: 'fa-wand-magic-sparkles', label: 'Story tools' },
+    { id: 'search', icon: 'fa-magnifying-glass', label: 'Search chats' },
+    { id: 'bookmarks', icon: 'fa-bookmark', label: 'Bookmarks' },
+    { id: 'look', icon: 'fa-swatchbook', label: 'Switch look' },
     { id: 'impersonate', icon: 'fa-user-secret', label: 'Impersonate' },
     { id: 'continue', icon: 'fa-forward', label: 'Continue' },
     { id: 'regenerate', icon: 'fa-rotate', label: 'Regenerate' },
@@ -67,7 +71,7 @@ export function init(api) {
     // ---------- Menu ----------
     const setMenu = (open) => {
         // "Close chat" only makes sense while a character or group chat is open (not on the home screen).
-        if (open) { let c = false; try { c = st.inChat(); } catch { /* ST not ready */ } for (const a of ['close', 'check', 'memories']) { const ci = menu.querySelector(`[data-act="${a}"]`); if (ci) ci.hidden = !c; } }
+        if (open) { let c = false; try { c = st.inChat(); } catch { /* ST not ready */ } for (const a of ['close', 'check', 'memories', 'storytools']) { const ci = menu.querySelector(`[data-act="${a}"]`); if (ci) ci.hidden = !c; } }
         menu.hidden = !open;
         plusRow.classList.toggle('open', open);
         plus.setAttribute('aria-expanded', String(open));
@@ -98,6 +102,10 @@ export function init(api) {
         options: () => openStMenu('options_button'),
         check: () => document.dispatchEvent(new CustomEvent('ts:check-card')),  // ui/card-check.js
         memories: () => document.dispatchEvent(new CustomEvent('ts:memories')),  // ui/memory.js
+        storytools: () => document.dispatchEvent(new CustomEvent('ts:story-tools')),  // ui/story-tools.js
+        search: () => document.dispatchEvent(new CustomEvent('ts:search-chats')),  // ui/chat-search.js
+        bookmarks: () => document.dispatchEvent(new CustomEvent('ts:bookmarks')),  // ui/bookmarks.js
+        look: () => document.dispatchEvent(new CustomEvent('ts:open-look')),  // ui/look-switcher.js
     };
     menu.addEventListener('click', (e) => {
         const b = e.target.closest('.ts-menu-item');

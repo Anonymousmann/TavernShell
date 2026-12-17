@@ -357,6 +357,26 @@ function buildMsgStyle() {
     return el('div', { class: 'ts-th-row ts-th-row-hl' }, el('span', { text: 'Message style' }), opt.msgStyle);
 }
 
+function buildChatWindow() {
+    // Long chats: how many messages are drawn at once (ui/long-chat.js). Older ones load as you scroll up.
+    const pick = (value) => {
+        for (const btn of opt.chatWindow.children) {
+            const on = Number(btn.dataset.value) === Number(value);
+            btn.classList.toggle('is-on', on);
+            btn.setAttribute('aria-checked', String(on));
+        }
+    };
+    const pill = (value, label) => {
+        const btn = el('button', { type: 'button', class: 'ts-th-seg-btn', role: 'radio', 'data-value': String(value), text: label });
+        btn.addEventListener('click', () => { pick(value); setSetting('chatWindow', value); });
+        return btn;
+    };
+    opt.chatWindow = el('div', { class: 'ts-th-seg ts-th-seg-sm', role: 'radiogroup', 'aria-label': 'Messages shown at once' },
+        pill(0, 'All'), pill(20, '20'), pill(40, '40'), pill(70, '70'));
+    opt.chatWindow.pick = pick;
+    return el('div', { class: 'ts-th-row ts-th-row-hl' }, el('span', { text: 'Messages shown (long chats)' }), opt.chatWindow);
+}
+
 function buildPromptMode() {
     // Main prompt: Mine / RPG / Auto (ui/prompt-mode.js). Same pills as Portrait position.
     const pick = (value) => {
@@ -411,6 +431,7 @@ function syncOptions() {
     opt.portraitPos.pick(s.portraitPos === 'center' ? 'center' : 'top');
     opt.msgStyle.pick(s.msgStyle === 'novel' ? 'novel' : 'bubbles');
     opt.smoothScreens.checked = s.smoothScreens === true;
+    opt.chatWindow.pick([0, 20, 40, 70].includes(Number(s.chatWindow)) ? Number(s.chatWindow) : 40);
     opt.weather.pick(['off', 'rain', 'snow', 'auto'].includes(s.weather) ? s.weather : 'off');
     opt.avatarShape.pick(['circle', 'squircle', 'rounded'].includes(s.avatarShape) ? s.avatarShape : 'theme');
     opt.autoRetry.checked = s.autoRetry !== false;
@@ -555,6 +576,7 @@ function build() {
             buildAvatarShape(),
             buildWeather(),
             buildMsgStyle(),
+            buildChatWindow(),
             toggleRow('smoothScreens', 'Smooth screen changes (new, try it)'),
             toggleRow('keepOocNote', 'Keep OOC note after sending'),
             toggleRow('hideOocFromAi', 'Hide OOC-only messages from the AI'),

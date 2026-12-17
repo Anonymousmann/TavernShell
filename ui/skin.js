@@ -60,6 +60,18 @@ function setMood(mood) {
     apply();
 }
 
+/** Look switcher (ui/look-switcher.js): load Studio's and Halo's stylesheets ahead so a live preview switches at once. */
+function preload() {
+    if (!cssLoaded) { api.st.loadCss('skins/studio/studio.css'); cssLoaded = true; }
+    if (!haloLoaded) { HALO_CSS.forEach((f) => api.st.loadCss(f)); haloLoaded = true; }
+}
+/** ...and drop the ones the chosen skin does not use (Original pays nothing for them). */
+function trim() {
+    const s = api.settings.skin;
+    if (s !== 'studio' && cssLoaded) { document.querySelectorAll('link[data-ts^="skins/studio/"]').forEach((l) => l.remove()); cssLoaded = false; }
+    if (s !== 'halo' && haloLoaded) { document.querySelectorAll('link[data-ts^="skins/halo/"]').forEach((l) => l.remove()); haloLoaded = false; }
+}
+
 /** Called by index.js right after the theme engine starts, so Studio users never see an Original-coloured flash. */
 export function applySkinEarly(a) {
     if (!a.active) return;
@@ -79,5 +91,7 @@ export function init(a) {
         mood: () => moodOf(api.settings),
         set: setSkin,
         setMood,
+        preload,
+        trim,
     };
 }

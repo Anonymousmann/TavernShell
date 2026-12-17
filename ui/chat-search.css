@@ -1,0 +1,86 @@
+/* Search all chats (ui/chat-search.js). Sheet shell = the RPG sheet (.ts-rpg-* in ui/rpg-hud.css). */
+body.ts-on .ts-cs .ts-rpg-sheet { height: 84dvh; }
+body.ts-on .ts-cs-top { flex: none; padding: 0 16px 6px; display: flex; flex-direction: column; gap: 8px; }
+body.ts-on .ts-cs-field {
+    position: relative; display: flex; align-items: center; height: 40px; border-radius: 20px; box-sizing: border-box;
+    background: color-mix(in srgb, var(--ts-hud-track) 60%, transparent);
+    border: 1px solid transparent; transition: border-color 120ms;
+}
+body.ts-on .ts-cs-field:focus-within { border-color: color-mix(in srgb, var(--ts-accent) 55%, transparent); }
+body.ts-on .ts-cs-mag { flex: none; width: 38px; text-align: center; font-size: 14px; opacity: .6; }
+body.ts-on .ts-cs-input {
+    flex: 1; min-width: 0; height: 100%; padding: 0; margin: 0; border: 0; outline: none; background: transparent;
+    color: inherit; font: 15px var(--ts-font); box-shadow: none;
+}
+body.ts-on .ts-cs-input::placeholder { color: inherit; opacity: .45; }
+body.ts-on .ts-cs-clear {
+    flex: none; width: 40px; height: 40px; border: 0; border-radius: 50%; background: transparent; color: inherit;
+    font-size: 14px; opacity: .65; cursor: pointer;
+}
+body.ts-on .ts-cs-clear[hidden] { display: none; }
+body.ts-on .ts-cs-clear:active { opacity: 1; }
+body.ts-on .ts-cs-pills { display: flex; gap: 6px; }
+body.ts-on .ts-cs-pill {
+    flex: 1 1 0; min-width: 0; height: 36px; padding: 0 6px; border: 0; border-radius: 18px; cursor: pointer;
+    background: color-mix(in srgb, var(--ts-hud-track) 55%, transparent); color: var(--ts-hud-text);
+    font: 600 12.5px var(--ts-font); opacity: .7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    transition: transform 120ms var(--ts-ease), opacity 120ms, background-color 120ms;
+}
+body.ts-on .ts-cs-pill:active { transform: scale(.96); }
+body.ts-on .ts-cs-pill.on { opacity: 1; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ts-accent) 55%, transparent); background: color-mix(in srgb, var(--ts-accent) 14%, var(--ts-hud-bg)); }
+body.ts-on .ts-cs-pill:disabled { opacity: .3; cursor: default; }
+body.ts-on .ts-cs-prog { position: relative; min-height: 16px; font-size: 11.5px; opacity: .7; padding: 0 4px; }
+body.ts-on .ts-cs-progtx { display: block; min-height: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.ts-on .ts-cs-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; border-radius: 1px; overflow: hidden; opacity: 0; transition: opacity 200ms; }
+body.ts-on .ts-cs-bar.on { opacity: 1; }
+body.ts-on .ts-cs-bar i { display: block; width: 100%; height: 100%; background: var(--ts-accent); transform: scaleX(0); transform-origin: left; transition: transform 200ms var(--ts-ease); }
+body.ts-on .ts-cs-body { flex: 1; min-height: 0; padding-top: 2px; }
+body.ts-on .ts-cs-note[hidden] { display: none; }
+body.ts-on .ts-cs-note { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+body.ts-on .ts-cs-empty { margin: 14px 8px; text-align: center; }
+body.ts-on .ts-cs-retry {
+    height: 36px; padding: 0 18px; border: 0; border-radius: 18px; cursor: pointer; font: 600 13px var(--ts-font);
+    color: var(--ts-hud-text); background: color-mix(in srgb, var(--ts-accent) 22%, var(--ts-hud-bg));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ts-accent) 55%, transparent);
+}
+body.ts-on .ts-cs-retry:active { transform: scale(.96); }
+body.ts-on .ts-cs-sub { margin: 14px 4px 8px; font-size: 11px; opacity: .6; text-transform: uppercase; letter-spacing: .06em; }
+body.ts-on .ts-cs-partial[hidden] { display: none; }
+
+/* one chat = a card: head (who/where) + up to 3 snippet rows */
+body.ts-on .ts-cs-chat {
+    margin-bottom: 10px; border-radius: 14px; overflow: hidden;
+    background: color-mix(in srgb, var(--ts-hud-track) 40%, transparent);
+}
+body.ts-on .ts-cs-head, body.ts-on .ts-cs-snip {
+    display: flex; width: 100%; box-sizing: border-box; border: 0; background: transparent; color: inherit;
+    font: inherit; text-align: left; cursor: pointer; transition: background-color 120ms;
+}
+body.ts-on .ts-cs-head:active, body.ts-on .ts-cs-snip:active { background: color-mix(in srgb, var(--ts-accent) 14%, transparent); }
+body.ts-on .ts-cs-head { align-items: center; gap: 10px; min-height: 48px; padding: 8px 12px; }
+body.ts-on .ts-cs-av {
+    flex: none; width: 30px; height: 30px; border-radius: 50%; overflow: hidden; display: flex; align-items: center; justify-content: center;
+    background: var(--ts-hud-track); font-size: 13px; font-weight: 700;
+}
+body.ts-on .ts-cs-av img { width: 100%; height: 100%; object-fit: cover; display: block; }
+body.ts-on .ts-cs-htx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+body.ts-on .ts-cs-name { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.ts-on .ts-cs-file { font-size: 11.5px; opacity: .6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.ts-on .ts-cs-n { flex: none; font-size: 11px; opacity: .55; white-space: nowrap; }
+body.ts-on .ts-cs-snip {
+    flex-direction: column; gap: 3px; min-height: 44px; padding: 8px 12px 9px;
+    border-top: 1px solid color-mix(in srgb, var(--ts-hud-text) 8%, transparent);
+}
+body.ts-on .ts-cs-top1 { display: flex; align-items: baseline; gap: 8px; }
+body.ts-on .ts-cs-who { font-size: 12.5px; color: var(--ts-accent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+body.ts-on .ts-cs-date { flex: none; margin-left: auto; font-size: 11px; opacity: .55; white-space: nowrap; }
+body.ts-on .ts-cs-tx {
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+    font-size: 13px; line-height: 1.4; opacity: .88; overflow-wrap: anywhere;
+}
+body.ts-on .ts-cs-mark { background: color-mix(in srgb, var(--ts-accent) 34%, transparent); color: inherit; border-radius: 3px; padding: 0 1px; }
+
+@media (prefers-reduced-motion: reduce) {
+    body.ts-on .ts-cs-bar i, body.ts-on .ts-cs-bar, body.ts-on .ts-cs-pill { transition: none; }
+    body.ts-on .ts-cs-pill:active, body.ts-on .ts-cs-retry:active { transform: none; }
+}

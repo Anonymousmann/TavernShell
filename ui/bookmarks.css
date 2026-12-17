@@ -1,0 +1,63 @@
+/* Bookmarks (ui/bookmarks.js). Sheet shell = the RPG sheet (.ts-rpg-* in ui/rpg-hud.css). */
+body.ts-on .ts-bm .ts-rpg-sheet { min-height: min(64dvh, 520px); }
+body.ts-on .ts-bm-tools { display: flex; flex-direction: column; gap: 8px; padding: 0 16px 6px; }
+body.ts-on .ts-bm-pills { display: flex; gap: 4px; padding: 3px; border-radius: 14px; background: color-mix(in srgb, var(--ts-hud-track) 60%, transparent); }
+body.ts-on .ts-bm-pill {
+    flex: 1; height: 32px; margin: 0; padding: 0 10px; border: 0; border-radius: 11px; background: transparent;
+    color: var(--ts-hud-text); opacity: .6; font: 600 12.5px var(--ts-font); cursor: pointer;
+    transition: opacity 120ms, background-color 120ms, transform 120ms var(--ts-ease);
+}
+body.ts-on .ts-bm-pill:active { transform: scale(.97); }
+body.ts-on .ts-bm-pill:disabled { opacity: .3; cursor: default; }
+body.ts-on .ts-bm-pill.on { opacity: 1; background: var(--ts-hud-bg); box-shadow: 0 1px 4px rgba(0, 0, 0, .3), inset 0 0 0 1px color-mix(in srgb, var(--ts-accent) 45%, transparent); }
+body.ts-on .ts-bm-filter {
+    width: 100%; box-sizing: border-box; height: 34px; margin: 0; padding: 0 12px; border-radius: 12px; outline: none;
+    font: 13px var(--ts-font); color: var(--ts-hud-text); box-shadow: none;
+    background: color-mix(in srgb, var(--ts-hud-track) 55%, transparent);
+    border: 1px solid color-mix(in srgb, var(--ts-hud-text) 8%, transparent);
+}
+body.ts-on .ts-bm-filter::placeholder { color: var(--ts-hud-text); opacity: .45; }
+body.ts-on .ts-bm-filter:focus { border-color: color-mix(in srgb, var(--ts-accent) 55%, transparent); }
+
+body.ts-on .ts-bm-list { display: flex; flex-direction: column; gap: 6px; flex: 1; min-height: 0; }
+body.ts-on .ts-bm-row {
+    display: flex; align-items: center; gap: 2px; padding: 2px 2px 2px 4px; border-radius: 13px; flex: none;
+    background: color-mix(in srgb, var(--ts-hud-track) 40%, transparent);
+}
+body.ts-on .ts-bm-main {
+    flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; margin: 0; padding: 8px 6px; border: 0; border-radius: 11px;
+    background: transparent; color: var(--ts-hud-text); font: inherit; text-align: left; cursor: pointer;
+    transition: transform 120ms var(--ts-ease), opacity 120ms; -webkit-tap-highlight-color: transparent;
+}
+body.ts-on .ts-bm-main:active { transform: scale(.98); opacity: .8; }
+body.ts-on .ts-bm-pic {
+    flex: none; width: 36px; height: 36px; border-radius: 50%; overflow: hidden; display: flex; align-items: center; justify-content: center;
+    background: var(--ts-hud-track); color: var(--ts-accent); font-size: 14px;
+}
+body.ts-on .ts-bm-pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+body.ts-on .ts-bm-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+body.ts-on .ts-bm-top { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+body.ts-on .ts-bm-title { flex: 1; min-width: 0; font-size: 12.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.ts-on .ts-bm-date { flex: none; font-size: 11px; opacity: .55; white-space: nowrap; }
+body.ts-on .ts-bm-snip {
+    font-size: 13px; line-height: 1.35; opacity: .88; overflow-wrap: anywhere;
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
+}
+body.ts-on .ts-bm-who { opacity: .75; font-weight: 600; }
+body.ts-on .ts-bm-hit { background: color-mix(in srgb, var(--ts-accent) 35%, transparent); color: inherit; border-radius: 3px; padding: 0; }
+body.ts-on .ts-bm-del {
+    flex: none; width: 40px; height: 40px; margin: 0; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--ts-hud-hp);
+    font-size: 15px; cursor: pointer; opacity: .8; transition: transform 120ms var(--ts-ease), opacity 120ms;
+}
+body.ts-on .ts-bm-del:active { transform: scale(.92); opacity: 1; }
+
+/* the "…" menu item lights up on a saved message */
+body.ts-on #chat .mes.ts-bookmarked .ts-bm-item { color: var(--ts-accent); }
+/* bookmark in the message header; the name row already has a 6px gap, so -2px puts it 4px from the thumbtack */
+body.ts-on #chat .mes .ts-bm-mark { flex: none; margin-left: 0; font-size: 11px; color: var(--ts-accent); opacity: .85; }
+body.ts-on #chat .mes .ts-mem-mark + .ts-bm-mark { margin-left: -2px; }
+
+@media (prefers-reduced-motion: reduce) {
+    body.ts-on .ts-bm-pill, body.ts-on .ts-bm-main, body.ts-on .ts-bm-del { transition: opacity 120ms; }
+    body.ts-on .ts-bm-pill:active, body.ts-on .ts-bm-main:active, body.ts-on .ts-bm-del:active { transform: none; }
+}

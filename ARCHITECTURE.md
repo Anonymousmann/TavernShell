@@ -153,3 +153,5 @@ Moved to THEME_GUIDE.md (one copy only, so the token table can't drift).
 
 - Custom background images in themes: blocked for now for speed and safety. Can be added later as a separate local-file setting.
 - Rebuilding ST's settings screens: they are moved into new sheets, not rewritten, so nothing gets lost.
+
+- `ui/long-chat.js`: smooth long chats (draws only the newest messages, loads older on scroll). `ui/look-switcher.js` (+ css): bottom strip to preview Original / Studio / Halo and their moods live.

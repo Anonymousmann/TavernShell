@@ -2,7 +2,7 @@
 // removed when another skin is picked (like ui/rings.js). Styles: skins/halo/*.css (loaded only in Halo).
 //  - body.ts-h-home     : the home screen (ST's welcome panel) is showing
 //  - #ts-dock           : bottom dock Home · Characters · Explore · Settings (home screen only)
-//  - #ts-spark          : ✦ inside the message box; opens the composer's own action menu as a chip row
+//  - #ts-spark          : ✦ inside the message box; opens the composer's own action menu as a vertical list
 //  - #ts-hero           : the character's portrait at the top of a chat; CSS shrinks it as #chat scrolls
 //  - .ts-h-cont         : "Continue" card on home (opens the newest recent chat through ST's own item)
 //  - #ts-h-start        : "Start chat" on a character's page (closes the panel = shows that chat)
@@ -104,7 +104,7 @@ function buildSpark() {
     const plus = $('ts-plus');
     if (!ta || !plus) return;
     const b = el('button', { type: 'button', id: 'ts-spark', 'aria-label': 'Chat actions', 'aria-haspopup': 'true' }, ICON.spark);
-    b.addEventListener('click', () => plus.click()); // the composer's own menu (ui/composer.js), shown as chips by CSS
+    b.addEventListener('click', () => plus.click()); // the composer's own menu (ui/composer.js), shown as a slim list by CSS
     ta.before(b);
     built.push(b);
 }

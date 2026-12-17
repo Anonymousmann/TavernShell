@@ -27,11 +27,14 @@ export const DEFAULTS = {
     retryCount: 7,
     promptMode: 'auto',    // ui/prompt-mode.js: auto | mine | rpg (promptActive / promptSets / promptMineBackup kept there)
     speakerSplit: true,    // ui/speakers.js: "Name: line" paragraphs as speaker blocks, *italic* paragraphs as narration
+    chatWindow: 40,        // ui/long-chat.js: messages drawn at once in a chat (0 = off, ST's own Message limit)
     skin: 'original',      // 'original' | 'studio' | 'halo' (ui/skin.js)
     studioMood: 'candle',  // Studio mood: candle | neon | cine
     haloMood: 'velvet',    // Halo mood: velvet | iris | aurum
     bootLook: '',          // last loading-screen look saved to user/files/ts-boot.css (ui/boot.js)
     bootVer: 0,
+    bookmarks: [],         // ui/bookmarks.js: saved messages [{id, kind, avatar, groupId, file, chat, idx, d, who, text, at}]
+    lastBackup: 0,         // ui/backup.js: time of the last backup file (ms)
 };
 
 // Each UI part lives in its own file and exports init(api).
@@ -68,13 +71,23 @@ const MODULES = [
     'ui/toasts.js',
     'ui/weather.js',
     'ui/memory.js',
+    'ui/story-tools.js',
+    'ui/director.js',
+    'ui/ideas.js',
+    'ui/dice.js',
+    'ui/recap.js',
     'ui/novel.js',
     'ui/transitions.js',
+    'ui/chat-search.js',
+    'ui/bookmarks.js',
+    'ui/backup.js',
     'ui/library-tags.js',
+    'ui/long-chat.js',
+    'ui/look-switcher.js',
 ];
 
 // Modules with no stylesheet of their own (their CSS is a skin's and loads only with that skin).
-const NO_CSS = new Set(['ui/halo.js', 'ui/studio-slider.js', 'ui/prompt-mode.js', 'ui/rpg-mode.js']);
+const NO_CSS = new Set(['ui/long-chat.js', 'ui/halo.js', 'ui/studio-slider.js', 'ui/prompt-mode.js', 'ui/rpg-mode.js']);
 
 // ---------- Loading screen overlay (#ts-boot) ----------
 // TavernShell's code arrives near the end of SillyTavern's loading. From here until TavernShell is built,

@@ -1,0 +1,38 @@
+/* Look switcher strip (ui/look-switcher.js). Position uses top + 100vw because ST's <html> transform collapses fixed bottom:0. */
+body.ts-on #ts-look {
+    position: fixed; left: 8px; top: calc(100dvh - var(--ts-look-h, 144px) - 10px - env(safe-area-inset-bottom, 0px));
+    width: calc(100vw - 16px); box-sizing: border-box; z-index: 3600;
+    padding: 8px 10px 10px; border-radius: 20px;
+    background: var(--ts-drawer-bg); color: var(--ts-drawer-text); border: 1px solid var(--ts-drawer-border);
+    box-shadow: 0 12px 34px -8px rgba(0, 0, 0, .65); font-family: var(--ts-font);
+    transform: translateY(24px); opacity: 0; transition: transform 220ms var(--ts-ease), opacity 160ms var(--ts-ease);
+}
+body.ts-on #ts-look[hidden] { display: none; }
+body.ts-on #ts-look.ts-open { transform: none; opacity: 1; }
+body.ts-on .ts-look-head { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+body.ts-on .ts-look-title { flex: 1; font: 600 13px/1 var(--ts-font); letter-spacing: .04em; text-transform: uppercase; opacity: .7; }
+body.ts-on .ts-look-undo, body.ts-on .ts-look-done {
+    height: 30px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--ts-drawer-border); background: transparent;
+    color: var(--ts-drawer-text); font: 600 13px/1 var(--ts-font); cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+body.ts-on .ts-look-done { background: var(--ts-accent); border-color: transparent; color: var(--ts-send-icon, #fff); }
+body.ts-on .ts-look-undo:active, body.ts-on .ts-look-done:active { transform: scale(.95); }
+body.ts-on .ts-look-skins { display: flex; gap: 8px; }
+body.ts-on .ts-look-skin {
+    flex: 1; display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 10px; border-radius: 14px;
+    border: 1px solid var(--ts-drawer-border); background: var(--ts-field-bg); color: var(--ts-drawer-text);
+    font: 600 14px/1 var(--ts-font); cursor: pointer; -webkit-tap-highlight-color: transparent;
+    transition: transform 120ms var(--ts-ease);
+}
+body.ts-on .ts-look-skin:active { transform: scale(.96); }
+body.ts-on .ts-look-skin[aria-checked="true"] { border-color: var(--ts-accent); box-shadow: 0 0 0 1px var(--ts-accent), 0 0 16px -6px var(--ts-accent); }
+body.ts-on .ts-look-sw { flex: none; width: 18px; height: 18px; border-radius: 50%; }
+body.ts-on .ts-look-moods { display: flex; gap: 8px; margin-top: 8px; overflow-x: auto; scrollbar-width: none; min-height: 34px; }
+body.ts-on .ts-look-mood, body.ts-on .ts-look-themes {
+    flex: none; display: flex; align-items: center; gap: 7px; height: 34px; padding: 0 13px; border-radius: 999px;
+    border: 1px solid var(--ts-drawer-border); background: transparent; color: var(--ts-drawer-text);
+    font: 500 13px/1 var(--ts-font); cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+body.ts-on .ts-look-dot { width: 12px; height: 12px; border-radius: 50%; background: linear-gradient(135deg, var(--ts-lk-m), var(--ts-lk-m2)); }
+body.ts-on .ts-look-mood[aria-checked="true"] { border-color: var(--ts-lk-m); box-shadow: 0 0 0 1px var(--ts-lk-m); }
+@media (prefers-reduced-motion: reduce) { body.ts-on #ts-look { transition: opacity 160ms linear; transform: none; } }
