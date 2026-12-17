@@ -83,6 +83,14 @@ body.ts-on.ts-skin-halo #chat .mes .mes_text q b,
 body.ts-on.ts-skin-halo #chat .mes .mes_text q strong,
 body.ts-on.ts-skin-halo #chat .mes .mes_text q span,
 body.ts-on.ts-skin-halo #chat .mes .mes_text q a { color: var(--ts-quote); }
+/* Character speech = same colour as the character name (owner 2026-12-17). !important beats the per-speaker colours of ui/speakers.css. */
+body.ts-on.ts-skin-halo #chat .mes:not([is_user="true"]) .mes_text q,
+body.ts-on.ts-skin-halo #chat .mes:not([is_user="true"]) .mes_text q em,
+body.ts-on.ts-skin-halo #chat .mes:not([is_user="true"]) .mes_text q i,
+body.ts-on.ts-skin-halo #chat .mes:not([is_user="true"]) .mes_text q b,
+body.ts-on.ts-skin-halo #chat .mes:not([is_user="true"]) .mes_text q strong,
+body.ts-on.ts-skin-halo #chat .mes:not([is_user="true"]) .mes_text q span,
+body.ts-on.ts-skin-halo #chat .mes:not([is_user="true"]) .mes_text q a { color: var(--ts-bot-name) !important; }
 body.ts-on.ts-skin-halo #chat .mes[is_user="true"] .mes_text q,
 body.ts-on.ts-skin-halo #chat .mes[is_user="true"] .mes_text q em,
 body.ts-on.ts-skin-halo #chat .mes[is_user="true"] .mes_text q i,
