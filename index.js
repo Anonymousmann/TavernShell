@@ -56,6 +56,7 @@ const MODULES = [
     'ui/scrollbar.js',
     'ui/auto-retry.js',
     'ui/gen-status.js',
+    'ui/bg-reply.js',
     'ui/sharp-images.js',
     'ui/boot.js',
     'ui/rings.js',

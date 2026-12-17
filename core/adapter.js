@@ -161,7 +161,13 @@ export function favoriteCharacters() {
     });
     return out;
 }
-export const openCharacter = (id) => ctx().selectCharacterById(String(id), { switchMenu: false });
+/** ST ignores a character switch while a reply is being written. ui/bg-reply.js sets this to hold the switch until the reply lands. */
+let deferWhileBusy = null;
+export const setDeferWhileBusy = (fn) => { deferWhileBusy = fn; };
+export const openCharacter = (id) => {
+    if (isGenerating() && deferWhileBusy) { deferWhileBusy(() => ctx().selectCharacterById(String(id), { switchMenu: false }), ctx().characters?.[id]?.name); return; }
+    return ctx().selectCharacterById(String(id), { switchMenu: false });
+};
 
 // ---------- Reply status (ui/gen-status.js) ----------
 /** "Try again" after a failed reply: if the last message is yours, ask for a reply to it; otherwise regenerate. */
@@ -827,6 +833,11 @@ export async function openSavedChat({ kind = 'char', avatar = '', groupId = '', 
     const c = ctx();
     const cur = currentChatRef();
     if (cur && cur.file === file && (kind === 'group' ? cur.groupId === groupId : cur.avatar === avatar)) return true;
+    if (isGenerating() && deferWhileBusy) {
+        const who = (c.characters || []).find((x) => x.avatar === avatar)?.name || 'that chat';
+        deferWhileBusy(() => openSavedChat({ kind, avatar, groupId, file }), who);
+        return false;
+    }
     if (kind === 'group') {
         await c.openGroupChat(groupId, file);
         return true;
