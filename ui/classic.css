@@ -1,0 +1,12 @@
+#ts-classic-toggle {
+    /* Classic mode: a clear, solid switch back (owner couldn't see the old faint pill). */
+    position: fixed; right: 10px; top: calc(100dvh - env(safe-area-inset-bottom, 0px) - 150px); z-index: 99999;
+    font: 600 13px/1 system-ui, sans-serif; padding: 11px 16px; border-radius: 999px; cursor: pointer;
+    background: #6d78ff; color: #ffffff; border: 0; opacity: 1;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .45);
+}
+#ts-classic-toggle:hover, #ts-classic-toggle:focus-visible { opacity: 1; }
+body.ts-on #ts-classic-toggle { background: var(--ts-menu-bg); color: var(--ts-menu-text); border-color: var(--ts-input-border); }
+
+/* In TavernShell mode the switch lives in the settings hub; the floating pill only shows in Classic mode. */
+body.ts-on #ts-classic-toggle { display: none; }

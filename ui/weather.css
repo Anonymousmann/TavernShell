@@ -1,0 +1,14 @@
+/* Rain / snow layer (ui/weather.js). Explicit top/width/height: ST's transform on <html> collapses inset:0 / bottom:0. */
+body.ts-on #ts-weather {
+    position: fixed; top: 0; left: 0; width: 100vw; height: 100dvh;
+    z-index: 1; pointer-events: none; overflow: hidden; contain: strict;
+    opacity: 0; transition: opacity 400ms cubic-bezier(.16, 1, .3, 1);
+}
+body.ts-on #ts-weather.ts-weather--out { transition: opacity 250ms cubic-bezier(.7, 0, .84, 0); }
+body.ts-on #ts-weather .ts-weather__group { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+body.ts-on #ts-weather .ts-weather__group--far { opacity: .75; }
+body.ts-on #ts-weather .ts-weather__drop,
+body.ts-on #ts-weather .ts-weather__flake { position: absolute; top: -48px; display: block; background-color: var(--ts-weather); will-change: transform, opacity; }
+body.ts-on #ts-weather .ts-weather__drop { width: 1px; height: var(--ts-weather-length); border-radius: 1px; }
+body.ts-on #ts-weather .ts-weather__flake { top: -12px; width: var(--ts-weather-size); height: var(--ts-weather-size); border-radius: 50%; }
+@media (prefers-reduced-motion: reduce) { body.ts-on #ts-weather { display: none !important; } }

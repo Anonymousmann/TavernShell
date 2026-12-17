@@ -1,0 +1,324 @@
+/* Composer. Everything scoped to body.ts-on. */
+
+body.ts-on #form_sheld {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    margin: 0 !important;
+    padding: 0 0 var(--ts-safe-bottom);
+    white-space: normal;
+    background: var(--ts-composer-bg);
+    border-top: 1px solid var(--ts-input-border);
+    font-family: var(--ts-font);
+}
+
+/* Hide ST's own side button groups visually (kept in DOM; ST code still clicks them). */
+body.ts-on #leftSendForm,
+body.ts-on #rightSendForm {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    overflow: hidden !important;
+    clip-path: inset(50%) !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+}
+
+/* ---------- + row and menu ---------- */
+body.ts-on #ts-plusrow {
+    position: relative;
+    display: flex;
+    align-items: center;
+    padding: 6px 12px 2px;
+}
+body.ts-on #ts-plus {
+    width: 36px;
+    height: 36px;
+    flex: none;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border-radius: 50%;
+    border: 1px solid var(--ts-input-border);
+    background: var(--ts-plus-bg);
+    color: var(--ts-plus-icon);
+    font-size: 15px;
+    cursor: pointer;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .25);
+    -webkit-tap-highlight-color: transparent;
+}
+/* Extend the tap area to 44px without growing the visual button. */
+body.ts-on #ts-plus::after {
+    content: "";
+    position: absolute;
+    left: 8px;
+    top: 1px;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+}
+/* + turns into x: 200 ms ease-out open, 120 ms ease-in close. */
+body.ts-on #ts-plus i {
+    transition: transform 120ms cubic-bezier(.7, 0, .84, 0);
+}
+body.ts-on #ts-plusrow.open #ts-plus i {
+    transform: rotate(45deg);
+    transition: transform 200ms cubic-bezier(.16, 1, .3, 1);
+}
+body.ts-on #ts-plus { transition: transform 120ms var(--ts-ease); }
+body.ts-on #ts-plus:active { transform: scale(.92); }
+
+body.ts-on #ts-menu {
+    position: absolute;
+    left: 12px;
+    bottom: calc(100% - 2px);
+    z-index: 40;
+    min-width: 220px;
+    max-width: calc(100vw - 24px);
+    padding: 6px;
+    border-radius: 14px;
+    background: var(--ts-menu-bg);
+    color: var(--ts-menu-text);
+    border: 1px solid var(--ts-input-border);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .35);
+    /* Grows out of the + button (its centre is 18px in from the menu's left edge). */
+    transform-origin: 18px calc(100% + 20px);
+    transition: opacity 200ms cubic-bezier(.16, 1, .3, 1), transform 200ms cubic-bezier(.16, 1, .3, 1),
+        display 200ms allow-discrete, overlay 200ms allow-discrete;
+}
+@starting-style {
+    body.ts-on #ts-menu { opacity: 0; transform: scale(.6); }
+}
+/* Closing: 120 ms ease-in, and it can be reversed mid-way. */
+body.ts-on #ts-menu[hidden] {
+    display: none;
+    opacity: 0;
+    transform: scale(.6);
+    transition: opacity 120ms cubic-bezier(.7, 0, .84, 0), transform 120ms cubic-bezier(.7, 0, .84, 0),
+        display 120ms allow-discrete, overlay 120ms allow-discrete;
+}
+body.ts-on .ts-menu-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    height: 44px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--ts-menu-text);
+    font: 500 15px/1 var(--ts-font);
+    text-align: left;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+body.ts-on .ts-menu-item i {
+    width: 20px;
+    text-align: center;
+    font-size: 15px;
+    opacity: .85;
+}
+body.ts-on .ts-menu-item:hover,
+body.ts-on .ts-menu-item:focus-visible,
+body.ts-on .ts-menu-item:active {
+    background: var(--ts-field-bg);
+    outline: none;
+}
+
+/* ---------- OOC strip ---------- */
+body.ts-on #ts-ooc {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 6px 12px 0;
+    padding: 0 4px 0 12px;
+    min-height: 44px;
+    border-radius: 14px;
+    background: var(--ts-ooc-bubble);
+    color: var(--ts-ooc-text);
+    border: 1px dashed var(--ts-ooc-border);
+}
+body.ts-on #ts-ooc[hidden] { display: none; }
+body.ts-on #ts-ooc .ts-ooc-label {
+    flex: none;
+    font: 700 11px/1 var(--ts-font);
+    letter-spacing: .08em;
+    color: var(--ts-ooc-text);
+    opacity: .85;
+}
+body.ts-on #ts-ooc-input {
+    flex: 1;
+    min-width: 0;
+    height: 40px;
+    padding: 0;
+    border: 0 !important;
+    outline: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+    color: var(--ts-ooc-text) !important;
+    font: 400 15px/1.3 var(--ts-font);
+}
+body.ts-on #ts-ooc-input::placeholder {
+    color: var(--ts-ooc-text);
+    opacity: .55;
+}
+body.ts-on #ts-ooc-close {
+    flex: none;
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--ts-ooc-text);
+    font-size: 15px;
+    cursor: pointer;
+}
+
+/* ---------- Input bar ---------- */
+body.ts-on #send_form {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 6px 12px 6px !important;
+    width: auto !important;
+    padding: 4px 4px 4px 14px;
+    border: 1px solid var(--ts-input-border) !important;
+    border-radius: 22px !important;
+    background: var(--ts-input-bg) !important;
+    color: var(--ts-input-text);
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .2);
+    max-width: none;
+}
+/* Focus glow: tapping the text box lights the whole bar (ring + soft glow). :focus, not :focus-visible, because phones tap. */
+body.ts-on #send_form { transition: border-color 160ms var(--ts-ease); }
+body.ts-on #send_form:focus-within {
+    border-color: var(--ts-accent) !important;
+    outline: none;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ts-accent) 24%, transparent),
+                0 6px 22px -4px color-mix(in srgb, var(--ts-accent) 45%, transparent);
+}
+body.ts-on #send_form:focus-within #send_textarea { outline: none; box-shadow: none; }
+body.ts-on #nonQRFormItems {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    width: 100%;
+    order: 25;
+}
+body.ts-on #send_textarea {
+    flex: 1;
+    order: 2;
+    min-width: 0;
+    min-height: 36px !important;
+    height: auto !important;
+    max-height: 132px !important;
+    field-sizing: content;
+    padding: 7px 0 !important;
+    margin: 0;
+    border: 0 !important;
+    border-radius: 0;
+    clip-path: none !important;
+    resize: none !important;
+    background: transparent !important;
+    color: var(--ts-input-text) !important;
+    font: 400 15px/22px var(--ts-font) !important;
+    text-shadow: none !important;
+    box-shadow: none !important;
+    outline: none;
+    overflow-y: auto;
+}
+body.ts-on #send_textarea::placeholder {
+    color: var(--ts-input-placeholder) !important;
+    opacity: 1;
+}
+
+body.ts-on #ts-send {
+    order: 3;
+    flex: none;
+    width: 36px;
+    height: 36px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--ts-send-bg);
+    background-image: linear-gradient(135deg in oklch, var(--ts-send-bg), var(--ts-send-bg-to, var(--ts-send-bg)));
+    color: var(--ts-send-icon);
+    font-size: 15px;
+    cursor: pointer;
+    transition: background-color .15s var(--ts-ease), transform .12s var(--ts-ease);
+    -webkit-tap-highlight-color: transparent;
+}
+body.ts-on #ts-send:active { transform: scale(.92); transition-duration: 80ms; }
+body.ts-on #ts-send.ts-stop { background: var(--ts-stop-bg); background-image: none; }
+
+/* File attachment preview stays visible, tidied to match. */
+body.ts-on #send_form #file_form { order: 1; width: 100%; margin: 0 0 4px; }
+body.ts-on #send_form .file_attached {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--ts-input-text);
+    font-size: 13px;
+}
+
+/* ---------- ST's own popup menus, re-anchored above the composer ---------- */
+body.ts-on #options,
+body.ts-on #extensionsMenu {
+    position: fixed !important;
+    /* ST puts a transform on <html> (height 0), so fixed boxes measure from it: use dvh offset. */
+    inset: auto auto calc(var(--ts-composer-h, 120px) + 8px - 100dvh) 12px !important;
+    transform: none !important;
+    margin: 0 !important;
+    z-index: 30000;
+    max-width: calc(100vw - 24px);
+    max-height: calc(100dvh - var(--ts-composer-h, 120px) - var(--ts-topbar-h) - 24px);
+    overflow-y: auto;
+    background: var(--ts-menu-bg) !important;
+    color: var(--ts-menu-text);
+    border: 1px solid var(--ts-input-border);
+    border-radius: 14px;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .35);
+}
+body.ts-on #options .options-content,
+body.ts-on #extensionsMenu .extension_container {
+    background: transparent;
+    border: 0;
+    max-height: none;
+}
+body.ts-on #options a,
+body.ts-on #extensionsMenu .list-group-item,
+body.ts-on #extensionsMenu > div:not(.extension_container),
+body.ts-on #extensionsMenu .extension_container > div {
+    min-height: 44px;
+    color: var(--ts-menu-text);
+}
+body.ts-on #options a:hover,
+body.ts-on #extensionsMenu .list-group-item:hover,
+body.ts-on #extensionsMenu .extension_container > div:hover {
+    background: var(--ts-field-bg);
+}
+body.ts-on #options hr { border-top-color: var(--ts-drawer-border); }
+body.ts-on #options a,
+body.ts-on #options .options-content a,
+body.ts-on #extensionsMenu .list-group-item,
+body.ts-on #extensionsMenu .extension_container > div { opacity: 1 !important; filter: none; }
+
+/* See-through input area (Theme panel > Chat options). */
+body.ts-on.ts-composer-clear #form_sheld { background: transparent; border-top-color: transparent; }
+body.ts-on.ts-composer-clear #send_form { background: color-mix(in srgb, var(--ts-input-bg) 45%, transparent) !important; box-shadow: none; }
+body.ts-on.ts-composer-clear #ts-plus { background: color-mix(in srgb, var(--ts-plus-bg) 45%, transparent); }
+
+/* "Close chat" lives in the + menu now; ST's own copy in the More options list is hidden (ST's element stays, the adapter can still use it). */
+body.ts-on .ts-menu-item[hidden] { display: none; }
+body.ts-on #options [id="option_close_chat"] { display: none !important; }

@@ -1,0 +1,74 @@
+/* Pop-up notices (ST toastr): one slim card under the top bar, coloured side bar + icon per kind.
+   Tokens: toast-bg, toast-text, toast-warn, danger (errors), accent (info/success). Skins add their edge/raise below. */
+body.ts-on #toast-container.toast-top-center {
+    top: calc(var(--ts-safe-top) + var(--ts-topbar-h) + 8px);
+    margin-top: 0;
+    left: 0;
+    width: 100vw;
+    padding: 0 12px;
+}
+body.ts-on #toast-container > div {
+    width: 100% !important;
+    max-width: 440px;
+    margin: 0 auto 8px;
+    padding: 11px 14px 11px 46px;
+    border-radius: 16px;
+    background-color: var(--ts-toast-bg) !important;
+    background-image: none !important;
+    color: var(--ts-toast-text);
+    font-size: 14px;
+    line-height: 1.4;
+    border: 1px solid rgba(255, 255, 255, .08);
+    box-shadow: 0 14px 32px -16px rgba(0, 0, 0, .9);
+    opacity: 1;
+    --tst-kind: var(--ts-accent);
+}
+body.ts-on #toast-container > div:hover { box-shadow: 0 14px 32px -16px rgba(0, 0, 0, .9); opacity: 1; }
+body.ts-on #toast-container > .toast-error { --tst-kind: var(--ts-danger); }
+body.ts-on #toast-container > .toast-warning { --tst-kind: var(--ts-toast-warn); }
+/* Side bar + round icon, both in the kind colour. */
+body.ts-on #toast-container > div::after {
+    content: "";
+    position: absolute;
+    top: 10px;
+    bottom: 10px;
+    left: 0;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background: var(--tst-kind);
+}
+body.ts-on #toast-container > div::before {
+    content: "\f05a"; /* circle-info */
+    position: absolute;
+    left: 14px;
+    top: 11px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font: 900 11px/1 "Font Awesome 6 Free";
+    color: var(--tst-kind);
+    background: color-mix(in srgb, var(--tst-kind) 18%, transparent);
+}
+body.ts-on #toast-container > .toast-error::before { content: "\f071"; }   /* triangle-exclamation */
+body.ts-on #toast-container > .toast-warning::before { content: "\f12a"; } /* exclamation */
+body.ts-on #toast-container > .toast-success::before { content: "\f00c"; } /* check */
+body.ts-on #toast-container .toast-title { font-weight: 650; margin-bottom: 2px; }
+body.ts-on #toast-container .toast-message { opacity: .86; }
+body.ts-on #toast-container .toast-message a,
+body.ts-on #toast-container .toast-message label { color: var(--ts-accent); }
+body.ts-on #toast-container .toast-close-button { color: var(--ts-toast-text); text-shadow: none; opacity: .6; }
+body.ts-on #toast-container .toast-progress { background: var(--tst-kind); opacity: .5; height: 2px; }
+
+/* Halo: light on the edge (lit from top-left), no raised box. */
+body.ts-on.ts-skin-halo #toast-container > div {
+    border: 1px solid transparent;
+    background: linear-gradient(var(--ts-toast-bg), var(--ts-toast-bg)) padding-box,
+        linear-gradient(140deg, color-mix(in srgb, var(--tst-kind) 70%, transparent), rgba(255, 255, 255, .06) 38%, rgba(255, 255, 255, .04)) border-box !important;
+}
+/* Studio: raised part (1px light top edge + soft drop) like its sheets. */
+body.ts-on.ts-skin-studio #toast-container > div {
+    border-color: transparent;
+    box-shadow: inset 0 1px 0 var(--tss-edge, rgba(255, 255, 255, .08)), var(--tss-drop, 0 14px 32px -16px rgba(0, 0, 0, .9));
+}

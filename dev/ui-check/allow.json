@@ -1,0 +1,104 @@
+{
+  "_help": "Justified exceptions. 'live': {check, selector (substring/glob of the reported selector), page, reason}. 'static': {rule, file, match, reason}. 'stub_classes': classes allowed to be narrow.",
+  "live": [
+    {
+      "check": "crowd",
+      "selector": "input#stscript_autocomplete_width_left",
+      "page": "user",
+      "reason": "ST draws a dual-thumb slider by stacking two range inputs on purpose"
+    }
+  ],
+  "static": [
+    {
+      "rule": "7a-selector",
+      "file": "classic.css",
+      "match": "#ts-classic-toggle",
+      "reason": "Classic mode switch-back button must exist when body.ts-on is off"
+    },
+    {
+      "rule": "7c-hex",
+      "file": "classic.css",
+      "match": "#",
+      "reason": "classic.css is exempt: it runs without a theme"
+    },
+    {
+      "rule": "7b-keyframes",
+      "file": "base.css",
+      "match": "ts-fade-in",
+      "reason": "One-way fade for new messages (not reversible by the user)"
+    },
+    {
+      "rule": "7b-keyframes",
+      "file": "chat-view.css",
+      "match": "ts-mes-in",
+      "reason": "One-way entrance for new messages (not reversible by the user)"
+    },
+    {
+      "rule": "7b-keyframes",
+      "file": "theme-panel.css",
+      "match": "ts-th-shake",
+      "reason": "One-shot error shake on a failed theme import (owner-approved 2026-11-21; not reversible by the user; removed for reduced motion)"
+    },
+    {
+      "rule": "7d-motion",
+      "file": "theme-panel.css",
+      "match": "ts-th-shake",
+      "reason": "Same one-shot error shake"
+    },
+    {
+      "rule": "7d-motion",
+      "file": "theme-panel.css",
+      "match": "none",
+      "reason": "animation: none removes the shake for prefers-reduced-motion"
+    },
+    {
+      "rule": "7b-keyframes",
+      "file": "explore.css",
+      "match": "ts-ex-shimmer",
+      "reason": "loading shimmer, not user-reversible"
+    },
+    {
+      "rule": "7d-motion",
+      "file": "explore.css",
+      "match": "ts-ex-shimmer",
+      "reason": "loading shimmer, not user-reversible (transform only; off for reduced motion)"
+    },
+    {
+      "rule": "7d-motion",
+      "file": "drawers.css",
+      "match": "translate",
+      "reason": "Panel slide uses the separate translate property (transform is locked to none for ST panels); same 24px / 150-220ms transform-class motion"
+    },
+    {
+      "rule": "7d-motion",
+      "file": "drawers.css",
+      "match": "none",
+      "reason": "animation: none switches off ST's own scaleY pop-in so the popup uses our .97 fade/scale transition instead"
+    },
+    {
+      "rule": "7b-keyframes",
+      "file": "gen-status.css",
+      "match": "ts-gs-shine",
+      "reason": "reply status: continuous loading shine/pulse or one-way entrance, not user-reversible"
+    },
+    {
+      "rule": "7b-keyframes",
+      "file": "gen-status.css",
+      "match": "ts-gs-pulse",
+      "reason": "reply status: continuous loading shine/pulse or one-way entrance, not user-reversible"
+    },
+    {
+      "rule": "7b-keyframes",
+      "file": "gen-status.css",
+      "match": "ts-gs-in",
+      "reason": "reply status: continuous loading shine/pulse or one-way entrance, not user-reversible"
+    },
+    {
+      "rule": "7b-keyframes",
+      "file": "gen-status.css",
+      "match": "ts-gs-fade",
+      "reason": "reply status: continuous loading shine/pulse or one-way entrance, not user-reversible"
+    }
+  ],
+  "stub_classes": []
+}

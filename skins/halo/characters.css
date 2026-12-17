@@ -1,0 +1,195 @@
+/* Halo: Characters panel (list + character page). Light on edges, slim controls, no boxes in boxes. */
+/* ---------- title (list only; the page shows the character's name instead) ---------- */
+body.ts-on.ts-skin-halo #right-nav-panel > .ts-backbar { height: auto; margin-bottom: 4px; padding: 14px 6px 6px; border: 0; }
+body.ts-on.ts-skin-halo #right-nav-panel .ts-backtitle { text-align: left; font: 600 26px/1.1 "TS Sora", system-ui, sans-serif; letter-spacing: -.02em; }
+body.ts-on.ts-skin-halo:not(.ts-charlist) #right-nav-panel > .ts-backbar { display: none; }
+
+/* ---------- toolbar: Create (accent pill) · sort · search · ⋯ ; other tools behind ⋯ ---------- */
+body.ts-on.ts-skin-halo #rm_button_bar { flex-wrap: wrap; gap: 0 6px; margin: 2px 0 0; }
+body.ts-on.ts-skin-halo #rm_button_bar::after { content: ""; flex: 0 0 100%; order: 9; height: 0; }
+body.ts-on.ts-skin-halo #right-nav-panel #rm_button_bar > #rm_button_create {
+    order: 0; width: 78px !important; min-width: 78px !important; height: 32px !important; padding: 0 14px 0 12px !important; gap: 7px; border-radius: 99px !important; border: 0 !important;
+    background: var(--ts-accent) !important; color: var(--ts-send-icon) !important; font-size: 13px;
+    box-shadow: inset 0 1px 0 #ffffff55, 0 8px 22px -8px var(--ts-accent);
+}
+body.ts-on.ts-skin-halo #rm_button_bar > #rm_button_create::after { content: "New"; font: 600 13.5px/1 system-ui, sans-serif; }
+body.ts-on.ts-skin-halo #rm_button_bar > #character_sort_order, body.ts-on.ts-skin-halo #rm_button_bar > #character_sort_order + .select2-container {
+    order: 1; flex: 1 1 0; min-width: 0; height: 30px; margin: 0; padding: 0 12px; border-radius: 99px !important; font-size: 13px;
+    background-color: transparent !important; border: 0 !important; box-shadow: inset 0 0 0 1px #ffffff26;
+}
+body.ts-on.ts-skin-halo #rm_button_bar > #rm_button_search, body.ts-on.ts-skin-halo #rm_button_bar > #ts-h-tools { order: 2; }
+body.ts-on.ts-skin-halo #rm_button_bar > #ts-h-tools { order: 3; }
+body.ts-on.ts-skin-halo #rm_button_bar > #rm_button_search,
+body.ts-on.ts-skin-halo #rm_button_bar > #ts-h-tools,
+body.ts-on.ts-skin-halo #rm_button_bar > #character_import_button,
+body.ts-on.ts-skin-halo #rm_button_bar > #external_import_button,
+body.ts-on.ts-skin-halo #rm_button_bar > #rm_button_group_chats {
+    flex: none; width: 34px; height: 34px; padding: 0; margin: 0; display: flex; align-items: center; justify-content: center;
+    border: 0 !important; border-radius: 50% !important; background: transparent !important; color: var(--ts-topbar-subtext) !important;
+    box-shadow: none; font-size: 16px; transition: transform 120ms ease-out, color 120ms linear;
+}
+body.ts-on.ts-skin-halo #rm_button_bar > #ts-h-tools { color: var(--ts-drawer-text); cursor: pointer; }
+body.ts-on.ts-skin-halo #ts-h-tools svg { width: 18px; height: 18px; fill: currentColor; }
+body.ts-on.ts-skin-halo #rm_button_bar > #rm_button_search.active,
+body.ts-on.ts-skin-halo #rm_button_bar > #ts-h-tools[aria-expanded="true"] { color: var(--ts-accent) !important; }
+body.ts-on.ts-skin-halo #rm_button_bar > #rm_button_search:active,
+body.ts-on.ts-skin-halo #rm_button_bar > #ts-h-tools:active,
+body.ts-on.ts-skin-halo #rm_button_bar > #rm_button_create:active { transform: scale(.94); }
+body.ts-on.ts-skin-halo.ts-h-tools #rm_button_bar > #rm_button_search { color: var(--ts-topbar-subtext) !important; }
+/* rarely used tools: hidden until ⋯. ST gives them an inline display (jQuery .show()), so !important is needed. */
+body.ts-on.ts-skin-halo #rm_button_bar > #character_import_button,
+body.ts-on.ts-skin-halo #rm_button_bar > #external_import_button,
+body.ts-on.ts-skin-halo #rm_button_bar > #rm_button_group_chats,
+body.ts-on.ts-skin-halo #rm_button_bar > #rm_buttons_container { display: none !important; order: 10; }
+body.ts-on.ts-skin-halo.ts-h-tools #rm_button_bar > #character_import_button,
+body.ts-on.ts-skin-halo.ts-h-tools #rm_button_bar > #external_import_button,
+body.ts-on.ts-skin-halo.ts-h-tools #rm_button_bar > #rm_button_group_chats { display: flex !important; }
+body.ts-on.ts-skin-halo.ts-h-tools #rm_button_bar > #rm_buttons_container:not(:empty) { display: flex !important; gap: 6px; order: 10; }
+
+/* ---------- search, tag chips, paging ---------- */
+body.ts-on.ts-skin-halo #character_search_bar {
+    height: 40px; margin: 8px 0 0; padding: 0 14px; border-radius: 14px !important; font-size: 14px; box-sizing: border-box;
+    background-color: var(--ts-field-bg) !important; border: 0 !important; box-shadow: inset 0 0 0 1px #ffffff10;
+}
+body.ts-on.ts-skin-halo #rm_characters_block .rm_tag_controls { margin-top: 10px; }
+body.ts-on.ts-skin-halo .rm_tag_filter { gap: 6px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+body.ts-on.ts-skin-halo .rm_tag_filter .tag {
+    flex: none; display: inline-flex; align-items: center; justify-content: center; height: 28px; width: auto !important; min-width: 36px; max-width: none; overflow: visible; margin: 0; padding: 0 12px;
+    border: 0 !important; border-radius: 99px !important; font-size: 12.5px; line-height: 1;
+    background: transparent !important; color: var(--ts-topbar-subtext) !important; box-shadow: inset 0 0 0 1px #ffffff1a; opacity: .9;
+}
+body.ts-on.ts-skin-halo .rm_tag_filter .tag .tag_name { width: auto; font-size: 12.5px; color: inherit; }
+body.ts-on.ts-skin-halo .rm_tag_filter .tag.selected { opacity: 1; background: var(--ts-accent) !important; color: var(--ts-send-icon) !important; box-shadow: none; }
+body.ts-on.ts-skin-halo #rm_print_characters_pagination { margin: 4px 0 2px; gap: 4px; opacity: .85; }
+body.ts-on.ts-skin-halo #rm_print_characters_pagination > .menu_button {
+    width: 34px; height: 34px; border: 0 !important; border-radius: 50% !important; background: transparent !important; box-shadow: none;
+    color: var(--ts-topbar-subtext) !important; font-size: 14px;
+}
+body.ts-on.ts-skin-halo #rm_print_characters_pagination .paginationjs-pages ul li a { border: 0; border-radius: 99px; background: transparent; box-shadow: inset 0 0 0 1px #ffffff1a; }
+
+/* ---------- cards: picture 3:4 (r20), name + notes UNDER it, staggered ---------- */
+body.ts-on.ts-skin-halo:not(.charListGrid) #rm_print_characters_block { gap: 14px 4px; padding: 6px 4px 120px; }
+body.ts-on.ts-skin-halo:not(.charListGrid) #rm_print_characters_block .character_select,
+body.ts-on.ts-skin-halo:not(.charListGrid) #rm_print_characters_block .group_select {
+    overflow: visible; padding: 0 6px; border: 0; border-radius: 0; background: none !important; box-shadow: none !important;
+}
+body.ts-on.ts-skin-halo:not(.charListGrid) #rm_print_characters_block .character_select:nth-child(even),
+body.ts-on.ts-skin-halo:not(.charListGrid) #rm_print_characters_block .group_select:nth-child(even) { transform: translateY(26px); }
+body.ts-on.ts-skin-halo:not(.charListGrid) #rm_print_characters_block .character_select:nth-child(even):active,
+body.ts-on.ts-skin-halo:not(.charListGrid) #rm_print_characters_block .group_select:nth-child(even):active { transform: translateY(26px) scale(.98); }
+body.ts-on.ts-skin-halo:not(.charListGrid) #rm_print_characters_block .character_select .avatar,
+body.ts-on.ts-skin-halo:not(.charListGrid) #rm_print_characters_block .group_select .avatar {
+    border-radius: 20px !important; background: var(--ts-bot-bubble);
+}
+body.ts-on.ts-skin-halo:not(.charListGrid) #rm_print_characters_block .character_select .avatar img,
+body.ts-on.ts-skin-halo:not(.charListGrid) #rm_print_characters_block .group_select .avatar img { border-radius: 20px !important; }
+/* ring painted over the picture (an inset shadow on the box would hide under the image) */
+body.ts-on.ts-skin-halo:not(.charListGrid) #rm_print_characters_block .character_select .avatar::after {
+    inset: 0; height: auto; border-radius: 20px; background: none; box-shadow: inset 0 0 0 1px #ffffff12;
+}
+body.ts-on.ts-skin-halo:not(.charListGrid) #rm_print_characters_block .character_select.is_fav .avatar { box-shadow: 0 10px 28px -14px var(--ts-accent) !important; }
+body.ts-on.ts-skin-halo:not(.charListGrid) #rm_print_characters_block .character_select.is_fav .avatar::after { box-shadow: inset 0 0 0 1.5px var(--ts-accent); }
+body.ts-on.ts-skin-halo:not(.charListGrid) #rm_print_characters_block .character_select_container,
+body.ts-on.ts-skin-halo:not(.charListGrid) #rm_print_characters_block .group_select_container { padding: 0 2px 4px; }
+body.ts-on.ts-skin-halo:not(.charListGrid) #rm_print_characters_block .ch_name {
+    margin: 8px 0 0; font: 600 14px/1.2 "TS Sora", system-ui, sans-serif; color: var(--ts-drawer-text);
+}
+body.ts-on.ts-skin-halo:not(.charListGrid) #rm_print_characters_block .ch_description {
+    margin: 2px 0 0; min-height: 0; font-size: 11.5px; line-height: 1.35; opacity: 1; color: var(--ts-topbar-subtext);
+}
+body.ts-on.ts-skin-halo:not(.charListGrid) #rm_print_characters_block .tags_inline { display: none; }
+/* star: dark translucent 28px disc on the picture corner (tap area grown by ::after) */
+body.ts-on.ts-skin-halo:not(.charListGrid) #rm_print_characters_block .character_select .ch_fav_icon {
+    top: 7px; right: 13px; width: 28px; height: 28px; font-size: 13px; background: #0008; color: transparent; -webkit-text-stroke: 1.3px #fff; text-shadow: none; /* outline = not a favourite */
+}
+body.ts-on.ts-skin-halo:not(.charListGrid) #rm_print_characters_block .character_select .ch_fav_icon::after { content: ""; position: absolute; inset: -6px; }
+body.ts-on.ts-skin-halo:not(.charListGrid) #rm_print_characters_block .character_select.is_fav .ch_fav_icon { color: var(--ts-accent); -webkit-text-stroke: 0; text-shadow: none; }
+
+/* ---------- character page ---------- */
+body.ts-on.ts-skin-halo #right-nav-panel #rm_button_selected_ch h2 { text-align: left; margin: 10px 4px 0; font: 600 28px/1.1 "TS Sora", system-ui, sans-serif; letter-spacing: -.02em; }
+body.ts-on.ts-skin-halo #right-nav-panel #result_info { flex-wrap: nowrap; align-items: center; gap: 10px; }
+body.ts-on.ts-skin-halo #right-nav-panel #result_info_text { text-align: left; flex: 1; }
+body.ts-on.ts-skin-halo #right-nav-panel #right-nav-panel-tabs #result_info { justify-content: flex-start; margin: 2px 4px 8px; font-size: 11.5px; opacity: .65; }
+body.ts-on.ts-skin-halo #right-nav-panel #avatar-and-name-block {
+    padding: 0; margin: 0 0 6px; gap: 14px; border: 0; border-radius: 0; background: none; box-shadow: none;
+}
+/* flatten #avatar_div so Start chat can sit right under the portrait (flex order, not grid) */
+body.ts-on.ts-skin-halo #right-nav-panel #avatar-and-name-block #avatar_div { display: contents !important; }
+body.ts-on.ts-skin-halo #right-nav-panel #avatar-and-name-block #avatar_div_div {
+    order: 1; position: relative; align-self: stretch !important; width: auto !important; max-height: 60dvh; margin: 0 -10px !important;
+    aspect-ratio: 3 / 4; border-radius: 0 !important; box-shadow: none;
+}
+body.ts-on.ts-skin-halo #right-nav-panel #avatar-and-name-block #avatar_div_div img#avatar_load_preview { border-radius: 0 !important; }
+body.ts-on.ts-skin-halo #right-nav-panel #avatar_div_div::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 45%; pointer-events: none;
+    background: linear-gradient(to bottom, transparent, var(--ts-drawer-bg));
+}
+body.ts-on.ts-skin-halo #right-nav-panel #avatar-and-name-block #ts-h-start {
+    order: 2; width: 100%; height: 44px; margin: -34px 0 0; padding: 0 16px; position: relative; z-index: 1; cursor: pointer;
+    border: 0; border-radius: 99px; background: var(--ts-accent); color: var(--ts-send-icon);
+    font: 600 15px/1 system-ui, sans-serif; box-shadow: inset 0 1px 0 #ffffff55, 0 8px 22px -8px var(--ts-accent);
+    transition: transform 120ms ease-out;
+}
+body.ts-on.ts-skin-halo #right-nav-panel #avatar-and-name-block #ts-h-start:active { transform: scale(.97); }
+body.ts-on.ts-skin-halo #right-nav-panel #avatar-and-name-block #avatar_controls { order: 3; gap: 10px; }
+body.ts-on.ts-skin-halo #right-nav-panel #avatar-and-name-block #tags_div { order: 4; }
+/* action bar: lit edge, bare icons with tiny labels under them */
+body.ts-on.ts-skin-halo #right-nav-panel #avatar-and-name-block #avatar_controls .form_create_bottom_buttons_block {
+    display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 2px 0 !important; padding: 8px 4px 0; border-radius: 18px;
+    border: 1px solid transparent; background: linear-gradient(var(--ts-bot-bubble), var(--ts-bot-bubble)) padding-box,
+        linear-gradient(140deg, color-mix(in srgb, var(--ts-accent) 70%, transparent), #ffffff10 38%, #ffffff08) border-box;
+}
+body.ts-on.ts-skin-halo #right-nav-panel #avatar-and-name-block #avatar_controls .form_create_bottom_buttons_block .menu_button {
+    position: relative; flex: 1 1 36px !important; width: auto !important; min-width: 0; height: 46px !important; padding: 0 0 13px;
+    display: flex; align-items: center; justify-content: center; border: 0 !important; border-radius: 12px !important;
+    background: transparent !important; box-shadow: none !important; color: var(--ts-drawer-text); font-size: 17px; opacity: .9;
+}
+body.ts-on.ts-skin-halo #right-nav-panel #avatar-and-name-block #avatar_controls .form_create_bottom_buttons_block .menu_button::after {
+    position: absolute; left: 0; right: 0; bottom: 2px; text-align: center; font: 500 10px/1 system-ui, sans-serif;
+    color: var(--ts-topbar-subtext); white-space: nowrap; pointer-events: none;
+}
+body.ts-on.ts-skin-halo #right-nav-panel #avatar-and-name-block #avatar_controls .form_create_bottom_buttons_block #favorite_button::after { content: "Favorite"; }
+body.ts-on.ts-skin-halo #right-nav-panel #avatar-and-name-block #avatar_controls .form_create_bottom_buttons_block #advanced_div::after { content: "Details"; }
+body.ts-on.ts-skin-halo #right-nav-panel #avatar-and-name-block #avatar_controls .form_create_bottom_buttons_block #world_button::after { content: "World"; }
+body.ts-on.ts-skin-halo #right-nav-panel #avatar-and-name-block #avatar_controls .form_create_bottom_buttons_block .chat_lorebook_button::after { content: "Chat"; }
+body.ts-on.ts-skin-halo #right-nav-panel #avatar-and-name-block #avatar_controls .form_create_bottom_buttons_block #char_connections_button::after { content: "Links"; }
+body.ts-on.ts-skin-halo #right-nav-panel #avatar-and-name-block #avatar_controls .form_create_bottom_buttons_block #export_button::after { content: "Export"; }
+body.ts-on.ts-skin-halo #right-nav-panel #avatar-and-name-block #avatar_controls .form_create_bottom_buttons_block #dupe_button::after { content: "Copy"; }
+body.ts-on.ts-skin-halo #right-nav-panel #avatar-and-name-block #avatar_controls .form_create_bottom_buttons_block #create_button_label::after { content: "Create"; }
+body.ts-on.ts-skin-halo #right-nav-panel #avatar-and-name-block #avatar_controls .form_create_bottom_buttons_block #favorite_button.fav_on { color: var(--ts-accent) !important; text-shadow: none; background: transparent !important; border: 0 !important; box-shadow: none !important; }
+body.ts-on.ts-skin-halo #right-nav-panel #avatar-and-name-block #avatar_controls .form_create_bottom_buttons_block .menu_button:active { transform: scale(.94); }
+/* delete: small red text-like button on its own line */
+body.ts-on.ts-skin-halo #right-nav-panel #avatar-and-name-block #avatar_controls .form_create_bottom_buttons_block #delete_button {
+    flex: 0 0 100% !important; order: 20; height: 30px !important; margin-top: 2px; padding: 0 8px; gap: 8px; justify-content: flex-start;
+    color: var(--ts-danger) !important; font-size: 13px; opacity: 1;
+}
+body.ts-on.ts-skin-halo #right-nav-panel #avatar-and-name-block #avatar_controls .form_create_bottom_buttons_block #delete_button::after { content: "Delete character"; position: static; font: 500 12.5px/1 system-ui, sans-serif; color: var(--ts-danger); }
+/* More…, tags */
+body.ts-on.ts-skin-halo #right-nav-panel #avatar-and-name-block #char-management-dropdown {
+    min-height: 40px; height: 40px !important; line-height: 40px; padding: 0 14px !important; border: 0 !important; border-radius: 14px !important;
+    text-align: start; text-align-last: start; background-color: var(--ts-field-bg) !important; box-shadow: inset 0 0 0 1px #ffffff10;
+}
+body.ts-on.ts-skin-halo #rm_ch_create_block #tagInput { border-radius: 14px !important; border: 0 !important; box-shadow: inset 0 0 0 1px #ffffff10; }
+body.ts-on.ts-skin-halo #right-nav-panel #rm_ch_create_block .tag_controls .tags_view { background: transparent !important; border: 0 !important; color: var(--ts-topbar-subtext); }
+body.ts-on.ts-skin-halo #right-nav-panel #avatar-and-name-block #tags_div .tags { justify-content: flex-start; }
+body.ts-on.ts-skin-halo #rm_ch_create_block #tagList .tag {
+    height: 26px; padding: 0 4px 0 11px !important; font-size: 12px; border: 0 !important; border-radius: 99px !important;
+    background: transparent !important; color: var(--ts-drawer-text) !important; box-shadow: inset 0 0 0 1px #ffffff26;
+}
+/* field sections: flat rows, hairline dividers, Sora titles, 14px fields */
+body.ts-on.ts-skin-halo #right-nav-panel #rm_ch_create_block #spoiler_free_desc,
+body.ts-on.ts-skin-halo #right-nav-panel #rm_ch_create_block #descriptionWrapper,
+body.ts-on.ts-skin-halo #right-nav-panel #rm_ch_create_block #firstMessageWrapper { padding: 6px 0 12px; border-top: 1px solid #ffffff0d; }
+body.ts-on.ts-skin-halo #right-nav-panel #spoiler_free_desc > .inline-drawer-header.standoutHeader {
+    min-height: 40px; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important;
+}
+body.ts-on.ts-skin-halo #right-nav-panel #spoiler_free_desc .inline-drawer-content { margin: 0; padding: 4px 0 0 !important; border: 0 !important; }
+body.ts-on.ts-skin-halo #right-nav-panel #rm_ch_create_block #creators_notes_div span.flex1,
+body.ts-on.ts-skin-halo #right-nav-panel #rm_ch_create_block .title_restorable .mdhotkey_location,
+body.ts-on.ts-skin-halo #right-nav-panel #rm_ch_create_block #firstMessageWrapper .title_restorable > :first-child {
+    font: 600 14px/1.3 "TS Sora", system-ui, sans-serif; opacity: 1; color: var(--ts-drawer-text);
+}
+body.ts-on.ts-skin-halo #right-nav-panel #rm_ch_create_block textarea {
+    padding: 12px 14px; border: 0 !important; border-radius: 14px !important; background-color: var(--ts-field-bg) !important; box-shadow: inset 0 0 0 1px #ffffff10;
+}
+body.ts-on.ts-skin-halo #right-nav-panel #rm_ch_create_block .title_restorable > .menu_button.menu_button_icon { border: 0 !important; background: transparent !important; box-shadow: inset 0 0 0 1px #ffffff1a; }

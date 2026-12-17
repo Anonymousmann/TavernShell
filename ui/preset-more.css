@@ -1,0 +1,36 @@
+/* Preset rows: dropdown + Save stay; the other actions live behind a chevron (ui/preset-more.js). */
+/* Hidden ST buttons. The :not(#id) bits only raise specificity above the panel kit's icon-button rules. */
+body.ts-on .ts-pm-hide:not(#a):not(#b):not(#c) { display: none !important; }
+
+body.ts-on .ts-pm-btn {
+    flex: none; width: 32px; height: 32px; margin: 0 0 0 2px; padding: 0; border: 0; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center; align-self: center;
+    background: transparent; color: inherit; font-size: 13px; opacity: .8; cursor: pointer; -webkit-tap-highlight-color: transparent;
+    transition: background-color 120ms var(--ts-ease), opacity 120ms var(--ts-ease), transform 100ms var(--ts-ease);
+}
+body.ts-on .ts-pm-btn i { transition: transform 140ms var(--ts-ease); }
+body.ts-on .ts-pm-btn[aria-expanded="true"] i { transform: rotate(-90deg); transition-duration: 200ms; }
+body.ts-on .ts-pm-btn:hover { opacity: 1; background: var(--ts-panel-card); }
+body.ts-on .ts-pm-btn:active { transform: scale(.9); background: var(--ts-panel-card); }
+
+body.ts-on .ts-pm-panel {
+    flex-wrap: wrap; gap: 6px; padding: 8px 0 2px; box-sizing: border-box; width: 100%;
+    opacity: 0; transform: translateY(-4px) scale(.97); transform-origin: 20px 0;
+    transition: opacity 120ms var(--ts-ease), transform 120ms var(--ts-ease);
+}
+body.ts-on .ts-pm-panel.ts-pm-open { opacity: 1; transform: none; transition: opacity 200ms cubic-bezier(.32, .72, 0, 1), transform 200ms cubic-bezier(.32, .72, 0, 1); }
+
+body.ts-on .ts-pm-pill {
+    display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; margin: 0;
+    border: 1px solid var(--ts-drawer-border); border-radius: 15px; background: var(--ts-panel-card);
+    color: var(--ts-drawer-text); font-family: inherit; font-size: 13px; font-weight: 600; line-height: 1; white-space: nowrap; cursor: pointer;
+    -webkit-tap-highlight-color: transparent; transition: transform 150ms ease-out, opacity 100ms var(--ts-ease);
+}
+body.ts-on .ts-pm-pill i { font-size: 12px; opacity: .85; }
+body.ts-on .ts-pm-pill:active { transform: scale(.97); }
+body.ts-on .ts-pm-pill.ts-pm-danger { color: var(--ts-danger); border-color: var(--ts-danger); }
+
+@media (prefers-reduced-motion: reduce) {
+    body.ts-on .ts-pm-btn i, body.ts-on .ts-pm-btn[aria-expanded="true"] i { transition: none; }
+    body.ts-on .ts-pm-panel { transform: none; transition: opacity 120ms linear; }
+}

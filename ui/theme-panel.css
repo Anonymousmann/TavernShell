@@ -1,0 +1,568 @@
+/* Theme panel: bottom sheet #ts-themes. Every rule is scoped to body.ts-on. */
+
+/* Motion (ux-motion rules): transitions, not keyframes, so closing can reverse.
+   Open: sheet 320ms. Close: 200ms (about 40% faster). Reduced motion: fade only. */
+
+/* Explicit size: ST's <html> has zero height, so "inset: 0" would collapse. */
+body.ts-on .ts-th-root {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    z-index: 1000;
+    font-family: var(--ts-font);
+    color: var(--ts-drawer-text);
+}
+body.ts-on .ts-th-root[hidden],
+body.ts-on .ts-th-root [hidden] { display: none !important; }
+
+body.ts-on .ts-th-backdrop {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, .45);
+    opacity: 0;
+    transition: opacity 200ms var(--ts-ease);
+}
+body.ts-on .ts-th-root.ts-open .ts-th-backdrop { opacity: 1; transition-duration: 280ms; }
+
+body.ts-on .ts-th-sheet {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    margin: 0 auto;
+    max-width: 560px;
+    max-height: 85vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--ts-drawer-bg);
+    color: var(--ts-drawer-text);
+    border-radius: 20px 20px 0 0;
+    box-shadow: 0 -8px 32px rgba(0, 0, 0, .25);
+    transform: translateY(100%);
+    transition: transform 200ms var(--ts-ease);
+    outline: none;
+    overflow: hidden;
+}
+
+body.ts-on .ts-th-root.ts-open .ts-th-sheet { transform: none; transition-duration: 320ms; }
+@media (prefers-reduced-motion: reduce) {
+    body.ts-on .ts-th-sheet { transform: none; opacity: 0; transition: opacity 150ms linear; }
+    body.ts-on .ts-th-root.ts-open .ts-th-sheet { opacity: 1; transition-duration: 200ms; }
+}
+
+body.ts-on .ts-th-grip {
+    flex: none;
+    width: 40px;
+    height: 4px;
+    margin: 8px auto 0;
+    border-radius: 2px;
+    background: var(--ts-drawer-text);
+    opacity: .3;
+}
+
+body.ts-on .ts-th-head {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 8px 4px 20px;
+}
+body.ts-on .ts-th-head h2 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 650;
+    color: var(--ts-drawer-text);
+}
+body.ts-on .ts-th-close {
+    width: 44px;
+    height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    border-radius: var(--ts-radius-control);
+    background: transparent;
+    color: var(--ts-drawer-text);
+    font-size: 18px;
+    cursor: pointer;
+}
+
+/* Scrolls on its own; the sheet itself never grows past 85vh. */
+body.ts-on .ts-th-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    padding: 0 20px calc(20px + env(safe-area-inset-bottom, 0px));
+}
+
+body.ts-on .ts-th-sec {
+    padding: 16px 0;
+    border-top: 1px solid var(--ts-drawer-border);
+}
+body.ts-on .ts-th-sec:first-child {
+    border-top: 0;
+    padding-top: 4px;
+}
+body.ts-on .ts-th-sec h3 {
+    margin: 0 0 12px;
+    font-size: 13px;
+    font-weight: 650;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: var(--ts-drawer-text);
+    opacity: .7;
+}
+
+/* ---------- Shared pieces ---------- */
+
+body.ts-on .ts-th-btn {
+    min-height: 44px;
+    padding: 0 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border: 1px solid var(--ts-drawer-border);
+    border-radius: var(--ts-radius-control);
+    background: transparent;
+    color: var(--ts-drawer-text);
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background-color 160ms var(--ts-ease);
+}
+body.ts-on .ts-th-btn:disabled { opacity: .5; cursor: default; }
+body.ts-on .ts-th-btn-primary {
+    background: var(--ts-accent);
+    background-image: linear-gradient(135deg in oklch, var(--ts-accent), var(--ts-accent-to, var(--ts-accent)));
+    border-color: var(--ts-accent);
+    color: var(--ts-drawer-bg);
+    font-weight: 600;
+}
+body.ts-on .ts-th-btn-danger { color: var(--ts-danger); }
+
+body.ts-on .ts-th-msg {
+    margin: 10px 0 0;
+    font-size: 14px;
+    line-height: 1.4;
+}
+body.ts-on .ts-th-err { color: var(--ts-danger); }
+body.ts-on .ts-th-ok { font-weight: 600; }
+body.ts-on .ts-th-muted { opacity: .7; font-size: 13px; }
+body.ts-on .ts-th-p { margin: 0 0 12px; }
+body.ts-on .ts-th-warn { margin: 6px 0 0; padding-left: 18px; }
+
+body.ts-on .ts-th-line,
+body.ts-on .ts-th-select {
+    box-sizing: border-box;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--ts-drawer-border);
+    border-radius: var(--ts-radius-control);
+    background-color: var(--ts-field-bg);
+    color: var(--ts-field-text);
+    font: inherit;
+    font-size: 15px;
+    line-height: 42px;
+    height: 44px;
+}
+body.ts-on .ts-th-select { min-width: 120px; }
+body.ts-on .ts-th-line { width: 100%; }
+
+body.ts-on .ts-th-label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 14px;
+}
+
+/* ---------- Themes grid ---------- */
+
+body.ts-on .ts-th-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+}
+body.ts-on .ts-th-card {
+    min-width: 0;
+    position: relative;
+    padding: 5px 5px 7px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    border: 2px solid var(--ts-drawer-border);
+    border-radius: var(--ts-radius-control);
+    color: var(--ts-drawer-text);
+    cursor: pointer;
+    transition: border-color 160ms var(--ts-ease), transform 150ms ease-out;
+}
+body.ts-on .ts-th-card:active { transform: scale(.97); }
+body.ts-on .ts-th-card.is-selected { border-color: var(--ts-accent); }
+body.ts-on .ts-th-card:focus-visible { outline: 2px solid var(--ts-accent); outline-offset: 2px; }
+body.ts-on .ts-th-name {
+    padding: 0 2px;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+/* Mini chat preview (colours come from each theme, set inline by JS). */
+body.ts-on .ts-th-pv {
+    position: relative;
+    height: 74px;
+    padding: 7px 6px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    /* Concentric: card radius minus its 2px border and 5px padding. */
+    border-radius: max(4px, calc(var(--ts-radius-control) - 7px));
+    overflow: hidden;
+    font: 500 9.5px/1.25 var(--ts-font);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06);
+}
+body.ts-on .ts-th-pv-bot,
+body.ts-on .ts-th-pv-user {
+    max-width: 86%;
+    padding: 4px 6px;
+    border-radius: 7px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+body.ts-on .ts-th-pv-bot { align-self: flex-start; border-bottom-left-radius: 2px; }
+body.ts-on .ts-th-pv-user { align-self: flex-end; border-bottom-right-radius: 2px; }
+body.ts-on .ts-th-pv-send {
+    position: absolute;
+    left: 6px;
+    bottom: 6px;
+    width: 14px;
+    height: 4px;
+    border-radius: 2px;
+    opacity: .9;
+}
+/* Selected: a small accent tick in the corner. */
+body.ts-on .ts-th-card.is-selected::before,
+body.ts-on .ts-th-card.is-selected::after {
+    content: "";
+    position: absolute;
+    box-sizing: border-box;
+}
+body.ts-on .ts-th-card.is-selected::before {
+    top: -7px;
+    right: -7px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--ts-accent);
+}
+body.ts-on .ts-th-card.is-selected::after {
+    top: -3px;
+    right: -1px;
+    width: 5px;
+    height: 9px;
+    border: solid var(--ts-drawer-bg);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+body.ts-on .ts-th-actions {
+    display: flex;
+    gap: 6px;
+}
+body.ts-on .ts-th-actions .ts-th-btn {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 0 6px;
+    font-size: 12px;
+}
+body.ts-on .ts-th-btn:active { transform: scale(.97); transition: transform 150ms ease-out; }
+body.ts-on .ts-th-restore { width: 100%; margin-top: 10px; }
+body.ts-on .ts-th-restore[hidden] { display: none; }
+
+/* ---------- Import ---------- */
+
+body.ts-on .ts-th-text {
+    width: 100%;
+    min-height: 140px;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    resize: vertical;
+    border: 1px solid var(--ts-drawer-border);
+    border-radius: var(--ts-radius-control);
+    background: var(--ts-field-bg);
+    color: var(--ts-field-text);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px;
+    line-height: 1.45;
+}
+body.ts-on .ts-th-text::placeholder {
+    color: var(--ts-field-text);
+    opacity: .5;
+}
+body.ts-on .ts-th-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 10px;
+}
+body.ts-on .ts-th-btns .ts-th-btn { flex: 1 1 120px; }
+
+/* ---------- Chat options ---------- */
+
+body.ts-on .ts-th-row {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 15px;
+    cursor: pointer;
+}
+body.ts-on .ts-th-row + .ts-th-row { margin-top: 6px; }
+body.ts-on .ts-th-row > span { min-width: 0; }
+
+body.ts-on .ts-th-switch {
+    appearance: none;
+    -webkit-appearance: none;
+    box-sizing: border-box;
+    position: relative;
+    flex: none;
+    width: 48px;
+    height: 28px;
+    margin: 0;
+    border: 1px solid var(--ts-drawer-border);
+    border-radius: 14px;
+    background: var(--ts-field-bg);
+    cursor: pointer;
+    transition: background-color 160ms var(--ts-ease);
+}
+body.ts-on .ts-th-switch::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--ts-drawer-text);
+    transition: transform 160ms var(--ts-ease);
+}
+body.ts-on .ts-th-switch:checked {
+    background: var(--ts-accent);
+    background-image: linear-gradient(135deg in oklch, var(--ts-accent), var(--ts-accent-to, var(--ts-accent)));
+    border-color: var(--ts-accent);
+}
+body.ts-on .ts-th-switch:checked::after {
+    transform: translateX(20px);
+    background: var(--ts-drawer-bg);
+}
+/* Press: the knob squashes wider (transform only, grows toward the far side). */
+body.ts-on .ts-th-switch::after { transform-origin: left center; }
+body.ts-on .ts-th-switch:active::after { transform: scaleX(1.25); transition-duration: 110ms; }
+body.ts-on .ts-th-switch:checked:active::after { transform: translateX(15px) scaleX(1.25); }
+@media (prefers-reduced-motion: reduce) {
+    body.ts-on .ts-th-switch:active::after { transform: none; }
+    body.ts-on .ts-th-switch:checked:active::after { transform: translateX(20px); }
+}
+
+body.ts-on .ts-th-field { margin-top: 12px; }
+
+/* ---------- Focus ---------- */
+
+body.ts-on .ts-th-root :focus-visible {
+    outline: 2px solid var(--ts-accent);
+    outline-offset: 2px;
+}
+
+/* The sheet takes focus when it opens; that is not a keyboard focus ring. */
+body.ts-on .ts-th-sheet:focus,
+body.ts-on .ts-th-sheet:focus-visible { outline: none; }
+
+/* Lead fix: cancel ST's global checkbox look (tick mark, grid, glow) on our switches. */
+body.ts-on .ts-th-switch { display: block; outline: none; box-shadow: none; filter: none; transform: none; overflow: visible; }
+body.ts-on .ts-th-switch::before { content: none !important; display: none !important; }
+body.ts-on .ts-th-switch:focus-visible { box-shadow: 0 0 0 3px color-mix(in srgb, var(--ts-accent) 45%, transparent); }
+
+/* Export/Remove show only in Edit mode. */
+body.ts-on .ts-th-card .ts-th-actions { display: none; }
+body.ts-on .ts-th-grid.is-editing .ts-th-actions {
+    display: flex;
+    justify-content: center;
+    gap: 2px;
+    margin: -4px 0 -4px;
+}
+body.ts-on .ts-th-grid.is-editing .ts-th-card { cursor: default; }
+body.ts-on .ts-th-grid.is-editing .ts-th-ico { width: 36px; height: 34px; font-size: 14px; }
+
+/* Section title row with the Edit pill on the right. */
+body.ts-on .ts-th-sec-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: -6px 0 6px;
+}
+body.ts-on .ts-th-sec-head h3 { margin: 0; }
+body.ts-on .ts-th-edit {
+    height: 32px;
+    padding: 0 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    border: 1px solid var(--ts-drawer-border);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ts-drawer-text);
+    font: 600 13px/1 var(--ts-font);
+    cursor: pointer;
+    transition: background-color 120ms var(--ts-ease), transform 100ms var(--ts-ease);
+}
+body.ts-on .ts-th-edit i { font-size: 11px; opacity: .8; }
+body.ts-on .ts-th-edit:active { transform: scale(.95); }
+body.ts-on .ts-th-edit[aria-pressed="true"] {
+    background: var(--ts-accent);
+    background-image: linear-gradient(135deg in oklch, var(--ts-accent), var(--ts-accent-to, var(--ts-accent)));
+    border-color: var(--ts-accent);
+    color: var(--ts-drawer-bg);
+}
+
+/* Folded sections (Import theme, AI theme guide). */
+body.ts-on .ts-th-fold { padding: 0; }
+body.ts-on .ts-th-fold > summary {
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    list-style: none;
+    cursor: pointer;
+}
+body.ts-on .ts-th-fold > summary::-webkit-details-marker { display: none; }
+body.ts-on .ts-th-fold > summary h3 { margin: 0; }
+body.ts-on .ts-th-chev {
+    font-size: 12px;
+    opacity: .6;
+    transition: transform 200ms var(--ts-ease);
+}
+body.ts-on .ts-th-fold[open] .ts-th-chev { transform: rotate(180deg); }
+body.ts-on .ts-th-fold-body { padding: 0 0 16px; }
+body.ts-on .ts-th-ico {
+    width: 40px;
+    height: 36px;
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--ts-drawer-text);
+    font-size: 15px;
+    opacity: .7;
+    cursor: pointer;
+    transition: background-color 120ms var(--ts-ease), opacity 120ms var(--ts-ease), transform 100ms var(--ts-ease);
+}
+body.ts-on .ts-th-ico:hover { opacity: 1; background: var(--ts-field-bg); }
+body.ts-on .ts-th-ico:active { transform: scale(.92); background: var(--ts-field-bg); }
+body.ts-on .ts-th-ico:focus-visible { outline: 2px solid var(--ts-accent); outline-offset: -2px; opacity: 1; }
+body.ts-on .ts-th-ico-danger { color: var(--ts-danger); opacity: .85; }
+
+/* Portrait position: highlighted row with Top / Center pills (owner's reference, 2026-11-20). */
+body.ts-on .ts-th-row-hl {
+    margin: 6px -10px; padding: 6px 8px 6px 12px; border-radius: 14px; cursor: default;
+    background: color-mix(in srgb, var(--ts-accent) 12%, var(--ts-drawer-bg));
+}
+body.ts-on .ts-th-seg { display: flex; gap: 8px; flex: none; }
+body.ts-on .ts-th-seg-btn {
+    height: 36px; min-width: 64px; padding: 0 16px; border-radius: 999px; cursor: pointer;
+    border: 1.5px solid var(--ts-accent); background: transparent; color: var(--ts-accent);
+    font: 600 14px/1 var(--ts-font);
+    transition: background-color 150ms var(--ts-ease), color 150ms var(--ts-ease), transform 150ms ease-out;
+}
+body.ts-on .ts-th-seg-btn.is-on { background: var(--ts-accent); background-image: linear-gradient(135deg in oklch, var(--ts-accent), var(--ts-accent-to, var(--ts-accent))); color: var(--ts-drawer-bg); }
+body.ts-on .ts-th-seg-btn:active { transform: scale(.97); }
+/* Retries: four number pills, so they're narrower (fits 360px screens). */
+body.ts-on .ts-th-seg-sm { gap: 6px; }
+body.ts-on .ts-th-seg-sm .ts-th-seg-btn { min-width: 44px; padding: 0 10px; }
+
+/* Smooth fold: the <details> content grows and shrinks (owner exception 2026-11-21, AGENTS rule 8; needs interpolate-size from base.css). */
+body.ts-on .ts-th-fold::details-content {
+    block-size: 0; overflow: clip; content-visibility: hidden;
+    transition: block-size 240ms var(--ts-ease), content-visibility 240ms var(--ts-ease) allow-discrete;
+}
+body.ts-on .ts-th-fold[open]::details-content { block-size: auto; content-visibility: visible; }
+
+/* Import error: a short horizontal shake, restarted on each failure by theme-panel.js (one-shot, not reversible by the user). */
+@keyframes ts-th-shake {
+    0%, 100% { transform: translateX(0); }
+    17%, 50%, 83% { transform: translateX(-6px); }
+    33%, 67% { transform: translateX(6px); }
+}
+body.ts-on .ts-th-shake { animation: ts-th-shake 300ms ease-in-out; }
+@media (prefers-reduced-motion: reduce) {
+    body.ts-on .ts-th-shake { animation: none; }
+    body.ts-on .ts-th-fold::details-content { transition: none; }
+    body.ts-on .ts-th-card:active, body.ts-on .ts-th-btn:active, body.ts-on .ts-th-seg-btn:active { transform: none; }
+}
+
+/* ---------- Look section: Original / Studio cards + Studio moods (owner 2026-11-29) ---------- */
+body.ts-on .ts-lk-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+body.ts-on .ts-lk-card {
+    position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+    padding: 10px 10px 12px; min-height: 44px; text-align: start; cursor: pointer;
+    border: 2px solid var(--ts-drawer-border); border-radius: var(--ts-radius-control);
+    background: var(--ts-field-bg); color: var(--ts-drawer-text); font: inherit;
+    transition: border-color 150ms var(--ts-ease), transform 120ms ease-out;
+}
+body.ts-on .ts-lk-card:active { transform: scale(.97); }
+body.ts-on .ts-lk-card[aria-pressed="true"] { border-color: var(--ts-accent); }
+body.ts-on .ts-lk-card:focus-visible { outline: 2px solid var(--ts-accent); outline-offset: 2px; }
+body.ts-on .ts-lk-t { font-weight: 600; font-size: 15px; }
+body.ts-on .ts-lk-s { font-size: 12px; opacity: .7; line-height: 1.3; }
+/* Small drawings: Original = two chat bubbles; Studio = nested rings (its signature control). */
+body.ts-on .ts-lk-pv { position: relative; display: block; width: 100%; height: 54px; margin-bottom: 6px;
+    border-radius: calc(var(--ts-radius-control) - 4px); background: var(--ts-drawer-bg); overflow: hidden; }
+body.ts-on .ts-lk-pv i { position: absolute; display: block; }
+body.ts-on .ts-lk-pv-original i:nth-child(1) { left: 8px; top: 9px; width: 55%; height: 14px; border-radius: 7px; background: var(--ts-drawer-border); }
+body.ts-on .ts-lk-pv-original i:nth-child(2) { right: 8px; top: 29px; width: 45%; height: 14px; border-radius: 7px; background: var(--ts-accent); opacity: .75; }
+body.ts-on .ts-lk-pv-original i:nth-child(3) { display: none; }
+body.ts-on .ts-lk-pv-studio i { left: 50%; top: 50%; border-radius: 50%; border: 3px solid transparent; transform: translate(-50%, -50%) rotate(-135deg); }
+body.ts-on .ts-lk-pv-studio i:nth-child(1) { width: 46px; height: 46px; border-color: #f2a93b #f2a93b #f2a93b transparent; }
+body.ts-on .ts-lk-pv-studio i:nth-child(2) { width: 32px; height: 32px; border-color: #ff4fd8 #ff4fd8 transparent transparent; }
+/* Halo card: a dark tile with a corner-lit edge and one glowing pill (dock). */
+body.ts-on .ts-lk-pv-halo { background: rgb(11 8 13); border: 1px solid transparent;
+  background: linear-gradient(rgb(11 8 13), rgb(11 8 13)) padding-box, linear-gradient(140deg, rgb(255 77 141), rgb(255 255 255 / .06) 45%) border-box; }
+body.ts-on .ts-lk-pv-halo i:nth-child(1) { left: 50%; bottom: 7px; width: 54%; height: 12px; margin-left: -27%; border-radius: 6px; background: rgb(28 22 32); }
+body.ts-on .ts-lk-pv-halo i:nth-child(2) { left: 50%; bottom: 9px; width: 16%; height: 8px; margin-left: -20%; border-radius: 4px; background: rgb(255 77 141); box-shadow: 0 0 8px rgb(255 77 141); }
+body.ts-on .ts-lk-pv-halo i:nth-child(3) { left: 10px; top: 9px; width: 40%; height: 8px; border-radius: 4px; background: rgb(246 238 247); opacity: .8; }
+body.ts-on .ts-lk-pv-studio i:nth-child(3) { width: 18px; height: 18px; border-color: #22d3ee transparent transparent transparent; }
+body.ts-on .ts-lk-moodwrap { margin-top: 12px; }
+body.ts-on .ts-lk-moods { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 6px; }
+body.ts-on .ts-lk-mood {
+    display: flex; align-items: center; justify-content: center; gap: 6px; height: 44px; padding: 0 6px; cursor: pointer; white-space: nowrap;
+    border-radius: 999px; border: 1.5px solid var(--ts-drawer-border); background: var(--ts-field-bg);
+    color: var(--ts-drawer-text); font: 600 13px/1 var(--ts-font);
+    transition: border-color 150ms var(--ts-ease), transform 120ms ease-out;
+}
+body.ts-on .ts-lk-mood:active { transform: scale(.97); }
+body.ts-on .ts-lk-mood[aria-checked="true"] { border-color: var(--ts-lk-m); }
+body.ts-on .ts-lk-mood:focus-visible { outline: 2px solid var(--ts-accent); outline-offset: 2px; }
+body.ts-on .ts-lk-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: linear-gradient(135deg, var(--ts-lk-m), var(--ts-lk-m2)); }
+@media (prefers-reduced-motion: reduce) {
+    body.ts-on .ts-lk-card:active, body.ts-on .ts-lk-mood:active { transform: none; }
+}
+
+/* Avatar shape picker (v0.3.8): pills on their own line under the label, slim, with a shape preview. */
+body.ts-on .ts-th-shape-row { flex-direction: column; align-items: stretch; gap: 6px; }
+body.ts-on .ts-th-shape-row > .ts-th-shape-seg { display: flex; flex-wrap: nowrap; gap: 4px; width: 100%; }
+body.ts-on .ts-th-shape-seg > .ts-th-seg-btn { flex: 1 1 0; min-width: 0; height: 30px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 0 6px; font-size: 12px; white-space: nowrap; }
+body.ts-on .ts-th-shape-pv { width: 16px; height: 16px; flex: 0 0 16px; }

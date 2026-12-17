@@ -1,0 +1,161 @@
+/* Sliders v0.3.5 "lens" design (owner 2026-12-08: cooler sliders, like AI Studio but our own).
+   Slim 4px rail with a gradient fill up to the knob; the knob is a light lens with a coloured core and a soft halo.
+   The fill width comes from --ts-frac, which ui/sliders.js sets on each input. 32px tall touch area.
+   Skins tint it with --tsl-a / --tsl-b (fill ends) and --tsl-core (knob centre): not theme tokens, just skin switches. */
+body.ts-on { --tsl-a: var(--ts-slider-from); --tsl-b: var(--ts-slider-to); --tsl-core: var(--ts-slider-to); }
+body.ts-on #top-settings-holder .drawer-content input[type="range"],
+body.ts-on #left-nav-panel:not(.ts-sp) input[type="range"],
+body.ts-on #right-nav-panel:not(.ts-sp) input[type="range"] {
+    -webkit-appearance: none; appearance: none;
+    box-sizing: content-box !important; width: 100% !important; height: 4px !important;
+    margin: 0 !important; padding: 14px 0 !important; border: 0 !important; outline: 0;
+    border-radius: 999px !important; cursor: pointer !important; touch-action: pan-y;
+    box-shadow: none !important; filter: none !important; transition: none !important;
+    background:
+        linear-gradient(90deg in oklch, var(--tsl-a), var(--tsl-b)) 0 0 / calc(10px + (100% - 20px) * var(--ts-frac, 0)) 100% no-repeat,
+        var(--ts-slider-track) !important;
+    background-clip: content-box !important; background-origin: content-box !important;
+}
+body.ts-on #top-settings-holder .drawer-content input[type="range"]::-webkit-slider-thumb,
+body.ts-on #left-nav-panel:not(.ts-sp) input[type="range"]::-webkit-slider-thumb,
+body.ts-on #right-nav-panel:not(.ts-sp) input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none; box-sizing: border-box;
+    width: 20px; height: 20px; border-radius: 50%; border: 0;
+    background: radial-gradient(circle, var(--tsl-core) 0 3.5px, var(--ts-slider-thumb) 4.5px);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--tsl-b) 22%, transparent), 0 2px 6px rgba(0, 0, 0, .5);
+    transition: transform 120ms var(--ts-ease);
+}
+body.ts-on #top-settings-holder .drawer-content input[type="range"]:active::-webkit-slider-thumb,
+body.ts-on #left-nav-panel:not(.ts-sp) input[type="range"]:active::-webkit-slider-thumb,
+body.ts-on #right-nav-panel:not(.ts-sp) input[type="range"]:active::-webkit-slider-thumb {
+    transform: scale(1.2);
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--tsl-b) 30%, transparent), 0 2px 8px rgba(0, 0, 0, .5);
+}
+body.ts-on #top-settings-holder .drawer-content input[type="range"]:focus-visible::-webkit-slider-thumb,
+body.ts-on #left-nav-panel:not(.ts-sp) input[type="range"]:focus-visible::-webkit-slider-thumb,
+body.ts-on #right-nav-panel:not(.ts-sp) input[type="range"]:focus-visible::-webkit-slider-thumb {
+    box-shadow: 0 0 0 2px var(--ts-slider-thumb), 0 0 0 5px color-mix(in srgb, var(--ts-accent) 60%, transparent);
+}
+body.ts-on #top-settings-holder .drawer-content input[type="range"]:disabled,
+body.ts-on #left-nav-panel:not(.ts-sp) input[type="range"]:disabled,
+body.ts-on #right-nav-panel:not(.ts-sp) input[type="range"]:disabled { opacity: .45; cursor: default !important; }
+@media (prefers-reduced-motion: reduce) {
+    body.ts-on #top-settings-holder .drawer-content input[type="range"]::-webkit-slider-thumb,
+    body.ts-on #left-nav-panel:not(.ts-sp) input[type="range"]::-webkit-slider-thumb,
+    body.ts-on #right-nav-panel:not(.ts-sp) input[type="range"]::-webkit-slider-thumb { transition: none; }
+    body.ts-on #top-settings-holder .drawer-content input[type="range"]:active::-webkit-slider-thumb,
+    body.ts-on #left-nav-panel:not(.ts-sp) input[type="range"]:active::-webkit-slider-thumb,
+    body.ts-on #right-nav-panel:not(.ts-sp) input[type="range"]:active::-webkit-slider-thumb { transform: none; }
+}
+
+/* Number boxes beside sliders: small centred pills. (ts-on twice: must outrank the Panel kit's input rule.) */
+body.ts-on.ts-on #top-settings-holder .drawer-content:not(#ts-x1):not(#ts-x2) .neo-range-input:not(ts-sp),
+body.ts-on.ts-on #left-nav-panel:not(#ts-x1):not(#ts-x2):not(.ts-sp) .neo-range-input:not(ts-sp),
+body.ts-on.ts-on #right-nav-panel:not(#ts-x1):not(#ts-x2):not(.ts-sp) .neo-range-input:not(ts-sp),
+body.ts-on.ts-on #top-settings-holder .drawer-content:not(#ts-x1):not(#ts-x2) .range-block-counter input,
+body.ts-on.ts-on #left-nav-panel:not(#ts-x1):not(#ts-x2):not(.ts-sp) .range-block-counter input,
+body.ts-on.ts-on #right-nav-panel:not(#ts-x1):not(#ts-x2):not(.ts-sp) .range-block-counter input {
+    box-sizing: border-box !important; width: 58px !important; min-width: 0; height: 26px !important; min-height: 26px !important;
+    padding: 0 6px !important; margin: 0 !important; flex: none !important; text-align: center !important;
+    border-radius: 8px !important; font-size: 12.5px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums;
+    background-color: var(--ts-field-bg) !important; color: var(--ts-field-text) !important; border: 1px solid var(--ts-drawer-border) !important;
+    -moz-appearance: textfield; appearance: textfield;
+    transition: transform 140ms var(--ts-ease);
+}
+/* While you drag or type, the value chip lights up in the accent colour. */
+body.ts-on.ts-on #top-settings-holder .drawer-content:not(#ts-x1):not(#ts-x2) .ts-range-row:focus-within .neo-range-input:not(ts-sp),
+body.ts-on.ts-on #left-nav-panel:not(#ts-x1):not(#ts-x2):not(.ts-sp) .ts-range-row:focus-within .neo-range-input:not(ts-sp),
+body.ts-on.ts-on #top-settings-holder .drawer-content:not(#ts-x1):not(#ts-x2) .ts-range-row2:focus-within .neo-range-input:not(ts-sp),
+body.ts-on.ts-on #left-nav-panel:not(#ts-x1):not(#ts-x2):not(.ts-sp) .ts-range-row2:focus-within .neo-range-input:not(ts-sp),
+body.ts-on.ts-on #top-settings-holder .drawer-content:not(#ts-x1):not(#ts-x2) .ts-range-blk:focus-within .neo-range-input:not(ts-sp),
+body.ts-on.ts-on #left-nav-panel:not(#ts-x1):not(#ts-x2):not(.ts-sp) .ts-range-blk:focus-within .neo-range-input:not(ts-sp),
+body.ts-on.ts-on #top-settings-holder .drawer-content:not(#ts-x1):not(#ts-x2) .ts-range-row:focus-within .range-block-counter input,
+body.ts-on.ts-on #left-nav-panel:not(#ts-x1):not(#ts-x2):not(.ts-sp) .ts-range-row:focus-within .range-block-counter input,
+body.ts-on.ts-on #top-settings-holder .drawer-content:not(#ts-x1):not(#ts-x2) .ts-range-row2:focus-within .range-block-counter input,
+body.ts-on.ts-on #left-nav-panel:not(#ts-x1):not(#ts-x2):not(.ts-sp) .ts-range-row2:focus-within .range-block-counter input,
+body.ts-on.ts-on #top-settings-holder .drawer-content:not(#ts-x1):not(#ts-x2) .ts-range-blk:focus-within .range-block-counter input,
+body.ts-on.ts-on #left-nav-panel:not(#ts-x1):not(#ts-x2):not(.ts-sp) .ts-range-blk:focus-within .range-block-counter input {
+    border-color: var(--ts-accent) !important; color: var(--ts-accent) !important;
+}
+/* Reply style tap: changed chips pulse once (ui/reply-styles.js). */
+body.ts-on.ts-on #top-settings-holder .drawer-content:not(#ts-x1):not(#ts-x2) .neo-range-input.ts-rs-bump:not(ts-sp),
+body.ts-on.ts-on #left-nav-panel:not(#ts-x1):not(#ts-x2):not(.ts-sp) .neo-range-input.ts-rs-bump:not(ts-sp),
+body.ts-on.ts-on #top-settings-holder .drawer-content:not(#ts-x1):not(#ts-x2) .range-block-counter input.ts-rs-bump,
+body.ts-on.ts-on #left-nav-panel:not(#ts-x1):not(#ts-x2):not(.ts-sp) .range-block-counter input.ts-rs-bump {
+    transform: scale(1.12); border-color: var(--ts-accent) !important; color: var(--ts-accent) !important;
+}
+@media (prefers-reduced-motion: reduce) {
+    body.ts-on.ts-on #top-settings-holder .drawer-content:not(#ts-x1):not(#ts-x2) .neo-range-input.ts-rs-bump:not(ts-sp),
+    body.ts-on.ts-on #left-nav-panel:not(#ts-x1):not(#ts-x2):not(.ts-sp) .neo-range-input.ts-rs-bump:not(ts-sp),
+    body.ts-on.ts-on #top-settings-holder .drawer-content:not(#ts-x1):not(#ts-x2) .range-block-counter input.ts-rs-bump,
+    body.ts-on.ts-on #left-nav-panel:not(#ts-x1):not(#ts-x2):not(.ts-sp) .range-block-counter input.ts-rs-bump { transform: none; }
+}
+body.ts-on.ts-on #top-settings-holder .drawer-content:not(#ts-x1):not(#ts-x2) .neo-range-input::-webkit-inner-spin-button:not(ts-sp),
+body.ts-on.ts-on #left-nav-panel:not(#ts-x1):not(#ts-x2):not(.ts-sp) .neo-range-input::-webkit-inner-spin-button:not(ts-sp),
+body.ts-on.ts-on #right-nav-panel:not(#ts-x1):not(#ts-x2):not(.ts-sp) .neo-range-input::-webkit-inner-spin-button:not(ts-sp),
+body.ts-on.ts-on #top-settings-holder .drawer-content:not(#ts-x1):not(#ts-x2) .range-block-counter input::-webkit-inner-spin-button,
+body.ts-on.ts-on #left-nav-panel:not(#ts-x1):not(#ts-x2):not(.ts-sp) .range-block-counter input::-webkit-inner-spin-button,
+body.ts-on.ts-on #right-nav-panel:not(#ts-x1):not(#ts-x2):not(.ts-sp) .range-block-counter input::-webkit-inner-spin-button,
+body.ts-on.ts-on #top-settings-holder .drawer-content:not(#ts-x1):not(#ts-x2) .neo-range-input::-webkit-outer-spin-button:not(ts-sp),
+body.ts-on.ts-on #left-nav-panel:not(#ts-x1):not(#ts-x2):not(.ts-sp) .neo-range-input::-webkit-outer-spin-button:not(ts-sp),
+body.ts-on.ts-on #right-nav-panel:not(#ts-x1):not(#ts-x2):not(.ts-sp) .neo-range-input::-webkit-outer-spin-button:not(ts-sp),
+body.ts-on.ts-on #top-settings-holder .drawer-content:not(#ts-x1):not(#ts-x2) .range-block-counter input::-webkit-outer-spin-button,
+body.ts-on.ts-on #left-nav-panel:not(#ts-x1):not(#ts-x2):not(.ts-sp) .range-block-counter input::-webkit-outer-spin-button,
+body.ts-on.ts-on #right-nav-panel:not(#ts-x1):not(#ts-x2):not(.ts-sp) .range-block-counter input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+/* Slider rows (v0.3.5): name on the left, value chip on the right of the SAME line, the rail full width underneath.
+   ts-range-row  = row holding name + slider + number box (sliders.js); ts-range-row2 = number box in a child div (ts-range-num);
+   ts-range-blk  = Chat Completion .range-block (title + range-and-counter). Anything else in a row goes below. */
+body.ts-on #top-settings-holder .drawer-content .ts-range-row,
+body.ts-on #left-nav-panel:not(.ts-sp) .ts-range-row,
+body.ts-on #top-settings-holder .drawer-content .ts-range-row2,
+body.ts-on #left-nav-panel:not(.ts-sp) .ts-range-row2,
+body.ts-on #top-settings-holder .drawer-content .ts-range-blk,
+body.ts-on #left-nav-panel:not(.ts-sp) .ts-range-blk {
+    /* no !important on display: ST hides rows for other AI services with an inline display:none */
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 12px !important; row-gap: 0;
+    flex: 1 1 100% !important; width: 100%; box-sizing: border-box; margin: 2px 0 4px;
+}
+body.ts-on #top-settings-holder .drawer-content .ts-rk,
+body.ts-on #left-nav-panel:not(.ts-sp) .ts-rk { grid-column: 1 / -1; text-align: left; margin: 0; }
+body.ts-on #top-settings-holder .drawer-content .ts-range-row > .ts-rk1,
+body.ts-on #left-nav-panel:not(.ts-sp) .ts-range-row > .ts-rk1,
+body.ts-on #top-settings-holder .drawer-content .ts-range-row2 > .ts-rk1,
+body.ts-on #left-nav-panel:not(.ts-sp) .ts-range-row2 > .ts-rk1,
+body.ts-on #top-settings-holder .drawer-content .ts-range-blk > .range-block-title,
+body.ts-on #left-nav-panel:not(.ts-sp) .ts-range-blk > .range-block-title { grid-column: 1; grid-row: 1; min-width: 0; }
+body.ts-on #top-settings-holder .drawer-content .ts-range-row > input.neo-range-input,
+body.ts-on #left-nav-panel:not(.ts-sp) .ts-range-row > input.neo-range-input,
+body.ts-on #top-settings-holder .drawer-content .ts-range-row2 > .ts-range-num,
+body.ts-on #left-nav-panel:not(.ts-sp) .ts-range-row2 > .ts-range-num,
+body.ts-on #top-settings-holder .drawer-content .ts-range-blk > .range-block-range-and-counter > .range-block-counter,
+body.ts-on #left-nav-panel:not(.ts-sp) .ts-range-blk > .range-block-range-and-counter > .range-block-counter { grid-column: 2; grid-row: 1; width: auto; margin: 0; }
+body.ts-on #top-settings-holder .drawer-content .ts-range-row > input.neo-range-slider,
+body.ts-on #left-nav-panel:not(.ts-sp) .ts-range-row > input.neo-range-slider,
+body.ts-on #top-settings-holder .drawer-content .ts-range-row2 > input.neo-range-slider,
+body.ts-on #left-nav-panel:not(.ts-sp) .ts-range-row2 > input.neo-range-slider,
+body.ts-on #top-settings-holder .drawer-content .ts-range-blk > .range-block-range-and-counter > .range-block-range,
+body.ts-on #left-nav-panel:not(.ts-sp) .ts-range-blk > .range-block-range-and-counter > .range-block-range { grid-column: 1 / -1; grid-row: 2; min-width: 0; width: 100%; }
+body.ts-on #top-settings-holder .drawer-content .ts-range-blk > .range-block-range-and-counter,
+body.ts-on #left-nav-panel:not(.ts-sp) .ts-range-blk > .range-block-range-and-counter { display: contents !important; }
+/* Names: one calm size, a touch brighter than body text. */
+body.ts-on #top-settings-holder .drawer-content .ts-range-row > .ts-rk1,
+body.ts-on #left-nav-panel:not(.ts-sp) .ts-range-row > .ts-rk1,
+body.ts-on #top-settings-holder .drawer-content .ts-range-row2 > .ts-rk1,
+body.ts-on #left-nav-panel:not(.ts-sp) .ts-range-row2 > .ts-rk1,
+body.ts-on #top-settings-holder .drawer-content .ts-range-blk > .range-block-title,
+body.ts-on #left-nav-panel:not(.ts-sp) .ts-range-blk > .range-block-title { font-size: 13.5px; font-weight: 500; }
+/* Unmarked AI response blocks (fallback): slider takes the row, pill sits at its end. */
+body.ts-on #top-settings-holder .drawer-content .range-block-range-and-counter,
+body.ts-on #left-nav-panel:not(.ts-sp) .range-block-range-and-counter { align-items: center; gap: 12px; flex-wrap: nowrap; }
+body.ts-on #top-settings-holder .drawer-content .range-block-range-and-counter > .range-block-range,
+body.ts-on #left-nav-panel:not(.ts-sp) .range-block-range-and-counter > .range-block-range { flex: 1 1 auto; min-width: 0; }
+body.ts-on #top-settings-holder .drawer-content .range-block-range-and-counter > .range-block-counter,
+body.ts-on #left-nav-panel:not(.ts-sp) .range-block-range-and-counter > .range-block-counter { flex: none; margin: 0; width: auto; }
+body.ts-on #top-settings-holder .drawer-content .range-block-title,
+body.ts-on #left-nav-panel:not(.ts-sp) .range-block-title { text-align: left; }
+/* Sliders this AI service never receives (adapter samplersNotSent, set by ui/reply-styles.js): faded + tag. */
+body.ts-on #left-nav-panel .ts-range-row.ts-sl-unsent > .ts-rkn { opacity: .4; }
+body.ts-on #left-nav-panel .ts-range-row.ts-sl-unsent > .ts-rk1::after {
+    content: "Not sent"; margin-left: 8px; padding: 1px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 600; vertical-align: 1px;
+    color: var(--ts-drawer-text); border: 1px solid var(--ts-drawer-border); opacity: .75;
+}

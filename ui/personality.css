@@ -1,0 +1,32 @@
+/* "Write personality" card on a character's page (ui/personality.js). Shown only when the Personality field is empty. */
+body.ts-on .ts-pers {
+    margin: 10px 0; padding: 12px 14px; border-radius: var(--ts-radius-control);
+    background: color-mix(in srgb, var(--ts-accent) 8%, var(--ts-field-bg));
+    border: 1px dashed color-mix(in srgb, var(--ts-accent) 45%, transparent);
+    color: var(--ts-drawer-text);
+}
+body.ts-on .ts-pers[hidden] { display: none; }
+body.ts-on .ts-pers-head { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+body.ts-on .ts-pers-title { font-weight: 600; font-size: 14.5px; }
+body.ts-on .ts-pers-tag {
+    font-size: 11px; padding: 1px 8px; border-radius: 999px;
+    color: var(--ts-accent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ts-accent) 45%, transparent);
+}
+body.ts-on .ts-pers-msg { font-size: 12.5px; line-height: 1.4; opacity: .75; margin-bottom: 10px; }
+body.ts-on .ts-pers-msg.ts-pers-err { color: var(--ts-danger); opacity: 1; }
+body.ts-on .ts-pers-row { display: flex; align-items: center; gap: 8px; }
+body.ts-on .ts-pers-btn {
+    display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 14px; border: 0; border-radius: 999px;
+    background: var(--ts-accent); color: var(--ts-send-icon, var(--ts-drawer-bg)); font: 600 13px/1 var(--ts-font); cursor: pointer;
+    transition: transform 120ms var(--ts-ease), opacity 150ms var(--ts-ease);
+}
+body.ts-on .ts-pers-btn[hidden], body.ts-on .ts-pers-undo[hidden] { display: none; }
+body.ts-on .ts-pers-btn:active { transform: scale(.96); }
+body.ts-on .ts-pers-btn.ts-busy { opacity: .7; }
+body.ts-on .ts-pers-btn.ts-busy i { animation: ts-pers-pulse 1s ease-in-out infinite alternate; }
+@keyframes ts-pers-pulse { from { opacity: .4; } to { opacity: 1; } }
+body.ts-on .ts-pers-undo {
+    height: 30px; padding: 0 12px; border: 0; border-radius: 999px; background: transparent; cursor: pointer;
+    color: var(--ts-drawer-text); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ts-drawer-text) 25%, transparent); font: 500 13px/1 var(--ts-font);
+}
+@media (prefers-reduced-motion: reduce) { body.ts-on .ts-pers-btn.ts-busy i { animation: none; } }

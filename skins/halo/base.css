@@ -1,0 +1,173 @@
+/* Halo skin, part 1: font, shared looks, top bar, dock, home. Loaded by ui/skin.js only when Halo is chosen.
+   EVERY rule starts with body.ts-on.ts-skin-halo. Moods: body[data-ts-mood="velvet" | "iris" | "aurum"] (skins/halo/moods.js).
+   Halo's idea (owner approved 2026-12-03): light lives on EDGES (1px borders lit from one corner), pictures melt into
+   the dark, one accent, slim controls, a dock instead of top-bar icons outside chats. NOT Studio's raised boxes.
+   Speed: no :has(), no blur, no backdrop-filter; glows are static; only transform/opacity animate. */
+
+/* One small bundled font (SIL OFL, fonts/LICENSE-sora.txt), downloaded only when Halo text uses it. */
+@font-face { font-family: "TS Sora"; src: url("fonts/sora-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+
+body.ts-on.ts-skin-halo {
+    --th-head: "TS Sora", system-ui, sans-serif;
+    --th-s1: var(--ts-bot-bubble);           /* surface 1 */
+    --th-s2: var(--ts-plus-bg);              /* surface 2 */
+    --th-mut: var(--ts-topbar-subtext);
+    --th-line: rgba(255, 255, 255, .07);     /* hairline */
+    /* The Halo edge: a 1px border lit from the top-left corner. Use with border:1px solid transparent. */
+    --th-edge: linear-gradient(140deg, color-mix(in srgb, var(--ts-accent) 70%, transparent), rgba(255, 255, 255, .06) 38%, rgba(255, 255, 255, .04)) border-box;
+    --th-in: cubic-bezier(.16, 1, .3, 1);
+    --th-out: cubic-bezier(.7, 0, .84, 0);
+    timeline-scope: --tsh;                   /* #chat's scroll drives the chat portrait and the top bar (chat.css) */
+}
+
+/* ---------- Headings ---------- */
+body.ts-on.ts-skin-halo #ts-topbar .ts-tb-name,
+body.ts-on.ts-skin-halo .ts-hello-title,
+body.ts-on.ts-skin-halo .ts-favs-title,
+body.ts-on.ts-skin-halo .welcomePanel .recentChatsTitle,
+body.ts-on.ts-skin-halo .ts-h-cont-n,
+body.ts-on.ts-skin-halo #ts-hero .ts-hero-n {
+    font-family: var(--th-head); font-weight: 600;
+}
+
+/* ---------- Top bar: flat, no shadow, hairline only ---------- */
+body.ts-on.ts-skin-halo #ts-topbar {
+    background: var(--ts-bg); background-image: none;
+    box-shadow: inset 0 -1px 0 var(--th-line);
+}
+body.ts-on.ts-skin-halo #ts-topbar .ts-tb-name { font-size: 15.5px; letter-spacing: -.01em; }
+body.ts-on.ts-skin-halo #ts-topbar .ts-tb-btn { width: 38px; height: 38px; font-size: 17px; position: relative; }
+body.ts-on.ts-skin-halo #ts-topbar .ts-tb-btn::after { content: ""; position: absolute; inset: -3px; }
+body.ts-on.ts-skin-halo #ts-topbar #ts-tb-menu { color: var(--ts-accent); }
+/* Bigger face in the bar so you see who you talk to (was 36px). */
+body.ts-on.ts-skin-halo #ts-topbar .ts-tb-avatar,
+body.ts-on.ts-skin-halo #ts-topbar .ts-tb-avatar img { width: 44px; height: 44px; }
+body.ts-on.ts-skin-halo #ts-topbar .ts-tb-who { gap: 11px; }
+body.ts-on.ts-skin-halo #ts-topbar .ts-tb-avatar img { box-shadow: 0 0 0 1.5px var(--ts-bg), 0 0 0 3px var(--ts-accent); }
+
+/* Home (no panel open): the dock replaces the people + settings buttons; the bar only shows the connection. */
+body.ts-on.ts-skin-halo.ts-h-home:not(.ts-panel-open) #ts-topbar { background: transparent; box-shadow: none; }
+body.ts-on.ts-skin-halo.ts-h-home:not(.ts-panel-open) #ts-tb-menu,
+body.ts-on.ts-skin-halo.ts-h-home:not(.ts-panel-open) #ts-tb-settings,
+body.ts-on.ts-skin-halo.ts-h-home:not(.ts-panel-open) .ts-tb-generic,
+body.ts-on.ts-skin-halo.ts-h-home:not(.ts-panel-open) .ts-tb-name { display: none; }
+body.ts-on.ts-skin-halo.ts-h-home:not(.ts-panel-open) #ts-topbar .ts-tb-who { padding-left: 10px; pointer-events: none; }
+
+/* ---------- Dock: Home · Characters · Explore · Settings (home screen + Characters list only) ---------- */
+body.ts-on.ts-skin-halo #ts-dock {
+    position: fixed; z-index: 3010;  /* above panels (3005), under Explore (3200) and sheets (3500) */
+    /* ST transforms <html> (zero height): no bottom/inset on fixed boxes, explicit top instead (AGENTS rule 9). */
+    top: calc(100dvh - 66px - var(--ts-safe-bottom, 0px)); left: 50%;
+    display: none; gap: 4px; padding: 5px; border-radius: 999px;
+    background: var(--th-s2);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08), 0 14px 30px -10px #000;
+    transform: translateX(-50%);
+}
+body.ts-on.ts-skin-halo.ts-h-home:not(.ts-panel-open) #ts-dock,
+body.ts-on.ts-skin-halo.ts-h-home.ts-charlist #ts-dock { display: flex; }
+body.ts-on.ts-skin-halo .ts-dock-btn {
+    position: relative; display: flex; align-items: center; gap: 6px; height: 42px; padding: 0 13px;
+    border: 0; border-radius: 999px; background: transparent; color: var(--th-mut);
+    font: 600 13px/1 var(--ts-font); cursor: pointer; -webkit-tap-highlight-color: transparent;
+    transition: transform 120ms var(--ts-ease);
+}
+body.ts-on.ts-skin-halo .ts-dock-btn svg { width: 20px; height: 20px; fill: currentColor; flex: none; }
+body.ts-on.ts-skin-halo .ts-dock-btn span { display: none; }
+body.ts-on.ts-skin-halo .ts-dock-btn.on { background: var(--ts-accent); color: var(--ts-send-icon); box-shadow: 0 0 18px -4px var(--ts-accent); }
+body.ts-on.ts-skin-halo .ts-dock-btn.on span { display: inline; }
+body.ts-on.ts-skin-halo .ts-dock-btn:active { transform: scale(.94); }
+
+/* ---------- Home ---------- */
+/* No message box on home (the dock sits there); the Assistant's welcome message goes with it. "Temporary Chat" still starts a chat. */
+body.ts-on.ts-skin-halo.ts-h-home #form_sheld { display: none; }
+body.ts-on.ts-skin-halo.ts-h-home #chat > .mes { display: none; }
+body.ts-on.ts-skin-halo.ts-h-home #chat { padding-top: 6px !important; padding-bottom: 96px !important; }
+/* Faint mood light in the top corner of home, painted once. */
+body.ts-on.ts-skin-halo.ts-h-home #chat {
+    background: radial-gradient(70% 300px at 85% 0, color-mix(in srgb, var(--ts-accent) 20%, transparent), transparent 70%) no-repeat !important;
+}
+body.ts-on.ts-skin-halo .welcomePanel {
+    background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 4px 16px 0 !important;
+}
+body.ts-on.ts-skin-halo .ts-hello-title { font-size: 29px; line-height: 1.1; letter-spacing: -.03em; }
+body.ts-on.ts-skin-halo .ts-hello-sub { color: var(--th-mut); opacity: 1; font-size: 13.5px; margin-top: 6px; }
+body.ts-on.ts-skin-halo .welcomePanel .welcomeHeaderTitle .mes_button { color: var(--th-mut); background: transparent; border: 0; box-shadow: none; }
+
+/* Continue card (ui/halo.js): newest chat, picture on the right melting into the dark. */
+body.ts-on.ts-skin-halo .ts-h-cont {
+    position: relative; display: flex; width: 100%; height: 196px; margin: 16px 0 4px; padding: 0;
+    border: 1px solid transparent; border-radius: 24px; overflow: hidden; text-align: left; cursor: pointer;
+    background: linear-gradient(var(--th-s1), var(--th-s1)) padding-box, var(--th-edge);
+    color: var(--ts-drawer-text); font: inherit; -webkit-tap-highlight-color: transparent;
+    transition: transform 120ms var(--ts-ease);
+}
+body.ts-on.ts-skin-halo .ts-h-cont:active { transform: scale(.98); }
+body.ts-on.ts-skin-halo .ts-h-cont-pic { position: absolute; top: 0; right: 0; width: 62%; height: 100%; background: center 18% / cover no-repeat; }
+body.ts-on.ts-skin-halo .ts-h-cont-pic::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(90deg, var(--th-s1), color-mix(in srgb, var(--th-s1) 40%, transparent) 45%, transparent 75%);
+}
+body.ts-on.ts-skin-halo .ts-h-cont-tx { position: relative; display: flex; flex-direction: column; justify-content: flex-end; gap: 3px; width: 64%; padding: 16px; }
+body.ts-on.ts-skin-halo .ts-h-cont-k { font-size: 11px; font-weight: 700; letter-spacing: .06em; color: var(--ts-accent); text-transform: uppercase; }
+body.ts-on.ts-skin-halo .ts-h-cont-n { font-size: 20px; line-height: 1.15; letter-spacing: -.02em; }
+body.ts-on.ts-skin-halo .ts-h-cont-m {
+    font-size: 12.5px; line-height: 1.4; color: var(--th-mut); margin-bottom: 9px;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+body.ts-on.ts-skin-halo .ts-h-cont-go {
+    align-self: flex-start; display: inline-flex; align-items: center; height: 30px; padding: 0 14px; border-radius: 999px;
+    background: var(--ts-accent); color: var(--ts-send-icon); font-size: 13px; font-weight: 600;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 8px 22px -8px var(--ts-accent);
+}
+
+/* Favourites: portrait tiles with the first name on the picture (not Studio's glowing rings). */
+body.ts-on.ts-skin-halo .ts-favs-head { margin-top: 18px; }
+body.ts-on.ts-skin-halo .ts-favs-head > i { display: none; }
+body.ts-on.ts-skin-halo .ts-favs-title { font-size: 15px; }
+body.ts-on.ts-skin-halo .ts-favs-count { background: transparent; color: var(--ts-accent); font-weight: 600; }
+body.ts-on.ts-skin-halo .ts-favs-row { gap: 10px; padding: 4px 16px 6px; margin: 0 -16px; }
+body.ts-on.ts-skin-halo .ts-fav { position: relative; width: 76px; flex: none; }
+body.ts-on.ts-skin-halo .ts-fav-pic {
+    width: 76px !important; height: 100px !important; border-radius: 18px; overflow: hidden; filter: none !important;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08);
+}
+body.ts-on.ts-skin-halo .ts-fav-pic img { -webkit-mask: none !important; mask: none !important; border-radius: 18px; }
+body.ts-on.ts-skin-halo .ts-fav-pic::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 50%; border-radius: 0 0 18px 18px;
+    background: linear-gradient(transparent, rgba(0, 0, 0, .8)); pointer-events: none;
+}
+body.ts-on.ts-skin-halo .ts-fav-name {
+    position: absolute; left: 8px; right: 6px; bottom: 7px; z-index: 1; margin: 0;
+    color: #fff; font-size: 11.5px; font-weight: 600; text-align: left;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+body.ts-on.ts-skin-halo .ts-favs-empty { background: transparent; border: 1px dashed var(--th-line); border-radius: 18px; }
+
+/* Recent chats: one quiet list with hairline dividers (no boxed cards). */
+body.ts-on.ts-skin-halo .welcomePanel .welcomeHeader { margin-top: 18px; }
+body.ts-on.ts-skin-halo .welcomePanel .recentChatsTitle { font-size: 15px; }
+body.ts-on.ts-skin-halo .welcomePanel .recentChatsTitle::before { display: none; }
+body.ts-on.ts-skin-halo .welcomePanel .welcomeShortcuts .openTemporaryChat {
+    height: 28px !important; padding: 0 11px !important; border: 0 !important; border-radius: 999px !important;
+    background: transparent !important; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16) !important;
+    color: var(--ts-drawer-text) !important; font-size: 12.5px !important;
+}
+body.ts-on.ts-skin-halo .welcomeRecent .recentChatList { gap: 0; }
+body.ts-on.ts-skin-halo .welcomeRecent .recentChatList .recentChat {
+    background: transparent !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important;
+    padding: 10px 0 !important; border-bottom: 1px solid var(--th-line) !important;
+}
+body.ts-on.ts-skin-halo .welcomeRecent .recentChatList .recentChat:last-of-type { border-bottom: 0 !important; }
+body.ts-on.ts-skin-halo .welcomeRecent .recentChatList .recentChat .avatar,
+body.ts-on.ts-skin-halo .welcomeRecent .recentChatList .recentChat .avatar img { width: 46px; height: 46px; border-radius: 14px; -webkit-mask: none; mask: none; }
+body.ts-on.ts-skin-halo .welcomeRecent .recentChat .characterName { font-size: 14.5px; }
+body.ts-on.ts-skin-halo .welcomeRecent .recentChat .chatDate { color: var(--th-mut) !important; }
+body.ts-on.ts-skin-halo .welcomeRecent .recentChat.ts-pinned .characterName::after { content: " ● pinned"; color: var(--ts-accent); font: 500 11px var(--ts-font); }
+body.ts-on.ts-skin-halo .welcomeRecent .recentChat .recentChatPinned { display: none; }
+body.ts-on.ts-skin-halo .welcomeRecent .recentChat .chatActions .menu_button { background: transparent !important; border: 0 !important; box-shadow: none !important; color: var(--th-mut); }
+body.ts-on.ts-skin-halo .welcomeRecent .showMoreChats { background: transparent !important; border: 0 !important; box-shadow: inset 0 0 0 1px var(--th-line) !important; border-radius: 999px !important; }
+
+@media (prefers-reduced-motion: reduce) {
+body.ts-on.ts-skin-halo .ts-dock-btn:active,
+body.ts-on.ts-skin-halo .ts-h-cont:active { transform: none; }
+}

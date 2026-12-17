@@ -1,0 +1,98 @@
+/* Novel message style (ui/novel.js, setting msgStyle = 'novel' -> body.ts-novel). A book page: no bubbles, one column of text on the
+   chat background, name as a small-caps label with a tiny avatar, a thin ornament between turns.
+   Every rule starts with body.ts-on.ts-novel. The class is doubled (".ts-novel.ts-novel") on purpose: it beats the skins' own
+   message rules (Halo / Studio load later and have the same weight). Speed: class + #chat .mes only, no :has(), no content-visibility. */
+@font-face { font-family: "TS Fraunces"; src: url("../skins/studio/fonts/fraunces-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+
+body.ts-on.ts-novel.ts-novel {
+    --ts-swipe-x: 20px;              /* swipe group starts at the text's left edge */
+    --tsn-pad: 20px;                 /* side padding */
+    --tsn-rule: color-mix(in srgb, var(--ts-msg-actions) 45%, transparent);   /* divider colour */
+    --tsn-head: "TS Fraunces", "Noto Serif", Georgia, serif;
+}
+body.ts-on.ts-novel.ts-novel.ts-skin-studio { --tsn-head: var(--tss-head); --tsn-rule: color-mix(in srgb, var(--ts-accent) 55%, transparent); }
+body.ts-on.ts-novel.ts-novel.ts-skin-halo { --tsn-head: var(--th-head); --tsn-rule: color-mix(in srgb, var(--ts-accent) 70%, transparent); }
+
+/* ---------- Row: one page, comfortable measure ---------- */
+body.ts-on.ts-novel.ts-novel #chat .mes {
+    position: relative; justify-content: flex-start; gap: 0;
+    max-width: 720px; padding: 18px var(--tsn-pad) 4px !important;
+}
+body.ts-on.ts-novel.ts-novel #chat .mes.last_mes { padding-bottom: 8px !important; }
+body.ts-on.ts-novel.ts-novel #chat .mes:first-child { padding-top: 8px !important; }
+body.ts-on.ts-novel.ts-novel #chat .mes .mes_block, body.ts-on.ts-novel.ts-novel #chat .mes[is_user="true"] .mes_block, body.ts-on.ts-novel.ts-novel #chat .mes.ts-editing .mes_block { flex: 1 1 auto; width: 100%; max-width: 100%; margin: 0 !important; }
+body.ts-on.ts-novel.ts-novel #chat .mes[is_user="true"] .mes_block { align-items: flex-start; }
+body.ts-on.ts-novel.ts-novel #chat .mes.ts-editing .mes_block { align-items: stretch; }
+
+/* Tiny avatar in the name row (kept visible: you see who is talking) */
+body.ts-on.ts-novel.ts-novel #chat .mes:not([is_user="true"]) .mesAvatarWrapper {
+    position: absolute; left: var(--tsn-pad); top: 18px; width: 28px; min-width: 28px; flex: none; margin: 0; z-index: 1;
+}
+body.ts-on.ts-novel.ts-novel #chat .mes:first-child:not([is_user="true"]) .mesAvatarWrapper { top: 8px; }
+body.ts-on.ts-novel.ts-novel #chat .mes:not([is_user="true"]) .mesAvatarWrapper .avatar,
+body.ts-on.ts-novel.ts-novel #chat .mes:not([is_user="true"]) .mesAvatarWrapper .avatar img { width: 28px; height: 28px; min-width: 28px; }
+body.ts-on.ts-novel.ts-novel #chat .mes:not([is_user="true"]) .ch_name > div:first-child { padding-left: 36px; min-height: 28px; align-items: center; }
+body.ts-on.ts-novel.ts-novel #chat .mes[is_user="true"] .ch_name > div:first-child { padding-left: 0; min-height: 0; justify-content: flex-start; }
+body.ts-on.ts-novel.ts-novel #chat .mes.ts-sys .ch_name > div:first-child, body.ts-on.ts-novel.ts-novel #chat .mes.ts-ooc-only .ch_name > div:first-child { padding-left: 0; }
+body.ts-on.ts-novel.ts-novel #chat .mes.ts-sys .ch_name > div:first-child { justify-content: center; }
+
+/* Name: small-caps label in the skin's heading face */
+body.ts-on.ts-novel.ts-novel #chat .mes .name_text {
+    font-family: var(--tsn-head); font-weight: 600; font-size: 14px; font-variant-caps: all-small-caps;
+    letter-spacing: .1em; padding: 0 2px 0 0;
+}
+body.ts-on.ts-novel.ts-novel #chat .mes[is_user="true"] .name_text { display: inline; }
+body.ts-on.ts-novel.ts-novel #chat .mes .timestamp { font-size: 10px; opacity: .7; }
+
+/* ---------- The text: no bubble ---------- */
+body.ts-on.ts-novel.ts-novel #chat .mes .mes_text {
+    width: 100%; margin: 4px 0 0; padding: 0 !important; border: 0; border-radius: 0; box-shadow: none;
+    background: none; background-image: none;
+    font-size: 16.5px; line-height: 1.6; overflow-wrap: break-word; hyphens: manual;
+}
+body.ts-on.ts-novel.ts-novel #chat .mes .mes_text p { margin: 0 0 .85em; }
+body.ts-on.ts-novel.ts-novel #chat .mes .mes_text p:last-child { margin-bottom: 0; }
+body.ts-on.ts-novel.ts-novel #chat .mes .mes_text blockquote { border-radius: 0; }
+body.ts-on.ts-novel.ts-novel #chat .mes.ts-editing .mes_text { margin: 0; }
+body.ts-on.ts-novel.ts-novel #chat .mes.ts-sys .mes_text { font-size: 13px; line-height: 1.45; margin: 0; }
+body.ts-on.ts-novel.ts-novel #chat .mes.ts-ooc-only .mes_text { font-size: 13px; }
+/* Your turn: slim accent rule on the left, slightly quieter text */
+body.ts-on.ts-novel.ts-novel #chat .mes[is_user="true"] .mes_block {
+    padding-left: 12px !important; border-left: 2px solid color-mix(in srgb, var(--ts-user-name) 70%, transparent);
+}
+body.ts-on.ts-novel.ts-novel #chat .mes[is_user="true"].ts-editing .mes_block, body.ts-on.ts-novel.ts-novel #chat .mes[is_user="true"].ts-ooc-only .mes_block { border-left: 0; padding-left: 0 !important; }
+body.ts-on.ts-novel.ts-novel #chat .mes[is_user="true"] .mes_text { background: none; background-image: none; border: 0; border-radius: 0; box-shadow: none; color: color-mix(in srgb, var(--ts-bot-text) 78%, transparent); }
+body.ts-on.ts-novel.ts-novel #chat .mes[is_user="true"] .mes_text q, body.ts-on.ts-novel.ts-novel #chat .mes[is_user="true"] .mes_text q em, body.ts-on.ts-novel.ts-novel #chat .mes[is_user="true"] .mes_text q i,
+body.ts-on.ts-novel.ts-novel #chat .mes[is_user="true"] .mes_text q b, body.ts-on.ts-novel.ts-novel #chat .mes[is_user="true"] .mes_text q strong, body.ts-on.ts-novel.ts-novel #chat .mes[is_user="true"] .mes_text q span, body.ts-on.ts-novel.ts-novel #chat .mes[is_user="true"] .mes_text q a { color: var(--ts-quote); }
+body.ts-on.ts-novel.ts-novel #chat .mes[is_user="true"] .mes_text .ts-sc.ts-sc[data-ts-sc] q { color: inherit; }
+body.ts-on.ts-novel.ts-novel #chat .mes.ts-sys.ts-sys .mes_block, body.ts-on.ts-novel.ts-novel #chat .mes.ts-ooc-only .mes_block { border-left: 0; padding-left: 0 !important; align-items: center; }
+
+/* Controls stay put; a little quieter so the page reads first */
+body.ts-on.ts-novel.ts-novel #chat .mes .mes_buttons { margin-top: 0; }
+body.ts-on.ts-novel.ts-novel #chat .mes .mes_button, body.ts-on.ts-novel.ts-novel #chat .mes .extraMesButtons > div { opacity: .6; }
+body.ts-on.ts-novel.ts-novel #chat .mes .extraMesButtons.visible > div { opacity: 1; }
+body.ts-on.ts-novel.ts-novel #chat .mes .mes_reasoning_details { margin: 2px 0 6px; }
+body.ts-on.ts-novel.ts-novel #chat .mes[is_user="true"] .mes_reasoning_details { align-self: flex-start; }
+
+/* ---------- Ornament between turns ---------- */
+body.ts-on.ts-novel.ts-novel #chat .mes + .mes::before,
+body.ts-on.ts-novel.ts-novel #chat .mes + .mes::after { content: ""; position: absolute; left: 50%; pointer-events: none; }
+body.ts-on.ts-novel.ts-novel #chat .mes + .mes::before {
+    top: 7px; width: 112px; height: 1px; margin-left: -56px;
+    background: linear-gradient(90deg, transparent, var(--tsn-rule) 38%, transparent 38%, transparent 62%, var(--tsn-rule) 62%, transparent);
+}
+body.ts-on.ts-novel.ts-novel #chat .mes + .mes::after {
+    top: 5px; width: 5px; height: 5px; margin-left: -2.5px; transform: rotate(45deg); background: var(--tsn-rule);
+}
+body.ts-on.ts-novel.ts-novel.ts-skin-halo #chat .mes + .mes::after { box-shadow: 0 0 8px var(--ts-accent); background: var(--ts-accent); }
+body.ts-on.ts-novel.ts-novel.ts-skin-studio #chat .mes + .mes::after { background: var(--ts-accent); opacity: .8; }
+body.ts-on.ts-novel.ts-novel #chat .mes.ts-sys::before, body.ts-on.ts-novel.ts-novel #chat .mes.ts-sys::after,
+body.ts-on.ts-novel.ts-novel #chat .mes.ts-ooc-only::before, body.ts-on.ts-novel.ts-novel #chat .mes.ts-ooc-only::after { display: none; }
+
+/* ---------- Skins ---------- */
+body.ts-on.ts-novel.ts-novel.ts-skin-halo #chat .mes { padding-left: var(--tsn-pad) !important; padding-right: var(--tsn-pad) !important; }
+body.ts-on.ts-novel.ts-novel.ts-skin-halo #chat .mes .mes_text { line-height: 1.6; }
+body.ts-on.ts-novel.ts-novel.ts-skin-halo #chat .mes:not([is_user="true"]) .mes_block { max-width: 100%; }
+body.ts-on.ts-novel.ts-novel.ts-skin-halo #chat .mes .name_text { font-size: 13.5px; }
+body.ts-on.ts-novel.ts-novel.ts-skin-studio #chat .mes .name_text { color: var(--ts-accent); }
+body.ts-on.ts-novel.ts-novel.ts-skin-studio #chat .mes[is_user="true"] .name_text { color: var(--ts-user-name); }

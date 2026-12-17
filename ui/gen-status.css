@@ -1,0 +1,94 @@
+/* Reply status pill (ui/gen-status.js). Same pill family as the thinking pill in chat-view.css (IMPACT_MAP §1). */
+body.ts-on #chat .ts-gen-status {
+    align-self: flex-start; flex: none;
+    box-sizing: border-box;
+    max-width: calc(100% - var(--ts-gs-indent, 60px) - 12px);
+    margin: 4px 12px 10px var(--ts-gs-indent, 60px);
+    padding: 0 14px 0 11px;
+    min-height: 34px;
+    display: flex; flex-direction: column; justify-content: center;
+    position: relative; overflow: hidden;
+    border-radius: 18px;
+    background: color-mix(in srgb, var(--ts-accent) 13%, var(--ts-bot-bubble));
+    border: 1px solid color-mix(in srgb, var(--ts-accent) 32%, transparent);
+    box-shadow: 0 6px 16px -8px color-mix(in srgb, var(--ts-accent) 65%, transparent);
+    color: var(--ts-bot-text);
+    font-family: var(--ts-font); font-size: 12.5px; font-weight: 600;
+}
+body.ts-on #chat .ts-gen-status[hidden] { display: none; }
+body.ts-on #chat .ts-gen-status.ts-gs-in { animation: ts-gs-in 220ms var(--ts-ease) both; }
+body.ts-on #chat .ts-gen-status .ts-gs-row { display: flex; align-items: center; gap: 8px; min-height: 34px; position: relative; z-index: 1; }
+body.ts-on #chat .ts-gen-status .ts-gs-ico { flex: none; width: 16px; display: flex; justify-content: center; color: var(--ts-accent); font-size: 13px; }
+body.ts-on #chat .ts-gen-status .ts-gs-text { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+
+/* Moving shine while waiting (thinking / retrying), and on ST's own thinking pill while the model thinks. */
+body.ts-on #chat .ts-gen-status:is([data-state="thinking"], [data-state="retrying"])::after,
+body.ts-on #chat .mes[data-reasoning-state="thinking"] .mes_reasoning_header::after {
+    content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 60%;
+    background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--ts-accent) 22%, transparent), transparent);
+    transform: translateX(-100%);
+    animation: ts-gs-shine 1.6s ease-in-out infinite;
+    pointer-events: none;
+}
+body.ts-on #chat .mes[data-reasoning-state="thinking"] .mes_reasoning_header { overflow: hidden; }
+body.ts-on #chat .mes[data-reasoning-state="thinking"] .mes_reasoning_header::before { animation: ts-gs-pulse 1.2s ease-in-out infinite; }
+
+/* Failed: danger edge, reason line, Try again + dismiss. */
+body.ts-on #chat .ts-gen-status[data-state="failed"] {
+    padding: 6px 8px 8px 12px; border-radius: 16px;
+    background: color-mix(in srgb, var(--ts-danger) 12%, var(--ts-bot-bubble));
+    border-color: color-mix(in srgb, var(--ts-danger) 45%, transparent);
+    box-shadow: 0 6px 16px -8px color-mix(in srgb, var(--ts-danger) 60%, transparent);
+}
+body.ts-on #chat .ts-gen-status[data-state="failed"] .ts-gs-row { min-height: 28px; }
+body.ts-on #chat .ts-gen-status[data-state="failed"] .ts-gs-ico { color: var(--ts-danger); }
+body.ts-on #chat .ts-gen-status .ts-gs-reason {
+    margin: 0 0 8px 24px; font-size: 12px; font-weight: 400; line-height: 1.35; opacity: .8;
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+body.ts-on #chat .ts-gen-status .ts-gs-reason[hidden], body.ts-on #chat .ts-gen-status .ts-gs-actions[hidden] { display: none; }
+body.ts-on #chat .ts-gen-status .ts-gs-actions { display: flex; align-items: center; gap: 6px; margin-left: 24px; }
+body.ts-on #chat .ts-gen-status .ts-gs-retry {
+    height: 34px; padding: 0 14px; border: 0; border-radius: 999px; display: inline-flex; align-items: center; gap: 7px;
+    background: linear-gradient(135deg in oklch, var(--ts-accent), var(--ts-accent-to, var(--ts-accent)));
+    color: var(--ts-drawer-bg); font: inherit; font-weight: 650; cursor: pointer;
+    box-shadow: 0 6px 14px -6px color-mix(in srgb, var(--ts-accent) 70%, transparent);
+    transition: transform 120ms var(--ts-ease);
+}
+body.ts-on #chat .ts-gen-status .ts-gs-close {
+    width: 34px; height: 34px; border: 0; border-radius: 50%; background: transparent; color: var(--ts-msg-actions);
+    display: inline-flex; align-items: center; justify-content: center; font-size: 14px; cursor: pointer;
+    transition: transform 120ms var(--ts-ease), opacity 120ms var(--ts-ease);
+}
+body.ts-on #chat .ts-gen-status :is(.ts-gs-retry, .ts-gs-close):active { transform: scale(.94); opacity: .8; }
+
+@keyframes ts-gs-shine { to { transform: translateX(260%); } }
+@keyframes ts-gs-pulse { 50% { opacity: .45; } }
+@keyframes ts-gs-in { from { opacity: 0; transform: translateY(6px) scale(.97); } }
+
+@media (prefers-reduced-motion: reduce) {
+    body.ts-on #chat .ts-gen-status:is([data-state="thinking"], [data-state="retrying"])::after,
+    body.ts-on #chat .mes[data-reasoning-state="thinking"] .mes_reasoning_header::after { animation: none; opacity: 0; }
+    body.ts-on #chat .mes[data-reasoning-state="thinking"] .mes_reasoning_header::before { animation: none; }
+    body.ts-on #chat .ts-gen-status.ts-gs-in { animation: ts-gs-fade 150ms linear both; }
+    body.ts-on #chat .ts-gen-status :is(.ts-gs-retry, .ts-gs-close):active { transform: none; }
+}
+@keyframes ts-gs-fade { from { opacity: 0; } }
+
+/* Typing dots: "Name is writing" + three dots in the accent colour (replaces the spinner while the AI has not started text). */
+body.ts-on #chat .ts-gen-status .ts-gs-dots { display: none; flex: none; align-items: center; gap: 4px; height: 16px; padding-left: 1px; }
+body.ts-on #chat .ts-gen-status.ts-gs-typing .ts-gs-dots { display: inline-flex; }
+body.ts-on #chat .ts-gen-status.ts-gs-typing .ts-gs-ico { display: none; }
+body.ts-on #chat .ts-gen-status .ts-gs-dots i {
+    width: 6px; height: 6px; border-radius: 50%; display: block;
+    background: var(--ts-accent);
+    animation: ts-gs-wave 1.2s ease-in-out infinite;
+}
+body.ts-on #chat .ts-gen-status .ts-gs-dots i:nth-child(2) { animation-delay: .15s; }
+body.ts-on #chat .ts-gen-status .ts-gs-dots i:nth-child(3) { animation-delay: .3s; }
+@keyframes ts-gs-wave { 0%, 60%, 100% { transform: translateY(0); opacity: .45; } 30% { transform: translateY(-4px); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+    body.ts-on #chat .ts-gen-status .ts-gs-dots i { animation: ts-gs-dot-pulse 2.4s ease-in-out infinite; }
+    body.ts-on #chat .ts-gen-status .ts-gs-dots i:nth-child(n) { animation-delay: 0s; }
+}
+@keyframes ts-gs-dot-pulse { 50% { opacity: .4; } }

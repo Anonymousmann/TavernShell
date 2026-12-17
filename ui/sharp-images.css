@@ -1,0 +1,6 @@
+/* Sharp pictures (ui/sharp-images.js). */
+body.ts-on #rm_print_characters_block .avatar img { image-rendering: auto; }
+/* Character page picture: hidden for a moment while its sharp copy loads, then fades in once. */
+body.ts-on #avatar_load_preview { transition: opacity 180ms var(--ts-ease); }
+body.ts-on #avatar_load_preview.ts-sharp-wait { opacity: 0; transition: none; }
+@media (prefers-reduced-motion: reduce) { body.ts-on #avatar_load_preview { transition: none; } }

@@ -1,0 +1,287 @@
+// Drawers + settings hub: a bottom sheet that lists every ST panel, and a
+// "‹ Back" bar injected into each of ST's own panels. Nothing of ST is moved or cloned.
+const ROWS = [
+    { id: 'explore', icon: 'fa-compass', label: 'Explore characters', sub: 'Browse your library on the laptop' },
+    { id: 'themes', icon: 'fa-palette', label: 'Themes and look', sub: 'Colors, bubbles, avatar shape' },
+    { id: 'sys-settings-button', icon: 'fa-plug', label: 'API connections', sub: 'Choose the AI service and key' },
+    { id: 'ai-config-button', icon: 'fa-sliders', label: 'AI response settings', sub: 'Presets, temperature, length' },
+    { id: 'advanced-formatting-button', icon: 'fa-font', label: 'Advanced formatting', sub: 'Prompt format and templates' },
+    { id: 'WI-SP-button', icon: 'fa-book-atlas', label: 'World Info', sub: 'Lorebooks and world details' },
+    { id: 'user-settings-button', icon: 'fa-user-cog', label: 'User settings', sub: 'Interface and chat options' },
+    { id: 'backgrounds-button', icon: 'fa-panorama', label: 'Backgrounds', sub: 'Pick a chat background' },
+    { id: 'extensions-settings-button', icon: 'fa-cubes', label: 'Extensions', sub: 'Manage add-ons' },
+    { id: 'persona-management-button', icon: 'fa-face-smile', label: 'Persona', sub: 'Who you are in the chat' },
+    { id: 'characters', icon: 'fa-address-book', label: 'Characters', sub: 'Browse and create characters' },
+    { id: 'classic', icon: 'fa-clock-rotate-left', label: 'Switch to Classic ST', sub: 'Normal SillyTavern look, one tap to return' },
+];
+const PANEL_TITLES = { 'right-nav-panel': 'Characters', 'left-nav-panel': 'AI response settings' };
+
+export function init(api) {
+    if (!api.active) return;
+    const st = api.st;
+    const doc = document;
+    let hub = null, sheet = null, closing = null;
+
+    function el(tag, cls, html) {
+        const e = doc.createElement(tag);
+        if (cls) e.className = cls;
+        if (html != null) e.innerHTML = html;
+        return e;
+    }
+
+    function build() {
+        hub = el('div');
+        hub.id = 'ts-hub';
+        hub.hidden = true;
+        hub.setAttribute('role', 'dialog');
+        hub.setAttribute('aria-label', 'Settings');
+        const backdrop = el('div', 'ts-hub-backdrop');
+        sheet = el('div', 'ts-hub-sheet');
+        const handle = el('div', 'ts-hub-handle');
+        handle.appendChild(el('span'));
+        const head = el('div', 'ts-hub-head');
+        head.appendChild(el('div', 'ts-hub-title', 'Settings'));
+        const x = el('button', 'ts-hub-close', '<i class="fa-solid fa-xmark"></i>');
+        x.type = 'button';
+        x.setAttribute('aria-label', 'Close settings');
+        head.appendChild(x);
+        const list = el('div', 'ts-hub-list');
+        for (const r of ROWS) {
+            const b = el('button', 'ts-hub-row');
+            b.type = 'button';
+            b.dataset.target = r.id;
+            b.innerHTML = `<span class="ts-hub-ico"><i class="fa-solid ${r.icon}"></i></span>` +
+                `<span class="ts-hub-txt"><span class="ts-hub-label"></span><span class="ts-hub-sub"></span></span>` +
+                `<i class="fa-solid fa-chevron-right ts-hub-chev"></i>`;
+            b.querySelector('.ts-hub-label').textContent = r.label;
+            b.querySelector('.ts-hub-sub').textContent = r.sub;
+            list.appendChild(b);
+        }
+        sheet.append(handle, head, list);
+        hub.append(backdrop, sheet);
+        doc.body.appendChild(hub);
+
+        backdrop.addEventListener('click', closeHub);
+        x.addEventListener('click', closeHub);
+        list.addEventListener('click', (e) => {
+            const row = e.target.closest('.ts-hub-row');
+            if (!row) return;
+            const id = row.dataset.target;
+            closeHub(true);
+            setTimeout(() => {
+                if (id === 'themes') doc.dispatchEvent(new CustomEvent('ts:open-themes'));
+                else if (id === 'explore') doc.dispatchEvent(new CustomEvent('ts:open-explore'));
+                else if (id === 'characters') st.openCharacterList();
+                else if (id === 'classic') doc.getElementById('ts-classic-toggle')?.click();
+                else st.toggleDrawer(id);
+            }, 30);
+        });
+
+        // Drag the handle/header down to dismiss.
+        let y0 = null, dy = 0;
+        const start = (e) => { y0 = e.touches[0].clientY; dy = 0; sheet.style.transition = 'none'; };
+        const move = (e) => {
+            if (y0 == null) return;
+            dy = Math.max(0, e.touches[0].clientY - y0);
+            sheet.style.transform = `translateY(${dy}px)`;
+        };
+        const end = () => {
+            if (y0 == null) return;
+            y0 = null;
+            sheet.style.transition = '';
+            sheet.style.transform = '';
+            if (dy > 80) closeHub();
+        };
+        for (const t of [handle, head]) {
+            t.addEventListener('touchstart', start, { passive: true });
+            t.addEventListener('touchmove', move, { passive: true });
+            t.addEventListener('touchend', end);
+            t.addEventListener('touchcancel', end);
+        }
+    }
+
+    function openHub() {
+        if (!hub) build();
+        clearTimeout(closing);
+        hub.hidden = false;
+        void hub.offsetWidth;
+        hub.classList.add('ts-open');
+    }
+    function closeHub(instant) {
+        if (!hub || hub.hidden) return;
+        hub.classList.remove('ts-open');
+        clearTimeout(closing);
+        if (instant === true) { hub.hidden = true; return; }
+        closing = setTimeout(() => { hub.hidden = true; }, 180);
+    }
+
+    doc.addEventListener('ts:open-hub', openHub);
+    doc.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && hub && !hub.hidden) { e.preventDefault(); closeHub(); }
+    });
+
+    // "‹ Back" bar at the top of each of ST's own panels (injected once per panel).
+    function injectBars() {
+        doc.querySelectorAll('#top-settings-holder .drawer-content').forEach((panel) => {
+            if (panel.querySelector(':scope > .ts-backbar')) return;
+            const owner = panel.closest('.drawer');
+            const row = ROWS.find((r) => r.id === owner?.id);
+            const title = PANEL_TITLES[panel.id] || row?.label || '';
+            const bar = el('div', 'ts-backbar');
+            const b = el('button', 'ts-backbtn', '<i class="fa-solid fa-chevron-left"></i><span>Back</span>');
+            b.type = 'button';
+            b.addEventListener('click', (e) => {
+                e.stopPropagation();
+                // Characters panel on a character's page: Back = back to the list (ST's own list button is hidden).
+                if (panel.id === 'right-nav-panel' && !st.charListShown()) { st.showCharacterList(); return; }
+                if (!phone.matches || panel.classList.contains('ts-slide-out')) { if (!phone.matches) st.closeAllDrawers(); return; }
+                panel.classList.add('ts-slide-out'); // leaves to the right, then ST closes it
+                setTimeout(() => { st.closeAllDrawers(); panel.classList.remove('ts-slide-out'); }, reduce.matches ? 100 : 150);
+            });
+            const t = el('span', 'ts-backtitle');
+            t.textContent = title;
+            bar.append(b, t);
+            panel.insertBefore(bar, panel.firstChild);
+        });
+    }
+    injectBars();
+    setTimeout(injectBars, 1500);
+    try { st.enableCardStars(); } catch (err) { console.warn('[TavernShell] card stars', err); }
+    // body.ts-charlist while the Characters panel shows its list (a class, not a content-based selector: ST animates
+    // style attributes inside the panel every frame, and a content-based selector re-checked the whole panel each time).
+    try { st.watchCharList((shown) => doc.body.classList.toggle('ts-charlist', shown)); } catch { /* optional */ }
+    // The top bar's ‹ is the only Back button: it asks the open panel to go back (same steps as the old bar button).
+    doc.addEventListener('ts:panel-back', () => {
+        const btn = doc.querySelector('#top-settings-holder .drawer-content.openDrawer > .ts-backbar .ts-backbtn');
+        if (btn) btn.click(); else st.closeAllDrawers();
+    });
+
+    // Forward slide: whenever one of ST's panels gets opened (from the hub or the top bar), it enters from the right.
+    const phone = matchMedia('(max-width: 1000px)');
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+    const holder = st.settingsHolder();
+    function slideIn(panel) {
+        panel.classList.remove('ts-slide-go', 'ts-slide-out');
+        panel.classList.add('ts-slide-pre');
+        void panel.offsetWidth; // start from the shifted state
+        panel.classList.add('ts-slide-go');
+        panel.classList.remove('ts-slide-pre');
+        setTimeout(() => panel.classList.remove('ts-slide-go'), 260);
+    }
+    if (holder) {
+        // body.ts-panel-open while any panel is open (top bar uses it; cheaper than a content-based body rule).
+        const markOpen = () => doc.body.classList.toggle('ts-panel-open', !!holder.querySelector('.drawer-content.openDrawer'));
+        markOpen();
+        new MutationObserver((muts) => {
+            markOpen();
+            if (!phone.matches) return;
+            for (const m of muts) {
+                const t = m.target;
+                if (t.classList?.contains('drawer-content') && t.classList.contains('openDrawer') && !(m.oldValue || '').includes('openDrawer')) slideIn(t);
+            }
+        }).observe(holder, { attributes: true, attributeFilter: ['class'], attributeOldValue: true, subtree: true });
+    }
+    doc.addEventListener('ts:open-hub', injectBars);
+
+    // ---- Panel hooks: CSS classes that replace parent-lookup rules (speed job, v0.2.2) ----
+    // ST's panels are fixed markup, so each row/button gets a class once and drawers.css styles the class.
+    //   ts-fc-btn      .flex-container holding a .menu_button directly     ts-fc-select  ... holding a <select>
+    //   ts-fc-small    ... holding a <small>                                ts-fc-cbl     ... holding a .checkbox_label
+    //   ts-fc-cbvis    ... holding a .checkbox_label with a visible switch  ts-lbl-num    label with <small> + number box
+    //   ts-cb / ts-cb-vis  .checkbox_label with a switch / a visible switch
+    //   ts-mb-label    .menu_button with a text/label child   ts-mb-icon  icon-only   ts-mb-bare  no children   ts-mb-nospan  no span/small/b
+    //   ts-open        .inline-drawer whose content is open (ST sets the content's inline display)
+    //   ts-checked / ts-fv   label whose switch is on / has keyboard focus
+    // Rows tied to one ST id are marked in core/adapter.js (markDrawerHooks).
+    const NOT_LABEL = 'i, input, .displayNone, [style*="none"]';
+    const NOT_VIS = ':not(.displayNone, [style*="none"])';
+    const tog = (e, c, on) => { if (e.classList.contains(c) !== on) e.classList.toggle(c, on); };
+    function markButton(b) {
+        const kids = b.children;
+        const label = [...kids].some((c) => !c.matches(NOT_LABEL));
+        tog(b, 'ts-mb-label', label);
+        tog(b, 'ts-mb-icon', !label && [...kids].some((c) => c.tagName === 'I'));
+        tog(b, 'ts-mb-bare', kids.length === 0);
+        tog(b, 'ts-mb-nospan', !b.querySelector('span, small, b'));
+        const p = b.parentElement;
+        if (p?.classList.contains('flex-container')) tog(p, 'ts-fc-btn', true);
+    }
+    function syncDrawer(d) {
+        const c = d.querySelector(':scope > .inline-drawer-content');
+        if (c) tog(d, 'ts-open', (c.getAttribute('style') || '').includes('block'));
+    }
+    function syncLabel(l) {
+        const i = l.querySelector('input[type="checkbox"]');
+        if (i) tog(l, 'ts-checked', i.checked);
+    }
+    const CARD = '.character_select, .group_select, .bogus_folder_select';
+    function markIn(root) {
+        const hit = (sel) => { const a = [...root.querySelectorAll(sel)].filter((e) => !e.closest(CARD)); if (root.matches?.(sel)) a.push(root); return a; };
+        hit('.menu_button').forEach(markButton);
+        const own = root.closest?.('.menu_button');
+        if (own) markButton(own);
+        hit('.checkbox_label').forEach((l) => {
+            const cb = [...l.children].find((c) => c.matches('input[type="checkbox"]'));
+            tog(l, 'ts-cb', !!cb);
+            const vis = !!cb && cb.matches(NOT_VIS);
+            tog(l, 'ts-cb-vis', vis);
+            const p = l.parentElement;
+            if (p?.classList.contains('flex-container')) { tog(p, 'ts-fc-cbl', true); if (vis) tog(p, 'ts-fc-cbvis', true); }
+        });
+        hit('.flex-container').forEach((f) => {
+            const k = f.children;
+            tog(f, 'ts-fc-select', [...k].some((c) => c.tagName === 'SELECT'));
+            tog(f, 'ts-fc-small', [...k].some((c) => c.tagName === 'SMALL'));
+        });
+        hit('label').forEach((l) => {
+            const k = [...l.children];
+            tog(l, 'ts-lbl-num', k.some((c) => c.tagName === 'SMALL') && k.some((c) => c.matches('input[type="number"]')));
+            syncLabel(l);
+        });
+        hit('.inline-drawer').forEach(syncDrawer);
+    }
+    function markAll() {
+        doc.querySelectorAll('.drawer-content').forEach(markIn); st.markDrawerHooks();
+        // Children of the Extensions auto-connect row (a child selector "> *" would be tried on every element).
+        doc.querySelectorAll('.flex-container.ts-ext-autoconn').forEach((r) => { for (const c of r.children) c.classList.add('ts-eak'); });
+    }
+    markAll();
+    setTimeout(markAll, 1500);
+    // Folding sections: ST toggles the content's inline display (animated), the chevron flips at once.
+    doc.addEventListener('click', (e) => {
+        const d = e.target.closest?.('.inline-drawer-toggle')?.closest('.inline-drawer');
+        if (!d) return;
+        setTimeout(() => syncDrawer(d), 30);
+        setTimeout(() => syncDrawer(d), 450);  // closing: ST hides the content when its 400 ms slide ends
+    }, true);
+    doc.addEventListener('inline-drawer-toggle', (e) => { if (e.target.classList?.contains('inline-drawer')) syncDrawer(e.target); }, true);
+    doc.addEventListener('change', (e) => { const l = e.target.closest?.('label'); if (l && e.target.matches?.('input[type="checkbox"]')) syncLabel(l); }, true);
+    // Keyboard focus ring on the label (mirrors :focus-visible of its switch).
+    const fv = (e, on) => { const l = e.target.matches?.('label > input[type="checkbox"]') && e.target.parentElement; if (l) tog(l, 'ts-fv', on && e.target.matches(':focus-visible')); };
+    doc.addEventListener('focusin', (e) => fv(e, true), true);
+    doc.addEventListener('focusout', (e) => fv(e, false), true);
+    // Rows ST adds later (extension lists, World Info entries...): look at the added parts only; the character cards are skipped.
+    if (holder) {
+        const added = new Set();
+        let queued = false;
+        const flush = () => {
+            queued = false;
+            for (const n of added) if (n.isConnected) markIn(n);
+            added.clear();
+        };
+        new MutationObserver((muts) => {
+            for (const m of muts) for (const n of m.addedNodes) {
+                if (n.nodeType !== 1 || n.matches(CARD) || n.closest(CARD)) continue;
+                added.add(n);
+            }
+            if (added.size && !queued) { queued = true; requestAnimationFrame(flush); }
+        }).observe(holder, { childList: true, subtree: true });
+        // Whenever a panel opens, refresh the state-based marks (ST sets some switches / hidden labels from code).
+        new MutationObserver((muts) => {
+            for (const m of muts) {
+                const t = m.target;
+                if (t.classList?.contains('drawer-content') && t.classList.contains('openDrawer') && !(m.oldValue || '').includes('openDrawer')) markIn(t);
+            }
+        }).observe(holder, { attributes: true, attributeFilter: ['class'], attributeOldValue: true, subtree: true });
+    }
+}

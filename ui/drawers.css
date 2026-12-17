@@ -1,0 +1,968 @@
+/* ===== Settings hub (bottom sheet) ===== */
+body.ts-on #ts-hub { position: fixed; top: 0; left: 0; width: 100%; height: 100dvh; z-index: 3500; font-family: var(--ts-font); }
+body.ts-on #ts-hub[hidden] { display: none; }
+body.ts-on #ts-hub .ts-hub-backdrop {
+    position: absolute; inset: 0; background: rgba(0, 0, 0, .45);
+    opacity: 0; transition: opacity 180ms var(--ts-ease);
+}
+body.ts-on #ts-hub .ts-hub-sheet {
+    position: absolute; left: 0; right: 0; bottom: 0; box-sizing: border-box;
+    max-height: 88dvh; display: flex; flex-direction: column;
+    background: var(--ts-drawer-bg); color: var(--ts-drawer-text);
+    border-radius: 20px 20px 0 0; box-shadow: 0 -6px 24px rgba(0, 0, 0, .25);
+    transform: translateY(100%); transition: transform 180ms var(--ts-ease);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+body.ts-on #ts-hub.ts-open .ts-hub-backdrop { opacity: 1; }
+body.ts-on #ts-hub.ts-open .ts-hub-sheet { transform: translateY(0); }
+body.ts-on #ts-hub .ts-hub-handle { flex: none; display: flex; justify-content: center; padding: 10px 0 4px; touch-action: none; }
+body.ts-on #ts-hub .ts-hub-handle span { width: 40px; height: 4px; border-radius: 2px; background: var(--ts-drawer-border); }
+body.ts-on #ts-hub .ts-hub-head {
+    flex: none; display: flex; align-items: center; justify-content: space-between;
+    padding: 0 8px 4px 20px; touch-action: none;
+}
+body.ts-on #ts-hub .ts-hub-title { font-size: 18px; font-weight: 600; }
+body.ts-on #ts-hub .ts-hub-close {
+    width: var(--ts-tap); height: var(--ts-tap); border: 0; border-radius: 50%;
+    background: transparent; color: var(--ts-drawer-text); font-size: 18px; cursor: pointer;
+}
+body.ts-on #ts-hub .ts-hub-close:active { opacity: .55; }
+body.ts-on #ts-hub .ts-hub-list { overflow-y: auto; overscroll-behavior: contain; padding: 0 0 8px; }
+body.ts-on #ts-hub .ts-hub-row {
+    width: 100%; min-height: 52px; box-sizing: border-box; display: flex; align-items: center; gap: 14px;
+    padding: 6px 16px 6px 20px; border: 0; border-top: 1px solid var(--ts-drawer-border);
+    background: transparent; color: var(--ts-drawer-text); text-align: left; cursor: pointer;
+    font: inherit; transition: background-color 120ms var(--ts-ease);
+}
+body.ts-on #ts-hub .ts-hub-row:first-child { border-top: 0; }
+body.ts-on #ts-hub .ts-hub-row:active { background: var(--ts-field-bg); }
+body.ts-on #ts-hub .ts-hub-ico { flex: none; width: 28px; text-align: center; font-size: 18px; color: var(--ts-accent); }
+body.ts-on #ts-hub .ts-hub-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+body.ts-on #ts-hub .ts-hub-label { font-size: 15px; font-weight: 600; }
+body.ts-on #ts-hub .ts-hub-sub { font-size: 12px; opacity: .65; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.ts-on #ts-hub .ts-hub-chev { flex: none; font-size: 12px; opacity: .45; }
+
+/* ===== ST panels as full-screen sheets (phones) ===== */
+body.ts-on .ts-backbar { display: none; }
+@media screen and (max-width: 1000px) {
+    body.ts-on #top-settings-holder .drawer-content,
+    body.ts-on #right-nav-panel,
+    body.ts-on #left-nav-panel {
+        position: fixed !important;
+        top: var(--topBarBlockSize, var(--ts-topbar-h)) !important;
+        left: 0 !important; right: 0 !important;
+        width: 100% !important; min-width: 0 !important; max-width: none !important;
+        height: calc(100dvh - var(--topBarBlockSize, var(--ts-topbar-h))) !important; max-height: none !important; margin: 0 !important;
+        box-sizing: border-box; padding: 0 10px calc(14px + env(safe-area-inset-bottom, 0px)) !important;
+        background: var(--ts-drawer-bg) !important; color: var(--ts-drawer-text) !important;
+        border: 0 !important; border-top: 1px solid var(--ts-drawer-border) !important; border-radius: 0 !important;
+        box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+        overflow-y: auto; overscroll-behavior: contain; z-index: 3005;
+        transform: none !important; transition: none !important;
+    }
+    body.ts-on #top-settings-holder .drawer-content.openDrawer { display: block; }
+    body.ts-on #right-nav-panel.openDrawer,
+    body.ts-on #left-nav-panel.openDrawer { display: flex; flex-direction: column; }
+    body.ts-on #top-settings-holder .drawer-content.closedDrawer { display: none !important; }
+    body.ts-on #top-settings-holder .drag-grabber { display: none !important; }
+
+    body.ts-on #top-settings-holder .drawer-content > .ts-backbar {
+        display: flex; align-items: center; gap: 4px; flex: none;
+        position: sticky; top: 0; z-index: 6; margin: 0 -10px 8px; padding: 0 10px;
+        height: 48px; box-sizing: border-box;
+        background: var(--ts-drawer-bg); color: var(--ts-drawer-text);
+        border-bottom: 1px solid var(--ts-drawer-border);
+    }
+    /* Hidden: the top bar's ‹ does this job now (one Back only, owner v0.1.28). Kept in the page for its click logic. */
+    body.ts-on .ts-backbar .ts-backbtn { display: none !important; }
+    body.ts-on .ts-backbar .ts-backbtn {
+        height: var(--ts-tap); min-width: var(--ts-tap); padding: 0 12px 0 6px; border: 0; background: transparent;
+        color: var(--ts-accent); font: inherit; font-size: 16px; font-weight: 600; cursor: pointer;
+        display: flex; align-items: center; gap: 8px; border-radius: var(--ts-radius-control);
+    }
+    body.ts-on .ts-backbar .ts-backbtn:active { opacity: .55; }
+    body.ts-on .ts-backbar .ts-backtitle {
+        flex: 1; min-width: 0; text-align: center; font-size: 15px; font-weight: 600;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+}
+
+/* ===== Form controls inside ST panels ===== */
+body.ts-on #top-settings-holder .drawer-content .text_pole:not(ts-sp),
+body.ts-on #top-settings-holder .drawer-content select:not(.ts-sp),
+body.ts-on #top-settings-holder .drawer-content textarea:not(.ts-sp),
+body.ts-on #top-settings-holder .drawer-content input[type="text"],
+body.ts-on #top-settings-holder .drawer-content input[type="number"],
+body.ts-on #top-settings-holder .drawer-content input[type="search"],
+body.ts-on #top-settings-holder .drawer-content input[type="password"],
+body.ts-on #top-settings-holder .drawer-content input[type="url"] {
+    background-color: var(--ts-field-bg) !important; color: var(--ts-field-text) !important;
+    border: 1px solid var(--ts-drawer-border) !important; border-radius: var(--ts-radius-control) !important;
+}
+body.ts-on #top-settings-holder .drawer-content .text_pole::placeholder,
+body.ts-on #top-settings-holder .drawer-content select::placeholder:not(.ts-sp),
+body.ts-on #top-settings-holder .drawer-content textarea::placeholder:not(.ts-sp) { color: var(--ts-input-placeholder); }
+body.ts-on #top-settings-holder .drawer-content .text_pole:focus,
+body.ts-on #top-settings-holder .drawer-content select:focus:not(.ts-sp),
+body.ts-on #top-settings-holder .drawer-content textarea:focus:not(.ts-sp) { outline: 2px solid var(--ts-accent); outline-offset: 0; }
+body.ts-on #top-settings-holder .drawer-content .menu_button {
+    background-color: var(--ts-field-bg) !important; color: var(--ts-field-text) !important;
+    border: 1px solid var(--ts-drawer-border) !important; border-radius: var(--ts-radius-control) !important;
+    min-height: 36px; filter: none;
+}
+body.ts-on #top-settings-holder .drawer-content .menu_button:not(.disabled):not([disabled]):active,
+body.ts-on #top-settings-holder .drawer-content .menu_button.active { border-color: var(--ts-accent) !important; }
+body.ts-on #top-settings-holder .drawer-content .redWarningBG:not(.ts-sp),
+body.ts-on #top-settings-holder .drawer-content .red_button:not(.ts-sp),
+body.ts-on #top-settings-holder .drawer-content .menu_button.redWarningBG,
+body.ts-on #top-settings-holder .drawer-content .menu_button.red_button {
+    background-color: var(--ts-danger) !important; border-color: var(--ts-danger) !important; color: var(--ts-drawer-text) !important;
+}
+body.ts-on #top-settings-holder .drawer-content input[type="checkbox"],
+body.ts-on #top-settings-holder .drawer-content input[type="radio"],
+body.ts-on #top-settings-holder .drawer-content input[type="range"],
+body.ts-on #top-settings-holder .drawer-content progress:not(.ts-sp) { accent-color: var(--ts-accent); }
+body.ts-on #top-settings-holder .drawer-content .inline-drawer-toggle,
+body.ts-on #top-settings-holder .drawer-content .inline-drawer-header { min-height: var(--ts-tap); box-sizing: border-box; }
+body.ts-on #top-settings-holder .drawer-content .inline-drawer-toggle { padding-top: 6px; padding-bottom: 6px; }
+body.ts-on #top-settings-holder .drawer-content hr { border-color: var(--ts-drawer-border); background-color: var(--ts-drawer-border); }
+body.ts-on #top-settings-holder .drawer-content .standoutHeader,
+body.ts-on #top-settings-holder .drawer-content .settingsSectionWrap { border-color: var(--ts-drawer-border) !important; }
+
+/* ===== ST popups ===== */
+body.ts-on dialog.popup,
+body.ts-on .popup .popup-body,
+body.ts-on .popup .popup-content {
+    background-color: var(--ts-drawer-bg) !important; color: var(--ts-drawer-text) !important;
+}
+body.ts-on dialog.popup { border: 1px solid var(--ts-drawer-border) !important; border-radius: 16px; }
+body.ts-on .popup .text_pole,
+body.ts-on .popup select:not(.ts-sp),
+body.ts-on .popup textarea:not(.ts-sp) {
+    background-color: var(--ts-field-bg) !important; color: var(--ts-field-text) !important;
+    border: 1px solid var(--ts-drawer-border) !important; border-radius: var(--ts-radius-control) !important;
+}
+body.ts-on .popup .menu_button {
+    background-color: var(--ts-field-bg) !important; color: var(--ts-field-text) !important;
+    border: 1px solid var(--ts-drawer-border) !important; border-radius: var(--ts-radius-control) !important;
+}
+body.ts-on .popup .redWarningBG,
+body.ts-on .popup .red_button { background-color: var(--ts-danger) !important; border-color: var(--ts-danger) !important; }
+/* Note: ST puts a transform on <html> (height 0), so fixed boxes use explicit dvh heights, not top+bottom. */
+body.ts-on #ts-hub .ts-hub-row:focus-visible,
+body.ts-on #ts-hub .ts-hub-close:focus-visible { outline: 2px solid var(--ts-accent); outline-offset: -2px; }
+
+/* Lead fix: icon-button rows in ST panels (e.g. Persona) were cramped. */
+body.ts-on .drawer-content .buttons_block:not(#avatar_div) { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-start; }
+/* Character page: ST tags the avatar box as a "buttons_block" too; it must stay one row
+   (avatar left, buttons + More... right), or the buttons spill over the tags and Description. */
+body.ts-on #avatar_div { flex-wrap: nowrap !important; gap: 12px; height: auto !important; align-items: flex-start; }
+body.ts-on #avatar_div > #avatar_div_div { flex: none; width: 112px; height: 150px; }
+/* Character page picture: rounded rectangle filling its box (portrait cards), not a small circle. */
+body.ts-on #right-nav-panel #avatar_div_div,
+body.ts-on #right-nav-panel #avatar_div_div img#avatar_load_preview {
+    border-radius: 14px !important; clip-path: none !important; -webkit-mask: none !important; mask: none !important;
+}
+body.ts-on #right-nav-panel #avatar_div_div img#avatar_load_preview {
+    width: 100% !important; height: 100% !important; max-width: none !important; max-height: none !important;
+    object-fit: cover; object-position: center top; border: 1px solid var(--ts-drawer-border);
+    box-sizing: border-box; background: var(--ts-field-bg);
+}
+body.ts-on #avatar_controls { flex: 1 1 auto; min-width: 0; height: auto !important; gap: 8px; }
+body.ts-on #avatar_controls .form_create_bottom_buttons_block { gap: 8px; margin: 0 !important; }
+body.ts-on #avatar_controls > label { height: auto !important; }
+body.ts-on #char-management-dropdown { width: 100%; height: 36px; min-height: 36px; margin: 0; padding: 0 10px; font-size: 14px; }
+/* Character page toolbar: small plain icons (no boxes) in two short rows, not a cockpit. */
+body.ts-on #avatar_controls .form_create_bottom_buttons_block { gap: 2px 4px !important; margin: 0 !important; }
+body.ts-on #right-nav-panel #avatar_controls .form_create_bottom_buttons_block .menu_button {
+    width: 32px !important; height: 32px !important; min-width: 32px; min-height: 32px;
+    font-size: 15px; border: 0 !important; border-radius: 8px;
+    background: transparent !important; box-shadow: none !important; opacity: .8;
+    transition: background-color 120ms var(--ts-ease), opacity 120ms var(--ts-ease), transform 100ms var(--ts-ease);
+}
+body.ts-on #right-nav-panel #avatar_controls .form_create_bottom_buttons_block .menu_button:hover { opacity: 1; background: var(--ts-field-bg) !important; }
+body.ts-on #right-nav-panel #avatar_controls .form_create_bottom_buttons_block .menu_button:active { transform: scale(.9); background: var(--ts-field-bg) !important; }
+body.ts-on #right-nav-panel #avatar_controls .form_create_bottom_buttons_block .menu_button.red_button { color: var(--ts-danger) !important; }
+body.ts-on #avatar_controls { gap: 6px; justify-content: flex-start; }
+/* Character page (v0.1.28, SpicyChat-style profile): big portrait picture centred in a glowing card,
+   one row of round action buttons under it, "More..." and tags below. Plain flex column (no grid/display:contents:
+   that broke on the phone in v0.1.27 because ST hides the name box for saved characters). */
+body.ts-on #right-nav-panel #avatar-and-name-block {
+    position: relative; display: flex !important; flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 12px;
+    padding: 18px 14px 14px; margin-bottom: 10px; border-radius: 22px;
+    background:
+        radial-gradient(70% 45% at 50% 22%, color-mix(in srgb, var(--ts-accent) 30%, transparent), transparent 72%),
+        radial-gradient(90% 60% at 100% 0%, color-mix(in srgb, var(--ts-accent-to, var(--ts-accent)) 12%, transparent), transparent 70%),
+        var(--ts-panel-card);
+    border: 1px solid color-mix(in srgb, var(--ts-accent) 22%, transparent);
+    box-shadow: 0 10px 28px -14px color-mix(in srgb, var(--ts-accent) 45%, transparent);
+}
+body.ts-on #right-nav-panel #avatar-and-name-block > .expander { display: flex; flex-direction: column; gap: 12px; width: 100%; }
+body.ts-on #right-nav-panel #avatar-and-name-block #avatar_div {
+    display: flex !important; flex-direction: column !important; align-items: center !important; gap: 14px; width: 100%;
+}
+body.ts-on #right-nav-panel #avatar-and-name-block #avatar_div_div {
+    flex: none; align-self: center !important; margin: 0 !important; box-sizing: border-box;
+    width: min(62vw, 230px) !important; height: auto !important; aspect-ratio: 3 / 4;
+    border-radius: 22px !important;
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--ts-accent) 55%, transparent), 0 14px 34px -8px color-mix(in srgb, var(--ts-accent) 60%, transparent);
+}
+body.ts-on #right-nav-panel #avatar-and-name-block #avatar_div_div img#avatar_load_preview { border: 0; border-radius: 22px !important; object-position: center top; }
+/* Name box (only shown by ST while creating a character). */
+body.ts-on #right-nav-panel #avatar-and-name-block #name_div { min-width: 0; margin: 0; text-align: center; }
+body.ts-on #right-nav-panel #avatar-and-name-block #character_name_pole {
+    width: 100%; box-sizing: border-box; margin: 0; padding: 4px 2px; height: auto; min-height: 40px; text-align: center;
+    font-size: 22px; font-weight: 750; line-height: 1.2; color: var(--ts-drawer-text);
+    background: transparent !important; border: 0 !important; border-bottom: 1px solid color-mix(in srgb, var(--ts-accent) 25%, transparent) !important;
+    border-radius: 0 !important; box-shadow: none !important;
+}
+body.ts-on #right-nav-panel #avatar-and-name-block #character_name_pole:focus { outline: none; border-bottom-color: var(--ts-accent) !important; }
+body.ts-on #right-nav-panel #avatar-and-name-block #name_div .extension_token_counter { margin: 2px 2px 0; font-size: 11.5px; opacity: .5; }
+body.ts-on #right-nav-panel #avatar-and-name-block #avatar_controls {
+    width: 100%; min-width: 0; height: auto !important; margin: 0; padding: 0 !important;
+    display: flex; flex-direction: column; flex-wrap: nowrap; gap: 10px;
+}
+/* Round action buttons, centred, wrapping to a second row if needed. */
+body.ts-on #right-nav-panel #avatar-and-name-block #avatar_controls .form_create_bottom_buttons_block {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 8px !important; padding: 0; background: none; border: 0;
+}
+body.ts-on #right-nav-panel #avatar-and-name-block #avatar_controls .form_create_bottom_buttons_block .menu_button {
+    width: 40px !important; height: 40px !important; min-width: 40px; min-height: 40px; border-radius: 50% !important;
+    display: inline-flex; align-items: center; justify-content: center; font-size: 15px; opacity: 1;
+    background: color-mix(in srgb, var(--ts-accent) 10%, var(--ts-field-bg)) !important;
+    border: 1px solid color-mix(in srgb, var(--ts-accent) 22%, transparent) !important;
+}
+/* One Back only: the top bar's ‹ is the way back, so ST's own back arrow here is hidden. */
+body.ts-on #right-nav-panel #avatar_controls #rm_button_back { display: none !important; }
+/* More... and the tag search: each on its own row with room to breathe (they overlapped on the phone). */
+body.ts-on #right-nav-panel #avatar-and-name-block #avatar_controls > label { display: block; height: auto !important; flex: none; margin: 0; }
+body.ts-on #right-nav-panel #avatar-and-name-block #char-management-dropdown {
+    display: block; width: 100%; height: auto !important; min-height: 44px; margin: 0; padding: 0 16px;
+    border-radius: 999px; text-align: center; text-align-last: center; line-height: 44px; box-sizing: border-box;
+}
+body.ts-on #right-nav-panel #avatar-and-name-block #tags_div { margin-top: 2px !important; }
+body.ts-on #right-nav-panel #avatar-and-name-block #tags_div .tag_controls { gap: 8px; align-items: center; }
+body.ts-on #right-nav-panel #avatar-and-name-block #tags_div .tags { justify-content: center; }
+/* Name row above the card: bright, bold (ST shows it greyed). */
+/* Name row above the card: the full name, big and bright, on its own line; token count under it, small. */
+body.ts-on #right-nav-panel #right-nav-panel-tabs { flex-wrap: wrap; row-gap: 2px; }
+body.ts-on #right-nav-panel #rm_button_selected_ch { opacity: 1; flex: 1 0 100%; min-width: 0; }
+body.ts-on #right-nav-panel #rm_button_selected_ch h2 {
+    color: var(--ts-drawer-text) !important; font-size: 19px; font-weight: 750; line-height: 1.25; text-align: center;
+    white-space: normal; overflow-wrap: anywhere;
+}
+/* The name row belongs only to a character's (or group's) own page: hidden on the list (owner v0.1.30). */
+body.ts-on.ts-charlist #right-nav-panel #rm_button_selected_ch,
+body.ts-on.ts-charlist #right-nav-panel #result_info { display: none !important; }
+body.ts-on #right-nav-panel #right-nav-panel-tabs #result_info { flex: 1 1 100%; justify-content: center; opacity: .7; font-size: 12.5px; }
+
+/* Creator's Notes header: same light icons as the toolbar. */
+body.ts-on #right-nav-panel #spoiler_free_desc > .inline-drawer-header .menu_button {
+    width: 32px !important; height: 32px !important; min-width: 32px; min-height: 32px;
+    border: 0 !important; background: transparent !important; box-shadow: none !important; opacity: .8; font-size: 15px;
+}
+
+body.ts-on #persona_controls { flex-wrap: wrap; gap: 10px; align-items: center; }
+body.ts-on #persona_controls > .persona_name { flex: 1 1 100%; margin: 0; }
+body.ts-on #persona_controls > label { flex: 1 1 100%; }
+
+/* Lead fix v0.1.3: every icon-only button in ST's panels is one even 40px square
+   (ST sizes them by padding, which made tall narrow "squashed" pills on phones). */
+body.ts-on .drawer-content:not(#ts-sp) .menu_button.fa-solid,
+body.ts-on #right-nav-panel .menu_button.fa-solid,
+body.ts-on #left-nav-panel .menu_button.fa-solid,
+body.ts-on .drawer-content:not(#ts-sp) .menu_button.fa-regular,
+body.ts-on #right-nav-panel .menu_button.fa-regular,
+body.ts-on #left-nav-panel .menu_button.fa-regular,
+body.ts-on .drawer-content:not(#ts-sp) .menu_button.fa-brands,
+body.ts-on #right-nav-panel .menu_button.fa-brands,
+body.ts-on #left-nav-panel .menu_button.fa-brands {
+    flex: none !important; box-sizing: border-box;
+    width: 40px !important; height: 40px !important; min-width: 40px; min-height: 40px;
+    padding: 0 !important; margin: 0 !important;
+    display: inline-flex !important; align-items: center; justify-content: center;
+    font-size: 16px; line-height: 1; border-radius: 10px;
+}
+/* Icon + label buttons: same height, natural width. */
+body.ts-on .drawer-content:not(#ts-sp) .menu_button.menu_button_icon,
+body.ts-on #right-nav-panel .menu_button.menu_button_icon,
+body.ts-on #left-nav-panel .menu_button.menu_button_icon {
+    height: 40px; min-height: 40px; padding: 0 12px; gap: 8px; margin: 0;
+    display: inline-flex; align-items: center; border-radius: 10px;
+}
+/* Rows of buttons: even gaps instead of ST's margins. */
+body.ts-on .drawer-content:not(#ts-sp) .flex-container.ts-fc-btn,
+body.ts-on #right-nav-panel .flex-container.ts-fc-btn,
+body.ts-on #left-nav-panel .flex-container.ts-fc-btn { gap: 8px; }
+/* World Info: "Pick to Edit" gets its own full line so its text isn't cut off. */
+body.ts-on #world_popup .flex-container.ts-wi-pick { flex-wrap: wrap; }
+body.ts-on #world_editor_select { order: 1; }
+/* ST swaps the select for a select2 box right after it; that box is what you see. */
+body.ts-on #world_editor_select + .select2-container { order: 1; flex: 1 1 100% !important; width: 100% !important; min-width: 0; }
+body.ts-on #world_popup .flex-container.ts-wi-pick > small { display: none; }
+body.ts-on #world_popup .flex-container.ts-wi-pick > .menu_button { order: 2; }
+body.ts-on #world_popup .flex-container.ts-wi-pick > #world_create_button { order: 0; }
+
+/* Space between stacked button rows. */
+body.ts-on .drawer-content:not(#ts-sp) .flex-container.ts-fc-btn,
+body.ts-on #right-nav-panel .flex-container.ts-fc-btn,
+body.ts-on #left-nav-panel .flex-container.ts-fc-btn { row-gap: 8px; margin-bottom: 8px; }
+
+/* ===== ST's gradient "standout" banners (e.g. Chat Completion Presets) -> flat section headers ===== */
+body.ts-on .drawer-content:not(#ts-sp) .standoutHeader:not(.inline-drawer-header),
+body.ts-on #right-nav-panel .standoutHeader:not(.inline-drawer-header),
+body.ts-on #left-nav-panel .standoutHeader:not(.inline-drawer-header) {
+    display: flex !important; align-items: center; justify-content: space-between; flex-wrap: nowrap;
+    gap: 8px; min-height: 40px; margin: 6px 0 8px !important; padding: 0 !important;
+    background: none !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important;
+}
+body.ts-on .drawer-content:not(#ts-sp) .standoutHeader:not(.inline-drawer-header) > strong,
+body.ts-on #right-nav-panel .standoutHeader:not(.inline-drawer-header) > strong,
+body.ts-on #left-nav-panel .standoutHeader:not(.inline-drawer-header) > strong,
+body.ts-on .drawer-content:not(#ts-sp) .standoutHeader:not(.inline-drawer-header) > b,
+body.ts-on #right-nav-panel .standoutHeader:not(.inline-drawer-header) > b,
+body.ts-on #left-nav-panel .standoutHeader:not(.inline-drawer-header) > b,
+body.ts-on .drawer-content:not(#ts-sp) .standoutHeader:not(.inline-drawer-header) > span,
+body.ts-on #right-nav-panel .standoutHeader:not(.inline-drawer-header) > span,
+body.ts-on #left-nav-panel .standoutHeader:not(.inline-drawer-header) > span,
+body.ts-on .drawer-content:not(#ts-sp) .standoutHeader:not(.inline-drawer-header) > h3,
+body.ts-on #right-nav-panel .standoutHeader:not(.inline-drawer-header) > h3,
+body.ts-on #left-nav-panel .standoutHeader:not(.inline-drawer-header) > h3,
+body.ts-on .drawer-content:not(#ts-sp) .standoutHeader:not(.inline-drawer-header) > h4,
+body.ts-on #right-nav-panel .standoutHeader:not(.inline-drawer-header) > h4,
+body.ts-on #left-nav-panel .standoutHeader:not(.inline-drawer-header) > h4 {
+    flex: 1 1 auto; min-width: 0; margin: 0;
+    font-size: 14px; font-weight: 650; letter-spacing: 0; text-transform: none;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: .85;
+}
+body.ts-on .drawer-content:not(#ts-sp) .standoutHeader .flex-container,
+body.ts-on #right-nav-panel .standoutHeader .flex-container,
+body.ts-on #left-nav-panel .standoutHeader .flex-container {
+    flex: none; flex-wrap: nowrap; align-items: center; gap: 6px !important; margin: 0 !important;
+}
+/* Collapsible standout headers: a quiet card row, no gradient, no hover glow. */
+body.ts-on .drawer-content:not(#ts-sp) .standoutHeader.inline-drawer-header,
+body.ts-on #right-nav-panel .standoutHeader.inline-drawer-header,
+body.ts-on #left-nav-panel .standoutHeader.inline-drawer-header {
+    background: var(--ts-field-bg) !important; border: 1px solid var(--ts-drawer-border) !important;
+    border-radius: 12px !important; padding: 0 12px !important; filter: none !important;
+}
+body.ts-on .drawer-content:not(#ts-sp) .standoutHeader ~ .inline-drawer-content,
+body.ts-on #right-nav-panel .standoutHeader ~ .inline-drawer-content,
+body.ts-on #left-nav-panel .standoutHeader ~ .inline-drawer-content {
+    background: transparent !important; border: 1px solid var(--ts-drawer-border) !important;
+    border-radius: 12px !important; padding: 10px !important; margin-top: 6px;
+}
+/* Icon-only buttons in banners and preset rows: one even 40px square
+   (ST gives them the "icon + label" class, which made tall uneven pills). */
+body.ts-on .drawer-content:not(#ts-sp) .standoutHeader .menu_button.menu_button_icon.ts-mb-nospan,
+body.ts-on #right-nav-panel .standoutHeader .menu_button.menu_button_icon.ts-mb-nospan,
+body.ts-on #left-nav-panel .standoutHeader .menu_button.menu_button_icon.ts-mb-nospan,
+body.ts-on .drawer-content:not(#ts-sp) [id$="_api-presets"] .menu_button.menu_button_icon.ts-mb-nospan,
+body.ts-on #right-nav-panel [id$="_api-presets"] .menu_button.menu_button_icon.ts-mb-nospan,
+body.ts-on #left-nav-panel [id$="_api-presets"] .menu_button.menu_button_icon.ts-mb-nospan {
+    width: 40px !important; height: 40px !important; min-width: 40px; min-height: 40px !important;
+    padding: 0 !important; margin: 0 !important; gap: 0; justify-content: center; align-self: center; border-radius: 10px;
+}
+/* Preset picker row: select and its buttons line up at 40px. */
+body.ts-on .drawer-content:not(#ts-sp) [id$="_api-presets"] .flex-container.ts-fc-select,
+body.ts-on #right-nav-panel [id$="_api-presets"] .flex-container.ts-fc-select,
+body.ts-on #left-nav-panel [id$="_api-presets"] .flex-container.ts-fc-select {
+    flex-wrap: nowrap; align-items: center; gap: 6px !important;
+}
+body.ts-on .drawer-content:not(#ts-sp) [id$="_api-presets"] .flex-container.ts-fc-select > select,
+body.ts-on #right-nav-panel [id$="_api-presets"] .flex-container.ts-fc-select > select,
+body.ts-on #left-nav-panel [id$="_api-presets"] .flex-container.ts-fc-select > select {
+    min-width: 0; height: 40px; margin: 0;
+}
+body.ts-on .drawer-content:not(#ts-sp) [id$="_api-presets"] .flex-container.ts-fc-select > .flex-container,
+body.ts-on #right-nav-panel [id$="_api-presets"] .flex-container.ts-fc-select > .flex-container,
+body.ts-on #left-nav-panel [id$="_api-presets"] .flex-container.ts-fc-select > .flex-container {
+    flex: none; flex-wrap: nowrap; gap: 6px !important; margin: 0 !important;
+}
+
+/* Character page: small pill buttons beside field labels (Ext. Media, Alt. Greetings),
+   sized to the label row instead of a tall 40px box that hangs over the text box. */
+body.ts-on #right-nav-panel .title_restorable { align-items: center; margin: 8px 0 4px; }
+body.ts-on #right-nav-panel .title_restorable > .menu_button.menu_button_icon {
+    height: 30px !important; min-height: 30px !important; padding: 0 10px !important; margin: 0 !important;
+    gap: 6px; border-radius: 15px; font-size: 13px; line-height: 1; align-self: center;
+}
+body.ts-on #right-nav-panel .title_restorable > .menu_button.menu_button_icon i { font-size: 12px; width: auto; }
+
+/* Character page: pills instead of boxes (tags, tag search, tag button, More...). */
+body.ts-on #rm_ch_create_block #tagList { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+body.ts-on #rm_ch_create_block #tagList .tag {
+    display: inline-flex !important; align-items: center; gap: 6px;
+    height: 30px; margin: 0 !important; padding: 0 5px 0 12px !important;
+    border-radius: 15px !important; font-size: 13px; line-height: 1; box-sizing: border-box;
+}
+body.ts-on #rm_ch_create_block #tagList .tag .tag_name { line-height: 1; }
+/* The x sits in its own 20px circle, centred on the pill's middle line. */
+body.ts-on #rm_ch_create_block #tagList .tag .tag_remove {
+    position: static !important; flex: none; width: 20px; height: 20px; margin: 0 !important; padding: 0 !important;
+    display: inline-flex !important; align-items: center; justify-content: center;
+    font-size: 15px; line-height: 1; border-radius: 50%; transform: none !important; top: auto !important;
+}
+body.ts-on #rm_ch_create_block .tag_controls { display: flex; align-items: center; gap: 8px; }
+body.ts-on #rm_ch_create_block #tagInput { height: 40px; min-height: 40px; margin: 0 !important; padding: 0 16px; border-radius: 20px !important; box-sizing: border-box; }
+body.ts-on #right-nav-panel #rm_ch_create_block .tag_controls .tags_view { border-radius: 50% !important; }
+body.ts-on #char-management-dropdown { border-radius: 18px !important; padding: 0 14px !important; }
+body.ts-on #right-nav-panel #spoiler_free_desc > .inline-drawer-header.standoutHeader { border-radius: 24px !important; min-height: 46px; padding: 0 8px 0 18px !important; }
+body.ts-on #right-nav-panel #spoiler_free_desc > .inline-drawer-header { display: flex !important; align-items: center !important; }
+body.ts-on #right-nav-panel #spoiler_free_desc > .inline-drawer-header .inline-drawer-icon:not(#ts-sp),
+body.ts-on #right-nav-panel #spoiler_free_desc > .inline-drawer-header .menu_button:not(#ts-sp),
+body.ts-on #right-nav-panel #spoiler_free_desc > .inline-drawer-header #creators_notes_div { align-self: center; margin-top: 0 !important; margin-bottom: 0 !important; }
+
+/* ===== Panel kit (v0.1.13): one modern look for every ST page except the character page =====
+   Pills for labelled buttons, small plain icons, switches for on/off rows, cards for folding sections. */
+body.ts-on { --ts-panel-card: color-mix(in srgb, var(--ts-drawer-text) 5%, var(--ts-drawer-bg)); }
+
+/* On/off rows: label left, switch right, one even 34px row each. */
+/* display without !important: ST hides switches that don't apply to the current AI service with an inline display:none (v0.3.5 fix). */
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .checkbox_label.ts-cb {
+    display: flex; flex-direction: row !important; align-items: center !important;
+    gap: 10px; min-height: 34px; padding: 1px 0; margin: 0; cursor: pointer; font-size: 14px;
+}
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .checkbox_label.ts-cb > :not(input) { flex: 0 1 auto; min-width: 0; }
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .checkbox_label > input[type="checkbox"] {
+    order: 99; margin: 0 0 0 auto !important; flex: none;
+    appearance: none; -webkit-appearance: none; box-sizing: border-box; position: relative; display: block;
+    width: 38px; height: 22px; border-radius: 11px;
+    border: 1px solid var(--ts-drawer-border); outline: none; box-shadow: none; filter: none; transform: none;
+    background: var(--ts-field-bg); overflow: visible;
+    transition: background-color 160ms var(--ts-ease), border-color 160ms var(--ts-ease);
+}
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .checkbox_label > input[type="checkbox"]::before {
+    content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px;
+    border-radius: 50%; background: var(--ts-drawer-text); box-shadow: none; clip-path: none;
+    transform: none; transition: transform 160ms var(--ts-ease);
+}
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .checkbox_label > input[type="checkbox"]:checked { background: var(--ts-accent); background-image: linear-gradient(135deg in oklch, var(--ts-accent), var(--ts-accent-to, var(--ts-accent))); border-color: var(--ts-accent); }
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .checkbox_label > input[type="checkbox"]:checked::before { transform: translateX(16px); background: var(--ts-drawer-bg); }
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .checkbox_label > input[type="checkbox"]:active::before { width: 20px; }
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .checkbox_label > input[type="checkbox"]:checked:active::before { transform: translateX(12px); }
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .checkbox_label > input[type="checkbox"]:disabled { opacity: .45; }
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .checkbox_label > input[type="checkbox"]:focus-visible { box-shadow: 0 0 0 3px color-mix(in srgb, var(--ts-accent) 45%, transparent); }
+
+/* Labelled buttons: slim pills. */
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .menu_button:not(.fa-solid, .fa-regular, .fa-brands).ts-mb-label {
+    min-height: 30px !important; height: 30px; padding: 0 12px !important; gap: 6px;
+    display: inline-flex !important; align-items: center; justify-content: center; width: auto;
+    border-radius: 999px !important; font-size: 13px; font-weight: 600; white-space: nowrap;
+}
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .menu_button:not(.fa-solid, .fa-regular, .fa-brands).ts-mb-label > i { font-size: 13px; opacity: .85; width: auto; }
+
+/* Icon-only buttons: small plain 32px icons (no boxes); a soft circle shows on press. Red ones keep their red fill. */
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .menu_button.fa-solid,
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .menu_button.fa-regular,
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .menu_button.fa-brands,
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .menu_button.ts-mb-icon {
+    width: 32px !important; height: 32px !important; min-width: 32px; min-height: 32px !important;
+    padding: 0 !important; margin: 0 !important; flex: none !important; box-sizing: border-box;
+    display: inline-flex !important; align-items: center; justify-content: center; gap: 0;
+    border: 0 !important; border-radius: 50% !important;
+    font-size: 14px; opacity: .8;
+    transition: background-color 120ms var(--ts-ease), opacity 120ms var(--ts-ease), transform 100ms var(--ts-ease);
+}
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .menu_button.fa-solid:not(.red_button, .redWarningBG),
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .menu_button.fa-regular:not(.red_button, .redWarningBG),
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .menu_button.fa-brands:not(.red_button, .redWarningBG),
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .menu_button.ts-mb-icon:not(.red_button, .redWarningBG) { background: transparent !important; }
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .menu_button.fa-solid:hover,
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .menu_button.fa-regular:hover,
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .menu_button.fa-brands:hover,
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .menu_button.ts-mb-icon:hover { opacity: 1; }
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .menu_button.fa-solid:not(.red_button, .redWarningBG):hover,
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .menu_button.fa-solid:not(.red_button, .redWarningBG):active,
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .menu_button.fa-regular:not(.red_button, .redWarningBG):hover,
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .menu_button.fa-regular:not(.red_button, .redWarningBG):active,
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .menu_button.fa-brands:not(.red_button, .redWarningBG):hover,
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .menu_button.fa-brands:not(.red_button, .redWarningBG):active,
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .menu_button.ts-mb-icon:not(.red_button, .redWarningBG):hover,
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .menu_button.ts-mb-icon:not(.red_button, .redWarningBG):active { background: var(--ts-panel-card) !important; }
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .menu_button.fa-solid:active,
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .menu_button.fa-regular:active,
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .menu_button.fa-brands:active,
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .menu_button.ts-mb-icon:active { transform: scale(.9); }
+
+/* Text boxes and dropdowns: one 34px height, rounded. */
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) select:not([type="checkbox"], [type="range"]):not(.ts-sp),
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) input.text_pole:not([type="checkbox"], [type="range"]),
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) input[type="text"]:not([type="checkbox"], [type="range"]),
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) input[type="number"]:not([type="checkbox"], [type="range"]),
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) input[type="search"]:not([type="checkbox"], [type="range"]) {
+    min-height: 30px; height: 30px; box-sizing: border-box; border-radius: 10px !important; padding: 0 10px; font-size: 13px;
+}
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) textarea.textarea_compact { border-radius: 16px !important; min-height: 30px; padding: 6px 12px; box-sizing: border-box; font-size: 14px; }
+
+/* Small section titles. */
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) h4 {
+    margin: 10px 0 4px !important; font-size: 12px; font-weight: 650; letter-spacing: .05em;
+    text-transform: uppercase; opacity: .7;
+}
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) h4.title_restorable { display: flex; align-items: center; justify-content: space-between; opacity: 1; }
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) h4.title_restorable > span { opacity: .7; }
+
+/* Folding sections = expandable pills (v0.1.14). Closed: a 34px pill. Open: the same box becomes a 16px-radius card and the
+   content shows with tight padding. Nested folds stay plain. The title is 14px/600 (ST wraps it in <b>/<strong>).
+   Open/closed is read from the content's inline display (ST/jQuery sets it), so the shape never lags behind the content. */
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .inline-drawer:not(.inline-drawer .inline-drawer) {
+    background: var(--ts-panel-card); border: 1px solid color-mix(in srgb, var(--ts-drawer-border) 70%, transparent); /* alpha border: blends into any surface */
+    border-radius: 16px; padding: 0; margin: 0 0 6px; box-sizing: border-box; min-height: 34px;
+    transition: background-color 120ms var(--ts-ease);
+}
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .inline-drawer:not(.inline-drawer .inline-drawer):not(.ts-open) { border-radius: 999px; }
+/* Hover: the header takes the 4% tint (it used to tint the whole card through a parent selector; same colour on the header line). */
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .inline-drawer:not(.inline-drawer .inline-drawer) > .inline-drawer-header:hover {
+    background: color-mix(in srgb, var(--ts-drawer-text) 4%, transparent) !important;
+}
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .inline-drawer:not(.inline-drawer .inline-drawer) > .inline-drawer-header {
+    display: flex !important; align-items: center; justify-content: space-between; gap: 8px;
+    height: 32px; min-height: 32px !important; padding: 0 13px !important; margin: 0 !important; box-sizing: border-box;
+    font-size: 14px; font-weight: 600; line-height: 1.2; color: inherit;
+    background: none !important; border: 0 !important; border-radius: 999px; filter: none !important; transition: none;
+}
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .inline-drawer:not(.inline-drawer .inline-drawer) > .inline-drawer-content {
+    padding: 0 12px 10px !important; margin: 0 !important; background: none !important; border: 0 !important; border-radius: 0 !important; box-sizing: border-box;
+}
+/* Title: ST wraps it in <b>/<strong>; no bold shouting. One line; a very long name gets an ellipsis, the pill never grows. */
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .inline-drawer-header > b:not(.ts-sp),
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .inline-drawer-header > strong:not(.ts-sp),
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .inline-drawer-header > span:not(.inline-drawer-icon),
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .inline-drawer-header > h3:not(.ts-sp),
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .inline-drawer-header > h4:not(.ts-sp) {
+    font-size: inherit; font-weight: 600; letter-spacing: 0; text-transform: none; margin: 0; padding: 0; opacity: 1;
+    flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .inline-drawer-header > b,
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .inline-drawer-header > strong { flex: 1 1 auto; }
+/* Chevron: one small plain chevron for both of ST's icon classes (down / up); it rotates, it is not swapped. */
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .inline-drawer-header .inline-drawer-icon.fa-circle-chevron-down,
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .inline-drawer-header .inline-drawer-icon.fa-circle-chevron-up {
+    flex: none; display: flex; align-items: center; justify-content: center; width: 14px; height: 14px; margin: 0;
+    font-size: 12px; line-height: 1; opacity: .55; filter: none; transform: none;
+    transition: transform 200ms var(--ts-ease), opacity 120ms var(--ts-ease);
+}
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .inline-drawer-header .inline-drawer-icon.fa-circle-chevron-down::before,
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .inline-drawer-header .inline-drawer-icon.fa-circle-chevron-up::before { content: "\f078"; }
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .inline-drawer-header .inline-drawer-icon.fa-circle-chevron-down.up,
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .inline-drawer-header .inline-drawer-icon.fa-circle-chevron-down.fa-circle-chevron-up,
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .inline-drawer-header .inline-drawer-icon.fa-circle-chevron-up.up,
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .inline-drawer-header .inline-drawer-icon.fa-circle-chevron-up.fa-circle-chevron-up { transform: rotate(180deg); }
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .inline-drawer-header:hover .inline-drawer-icon.fa-circle-chevron-down,
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .inline-drawer-header:hover .inline-drawer-icon.fa-circle-chevron-up { opacity: .85; }
+@media (prefers-reduced-motion: reduce) {
+    body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .inline-drawer-header .inline-drawer-icon.fa-circle-chevron-down,
+    body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .inline-drawer-header .inline-drawer-icon.fa-circle-chevron-up { transition: opacity 120ms linear; }
+}
+/* ST's own "standout" fold (World Info global settings): same pill. */
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .inline-drawer:not(.inline-drawer .inline-drawer) > .standoutHeader ~ .inline-drawer-content { border: 0 !important; background: none !important; }
+
+/* Panel kit fix: ST paints a gradient + border on every extension header and on User Settings h4s; flatten them. */
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) h4 {
+    background: none !important; border: 0 !important; border-radius: 0 !important; padding: 0 !important; filter: none !important;
+}
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .inline-drawer .inline-drawer .inline-drawer-header:not(.standoutHeader) {
+    background: none !important; border: 0 !important; border-radius: 0 !important; padding: 0 !important; margin: 0 !important;
+    min-height: 32px !important; font-size: 13px; font-weight: 600; filter: none !important;
+}
+/* Panel kit fix: ST's .flexNoGap (gap:unset !important) glued the switch to its label; and the settings search box got squeezed to a sliver. */
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .checkbox_label.ts-cb { gap: 10px !important; }
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) [name="UserSettingsRowTwo"] { flex-wrap: wrap; }
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) #settingsSearch { flex: 1 1 100%; min-width: 0; height: 30px; resize: none; }
+/* Panel kit fix: text-only buttons (e.g. "Connect") get the same pill; status text and switch rows share one centre line. */
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .menu_button:not(:is(.fa-solid, .fa-regular, .fa-brands)).ts-mb-bare {
+    min-height: 30px !important; height: 30px; padding: 0 12px !important; display: inline-flex !important;
+    align-items: center; justify-content: center; width: auto; border-radius: 999px !important;
+    font-size: 13px; font-weight: 600; white-space: nowrap;
+}
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .flex-container.ts-fc-cbl { align-items: center; column-gap: 12px; }
+
+/* Panel kit v0.1.13: body text size, compact settings rows. */
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) { font-size: 14px; }
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) small { font-size: 13px; }
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .inline-drawer-content > small:not(.ts-sp),
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .inline-drawer-content > label:not(.ts-sp),
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .inline-drawer-content > .checkbox_label { margin-top: 0; margin-bottom: 0; }
+
+/* Label + number box on one line (e.g. Auto-Continue target length): small pill at the right. */
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) label.ts-lbl-num {
+    display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 10px; min-height: 34px;
+}
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) #auto_swipe_minimum_length,
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) #auto_swipe_blacklist_threshold,
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) #auto_continue_target_length {
+    width: 60px !important; min-width: 60px; height: 28px; min-height: 28px; padding: 0 8px !important; text-align: center;
+    border-radius: 999px !important; flex: none; appearance: textfield; -moz-appearance: textfield;
+}
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) #auto_swipe_minimum_length::-webkit-inner-spin-button,
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) #auto_swipe_blacklist_threshold::-webkit-inner-spin-button,
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) #auto_continue_target_length::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+/* Auto-swipe: (grid only while open: ST closes a section by inline display:none / CSS display:none) toggle row, then "label ... [70px]" rows; the blacklist box is a normal field. */
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .ts-autoswipe[style*="block"],
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .auto_swipe {
+    display: grid !important; grid-template-columns: minmax(0, 1fr) 60px; align-items: center; column-gap: 12px; row-gap: 6px;
+}
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .ts-autoswipe > :not(small, #auto_swipe_minimum_length),
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .auto_swipe > textarea { grid-column: 1 / -1; }
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .ts-autoswipe > small:nth-of-type(2) { grid-column: 1 / -1; margin-top: 4px; }
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .ts-autoswipe > small:first-of-type,
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .auto_swipe > small { grid-column: 1; }
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) #auto_swipe_minimum_length,
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) #auto_swipe_blacklist_threshold { grid-column: 2; }
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .ts-autoswipe > small,
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .auto_swipe > small,
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .ts-autoswipe > textarea,
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .auto_swipe > textarea { margin: 0; }
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) #auto_swipe_blacklist { min-height: 30px; height: 30px; resize: vertical; width: 100%; box-sizing: border-box; }
+
+/* Extensions header: the "Notify on extension updates" switch becomes a bell icon button (CSS only).
+   The checkbox stays in the page (focusable, clickable through its label); only the look changes. */
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) label[for="extensions_notify_updates"].checkbox_label {
+    position: relative; display: inline-flex !important; align-items: center; justify-content: center; flex: none !important;
+    width: 36px; height: 36px; min-height: 36px; padding: 0; margin: 0; gap: 0 !important; border-radius: 50%; cursor: pointer;
+    color: var(--ts-drawer-text); opacity: .6; font-size: 0;
+    transition: background-color 120ms var(--ts-ease), opacity 120ms var(--ts-ease), transform 100ms var(--ts-ease);
+}
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) label[for="extensions_notify_updates"].checkbox_label.ts-checked { color: var(--ts-accent); opacity: 1; }
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) label[for="extensions_notify_updates"].checkbox_label:hover { background: var(--ts-panel-card); }
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) label[for="extensions_notify_updates"].checkbox_label:active { transform: scale(.9); }
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) label[for="extensions_notify_updates"].checkbox_label.ts-fv { box-shadow: 0 0 0 3px color-mix(in srgb, var(--ts-accent) 45%, transparent); }
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) label[for="extensions_notify_updates"].checkbox_label::before {
+    content: "\f1f6"; font-family: "Font Awesome 6 Free"; font-weight: 900; font-size: 16px; line-height: 1;
+}
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) label[for="extensions_notify_updates"].checkbox_label.ts-checked::before { content: "\f0f3"; }
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) label[for="extensions_notify_updates"].checkbox_label > span {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) label[for="extensions_notify_updates"].checkbox_label > input[type="checkbox"] {
+    position: absolute; inset: auto; left: 0; top: 0; width: 100%; height: 100%; margin: 0 !important; order: 0;
+    opacity: 0; border: 0; background: none; border-radius: 50%; cursor: pointer;
+}
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) label[for="extensions_notify_updates"].checkbox_label > input[type="checkbox"]::before { content: none; }
+/* Header row at 390px: title + bell on the first line, the two pills share the second. */
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .flex-container.ts-ext-head { flex-wrap: wrap; align-items: center; gap: 8px; }
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .flex-container.ts-ext-head > h3 { flex: 1 1 calc(100% - 52px); min-width: 0; margin: 0; }
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .flex-container.ts-ext-head > #extensions_details,
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .flex-container.ts-ext-head > #third_party_extension_button { flex: 1 1 calc(50% - 4px); min-width: 0; }
+
+/* Hide the "Click slider numbers to input manually." hint in the AI response settings panel (element #clickSlidersTips). */
+body.ts-on #clickSlidersTips { display: none !important; }
+/* "Bind presets to API connections" toggle: a plain 32px icon like the others, accent when on. */
+body.ts-on #left-nav-panel .standoutHeader label.menu_button[for="bind_preset_to_connection"],
+body.ts-on #left-nav-panel label[for="bind_preset_to_connection"] {
+    width: 32px !important; height: 32px !important; min-width: 32px; min-height: 32px !important;
+    padding: 0 !important; margin: 0 !important; flex: none !important; justify-content: center;
+    background: transparent !important; border: 0 !important; border-radius: 50% !important; opacity: .8;
+}
+body.ts-on #left-nav-panel label[for="bind_preset_to_connection"].ts-checked { color: var(--ts-accent) !important; opacity: 1; }
+
+/* ===== Panel kit v0.1.14: roomy rows (no crowding, no stub fields) =====
+   Switch rows: always one full-width row, label left, switch right (ST centres some of them or lets two share a line). */
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .checkbox_label.ts-cb-vis {
+    flex: 1 1 100%; width: 100%; max-width: 100%; box-sizing: border-box; justify-content: flex-start !important; align-self: stretch;
+}
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .flex-container.ts-fc-cbvis { justify-content: flex-start; flex-wrap: wrap; row-gap: 0; }
+/* v0.3.5: switch lists that ST stacks in a column (AI response: Skip Special Tokens / Request Model Reasoning…) — one full-width row each,
+   never wrapped side by side (wrapping a column put two switches on one line and pushed the second off-screen). */
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .flex-container.flexFlowColumn.ts-fc-cbvis { flex-wrap: nowrap; align-items: stretch; align-self: stretch; flex: 1 1 100%; width: 100%; }
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .flex-container.flexFlowColumn.ts-fc-cbvis > .checkbox_label.ts-cb-vis { flex: none; }
+
+/* Dropdowns and search boxes are never tiny stubs: they take the free width, at least 140px (a row that cannot fit wraps). */
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) select:not([multiple]):not(.select2-hidden-accessible) { min-width: 120px; max-width: 100%; }
+/* User settings: Language on its own row. */
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) #UI-language-block { flex: 1 1 100%; flex-wrap: nowrap; align-items: center; gap: 10px; }
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) #ui_language_select { flex: 1 1 140px; min-width: 140px; width: auto; }
+/* User settings: "MovingUI Preset:" label + dropdown that fills the row + save icon. The label sits above only if the line cannot hold both. */
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) #MovingUI-presets-block { flex: 1 1 100%; flex-wrap: nowrap; }
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) #MovingUI-presets-block > .flex-container { flex: 1 1 100%; flex-wrap: nowrap; align-items: flex-end; gap: 6px; min-width: 0; }
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) #MovingUI-presets-block label[for="movingUIPresets"] {
+    flex: 1 1 0; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px;
+}
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) #MovingUI-presets-block label[for="movingUIPresets"] > small { flex: none; }
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) #MovingUI-presets-block label[for="movingUIPresets"] > .flex-container { flex: 1 1 140px; min-width: 0; flex-wrap: nowrap; }
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) #movingUIPresets { flex: 1 1 auto; width: 100%; min-width: 0; margin: 0; }
+/* Persona: Create + search on one row, sort + grid toggle on the next, pager last. */
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .persona_management_left_column > .flex-container.ts-persona-bar { flex-wrap: wrap; gap: 8px; }
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) #persona_search_bar { order: 2; flex: 1 1 140px; min-width: 140px; width: auto; }
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) #create_dummy_persona { order: 1; }
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) #persona_sort_order { order: 3; flex: 1 1 120px; min-width: 120px; }
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) #persona_grid_toggle { order: 4; }
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) #persona_pagination_container { order: 5; flex: 1 1 100%; }
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) #persona_pagination_container:empty { display: none; }
+/* Backgrounds header rows: wrap instead of squeezing the dropdowns. */
+body.ts-on #Backgrounds .bg-header-row-1 { flex-wrap: wrap; row-gap: 6px; }
+body.ts-on #Backgrounds .bg-header-row-1 > .expander { display: none; }
+body.ts-on #Backgrounds #background_fitting { flex: 1 1 120px; min-width: 120px; }
+body.ts-on #Backgrounds #bg-filter { flex: 1 1 140px; min-width: 140px; width: auto; }
+body.ts-on #Backgrounds #bg-sort { flex: 1 1 120px; min-width: 120px; width: auto; }
+/* Owner review fixes (2026-11-21): bell stays beside the Extensions title; User Settings title on one line;
+   Extras "Auto-connect" switch at the right edge like every other switch row. */
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) label[for="extensions_notify_updates"].checkbox_label { flex: none !important; width: 36px !important; margin: 0 !important; }
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) [name="userSettingsRowOne"] { flex-wrap: wrap !important; row-gap: 8px; }
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) [name="userSettingsRowOne"] h3 { white-space: nowrap; display: flex; align-items: center; gap: 8px; }
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .flex-container.ts-ext-autoconn { flex: 1 1 100%; flex-wrap: wrap; }
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .ts-ext-autoconn > .ts-eak { flex: 1 1 100%; }
+
+/* ===== Motion upgrades (owner-approved 2026-11-21) ===== */
+/* ST popups enter with fade + scale .97 (a transition, so ST's own scaleY pop-in keyframes are switched off; ST then
+   removes [opening] at once, which its runAfterAnimation allows). Closing stays ST's own pop-out. */
+body.ts-on dialog.popup[opening] { animation: none; }
+body.ts-on dialog.popup[open]:not([closing]) {
+    opacity: 1; transform: none;
+    transition: opacity 200ms cubic-bezier(.32, .72, 0, 1), transform 200ms cubic-bezier(.32, .72, 0, 1);
+}
+@starting-style {
+    body.ts-on dialog.popup[open]:not([closing]) { opacity: 0; transform: scale(.97); }
+}
+
+/* Press feedback: pills, text buttons and hub rows shrink a little under the finger. */
+body.ts-on #ts-hub .ts-hub-row { transition: background-color 120ms var(--ts-ease), transform 150ms ease-out; }
+body.ts-on #ts-hub .ts-hub-row:active { transform: scale(.97); }
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .menu_button:not(.fa-solid, .fa-regular, .fa-brands).ts-mb-label,
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .menu_button:not(:is(.fa-solid, .fa-regular, .fa-brands)).ts-mb-bare {
+    transition: transform 150ms ease-out;
+}
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .menu_button:not(.fa-solid, .fa-regular, .fa-brands).ts-mb-label:active,
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .menu_button:not(:is(.fa-solid, .fa-regular, .fa-brands)).ts-mb-bare:active {
+    transform: scale(.97);
+}
+
+/* Folding sections: the pill grows into a card smoothly (ST's own slideToggle animates the content height; we do not fight it). */
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .inline-drawer:not(.inline-drawer .inline-drawer) {
+    transition: background-color 120ms var(--ts-ease), border-radius 200ms var(--ts-ease);
+}
+
+/* Directional slide (phones): a panel opened from the hub enters from the right (24px, 220ms); Back leaves to the right (150ms).
+   Uses the separate "translate" property because panels keep transform: none !important. JS (drawers.js) toggles the classes.
+   The !important transitions beat the panel's own "transition: none !important" by specificity. */
+@media screen and (max-width: 1000px) {
+    body.ts-on #top-settings-holder .drawer-content.ts-slide-pre { translate: 24px 0; opacity: 0; }
+    body.ts-on #top-settings-holder .drawer-content.ts-slide-go { translate: 0 0; opacity: 1; transition: opacity 220ms cubic-bezier(.32, .72, 0, 1), translate 220ms cubic-bezier(.32, .72, 0, 1) !important; }
+    body.ts-on #top-settings-holder .drawer-content.ts-slide-out { translate: 24px 0; opacity: 0; transition: opacity 150ms cubic-bezier(.7, 0, .84, 0), translate 150ms cubic-bezier(.7, 0, .84, 0) !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+    body.ts-on dialog.popup[open]:not([closing]) { transition: opacity 120ms linear; }
+    @starting-style { body.ts-on dialog.popup[open]:not([closing]) { opacity: 0; transform: none; } }
+    body.ts-on #ts-hub .ts-hub-row:active { transform: none; }
+    body.ts-on #top-settings-holder .drawer-content.ts-slide-pre,
+    body.ts-on #top-settings-holder .drawer-content.ts-slide-out { translate: none; }
+    body.ts-on #top-settings-holder .drawer-content.ts-slide-go { transition: opacity 120ms linear !important; }
+}
+/* Fold headers with a current-value line (e.g. "Character Names Behavior (Default)"): ST puts the value on
+   its own full-width line, which spilled out of the 34px pill. Show it inline after the title, muted. */
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .inline-drawer-header > .flex-container.ts-fc-small { flex-wrap: nowrap !important; min-width: 0; gap: 6px; }
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .inline-drawer-header > .flex-container > small {
+    flex: 0 1 auto !important; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    font-size: 12px; font-weight: 500; opacity: .6;
+}
+
+/* Character list rows (list view only; grid view stays ST's) — v0.1.20.
+   Each character = one soft card: avatar top-left, name, one-line description, ONE line of small tag chips that fades at the end. */
+body.ts-on:not(.charListGrid) #rm_print_characters_block .character_select,
+body.ts-on:not(.charListGrid) #rm_print_characters_block .group_select,
+body.ts-on:not(.charListGrid) #rm_print_characters_block .bogus_folder_select {
+    position: relative; align-items: flex-start; gap: 12px; padding: 12px; margin-bottom: 8px; border-radius: 18px;
+    background: linear-gradient(135deg, color-mix(in srgb, var(--ts-accent) 6%, var(--ts-panel-card)), var(--ts-panel-card) 55%);
+    border: 1px solid color-mix(in srgb, var(--ts-drawer-border) 55%, transparent);
+    transition: transform 120ms ease-out;
+}
+/* v0.1.22: favourites get an accent edge, an accent ring on the face and a small star badge on it (ST's own star icon, moved by CSS). */
+body.ts-on:not(.charListGrid) #rm_print_characters_block .character_select.is_fav { border-color: color-mix(in srgb, var(--ts-accent) 40%, transparent); }
+body.ts-on:not(.charListGrid) #rm_print_characters_block .character_select .avatar img { box-shadow: 0 4px 12px -4px color-mix(in srgb, var(--ts-drawer-text) 25%, transparent); }
+body.ts-on:not(.charListGrid) #rm_print_characters_block .character_select.is_fav .avatar,
+body.ts-on:not(.charListGrid) #rm_print_characters_block .group_select.is_fav .avatar {
+    outline: 2.5px solid var(--ts-accent); outline-offset: 2px; border-radius: 50%;
+    box-shadow: 0 6px 14px -4px color-mix(in srgb, var(--ts-accent) 55%, transparent);
+}
+body.ts-on:not(.charListGrid) #rm_print_characters_block .character_select.is_fav .ch_name { color: var(--ts-drawer-text); }
+/* v0.1.28: a star in the top-right corner of EVERY character card (ST's own star icon, moved by CSS).
+   Outline = not a favourite, glowing accent = favourite. Tapping it toggles favourite without opening the character
+   (core/adapter.js enableCardStars). 40px tap area around a 15px icon. */
+body.ts-on:not(.charListGrid) #rm_print_characters_block .character_select .ch_fav_icon {
+    position: absolute; top: 2px; right: 2px; z-index: 2; order: 0; margin: 0; padding: 0;
+    width: 40px; height: 40px; border-radius: 50%; display: flex !important; align-items: center; justify-content: center;
+    font-size: 15px; font-weight: 400 !important; filter: none; background: transparent; cursor: pointer;
+    /* ST has no outline icon font, so the outline is drawn with a text stroke. */
+    color: transparent; -webkit-text-stroke: 1.5px color-mix(in srgb, var(--ts-drawer-text) 55%, transparent);
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 150ms var(--ts-ease), color 200ms var(--ts-ease);
+}
+body.ts-on:not(.charListGrid) #rm_print_characters_block .character_select.is_fav .ch_fav_icon {
+    font-weight: 900 !important; color: var(--ts-accent); -webkit-text-stroke: 0;
+    text-shadow: 0 0 10px color-mix(in srgb, var(--ts-accent) 80%, transparent);
+}
+body.ts-on:not(.charListGrid) #rm_print_characters_block .character_select .ch_fav_icon:active { transform: scale(.8); }
+body.ts-on:not(.charListGrid) #rm_print_characters_block .character_select .character_select_container { position: static !important; }
+body.ts-on:not(.charListGrid) #rm_print_characters_block .character_select .character_name_block,
+body.ts-on:not(.charListGrid) #rm_print_characters_block .character_select .ch_description { padding-right: 30px; box-sizing: border-box; }
+@media (prefers-reduced-motion: reduce) {
+    body.ts-on:not(.charListGrid) #rm_print_characters_block .character_select .ch_fav_icon:active { transform: none; }
+}
+body.ts-on:not(.charListGrid) #rm_print_characters_block .character_select:active,
+body.ts-on:not(.charListGrid) #rm_print_characters_block .group_select:active,
+body.ts-on:not(.charListGrid) #rm_print_characters_block .bogus_folder_select:active { transform: scale(.98); }
+body.ts-on:not(.charListGrid) #rm_print_characters_block .character_select .avatar,
+body.ts-on:not(.charListGrid) #rm_print_characters_block .group_select .avatar,
+body.ts-on:not(.charListGrid) #rm_print_characters_block .bogus_folder_select .avatar { align-self: flex-start; flex: none; }
+body.ts-on:not(.charListGrid) #rm_print_characters_block .character_select_container,
+body.ts-on:not(.charListGrid) #rm_print_characters_block .group_select_container { flex: 1 1 0; min-width: 0; row-gap: 0; }
+body.ts-on:not(.charListGrid) #rm_print_characters_block .character_name_block,
+body.ts-on:not(.charListGrid) #rm_print_characters_block .group_name_block { margin-bottom: 2px; }
+body.ts-on:not(.charListGrid) #rm_print_characters_block .ch_name { font-size: 16px; font-weight: 650; line-height: 1.3; }
+body.ts-on:not(.charListGrid) #rm_print_characters_block .ch_description {
+    margin: 0 0 6px; font-size: 13px; line-height: 1.35; color: var(--ts-drawer-text); opacity: .65;
+}
+body.ts-on:not(.charListGrid) #rm_print_characters_block .tags.tags_inline {
+    flex-wrap: nowrap; overflow: hidden; max-height: none; gap: 4px; opacity: 1;
+    -webkit-mask-image: linear-gradient(to right, black 80%, transparent); mask-image: linear-gradient(to right, black 80%, transparent);
+}
+body.ts-on:not(.charListGrid) #rm_print_characters_block .tags_inline .tag {
+    flex: none; border: 0; border-radius: 999px; padding: 2px 8px; font-size: 11px; line-height: 1.4;
+    background-color: color-mix(in srgb, var(--ts-drawer-text) 9%, transparent); color: color-mix(in srgb, var(--ts-drawer-text) 80%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+    body.ts-on:not(.charListGrid) #rm_print_characters_block .character_select:active,
+    body.ts-on:not(.charListGrid) #rm_print_characters_block .group_select:active,
+    body.ts-on:not(.charListGrid) #rm_print_characters_block .bogus_folder_select:active { transform: none; }
+}
+
+/* ===== v0.1.29: character list as SpicyChat-style portrait cards, 2 per row =====
+   Tall picture on top (3:4), star on the picture's top-right corner, then name, 2-line description, one line of tags.
+   Overrides the row cards above (list view only; ST's own grid view is untouched). */
+body.ts-on:not(.charListGrid) #rm_print_characters_block {
+    display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: max-content; gap: 10px; align-content: start; padding: 2px 2px 12px;
+    /* max-content rows: ST gives this box a fixed height, and auto rows squashed the cards into thin lines (v0.1.29 bug). */
+}
+body.ts-on:not(.charListGrid) #rm_print_characters_block > :not(.character_select, .group_select) { grid-column: 1 / -1; }
+body.ts-on:not(.charListGrid) #rm_print_characters_block .character_select,
+body.ts-on:not(.charListGrid) #rm_print_characters_block .group_select {
+    flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 0; padding: 0; margin: 0; width: auto !important;
+    overflow: hidden; border-radius: 18px;
+    background: var(--ts-panel-card);
+    box-shadow: 0 10px 24px -14px rgba(0, 0, 0, .7);
+}
+/* Speed: cards off screen are not drawn at all until you scroll near them (big win with 76+ picture cards). */
+body.ts-on:not(.charListGrid) #rm_print_characters_block .character_select,
+body.ts-on:not(.charListGrid) #rm_print_characters_block .group_select { content-visibility: auto; contain-intrinsic-size: auto 330px; }
+body.ts-on:not(.charListGrid) #rm_print_characters_block .character_select.is_fav {
+    border-color: color-mix(in srgb, var(--ts-accent) 55%, transparent);
+    box-shadow: 0 10px 26px -12px color-mix(in srgb, var(--ts-accent) 55%, transparent);
+}
+body.ts-on:not(.charListGrid) #rm_print_characters_block .character_select .avatar,
+body.ts-on:not(.charListGrid) #rm_print_characters_block .group_select .avatar {
+    position: relative; width: 100% !important; height: auto !important; min-width: 0; aspect-ratio: 3 / 4; flex: none;
+    margin: 0; border-radius: 0 !important; outline: 0 !important; box-shadow: none !important; overflow: hidden;
+    border: 0 !important; clip-path: none !important; -webkit-mask: none !important; mask: none !important; background: none;
+}
+body.ts-on:not(.charListGrid) #rm_print_characters_block .character_select .avatar img,
+body.ts-on:not(.charListGrid) #rm_print_characters_block .group_select .avatar img {
+    width: 100% !important; height: 100% !important; max-width: none; max-height: none; object-fit: cover; object-position: center top;
+    border-radius: 0 !important; border: 0 !important; box-shadow: none !important; outline: 0 !important;
+    clip-path: none !important; -webkit-mask: none !important; mask: none !important;
+}
+/* Soft fade from the picture into the card. */
+body.ts-on:not(.charListGrid) #rm_print_characters_block .character_select .avatar::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 30%; pointer-events: none;
+    background: linear-gradient(to bottom, transparent, var(--ts-panel-card));
+}
+body.ts-on:not(.charListGrid) #rm_print_characters_block .character_select_container,
+body.ts-on:not(.charListGrid) #rm_print_characters_block .group_select_container {
+    flex: 1 1 auto; width: 100% !important; box-sizing: border-box; padding: 4px 10px 12px; gap: 0; flex-direction: column; flex-wrap: nowrap; align-items: stretch;
+}
+body.ts-on:not(.charListGrid) #rm_print_characters_block .character_select .character_name_block,
+body.ts-on:not(.charListGrid) #rm_print_characters_block .character_select .ch_description { padding-right: 0; }
+body.ts-on:not(.charListGrid) #rm_print_characters_block .character_name_block { display: flex; min-width: 0; margin: 0 0 3px; }
+body.ts-on:not(.charListGrid) #rm_print_characters_block .ch_name {
+    min-width: 0; font-size: 14.5px; font-weight: 750; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+body.ts-on:not(.charListGrid) #rm_print_characters_block .character_name_block .ch_additional_info { display: none; }
+body.ts-on:not(.charListGrid) #rm_print_characters_block .ch_description {
+    margin: 0 0 8px; font-size: 12px; line-height: 1.35; opacity: .62; white-space: normal;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.7em;
+}
+body.ts-on:not(.charListGrid) #rm_print_characters_block .tags_inline .tag { padding: 1px 7px; font-size: 10.5px; }
+/* Star: round glass button on the picture's top-right corner (40px tap area). */
+body.ts-on:not(.charListGrid) #rm_print_characters_block .character_select .ch_fav_icon {
+    top: 6px; right: 6px; width: 36px; height: 36px; font-size: 15px;
+    background: color-mix(in srgb, var(--ts-drawer-bg) 55%, transparent);
+    -webkit-text-stroke: 1.5px var(--ts-drawer-text);
+}
+body.ts-on:not(.charListGrid) #rm_print_characters_block .character_select.is_fav .ch_fav_icon { -webkit-text-stroke: 0; }
+
+/* Characters toolbar (v0.1.21): one Back (ST's list button, lock and HotSwaps hint hidden; favourites live on the home screen),
+   one row of 38px buttons + sort box + search, compact paging row with the grid and bulk tools on the same line. */
+body.ts-on #right-nav-panel #CharListButtonAndHotSwaps { display: none !important; }
+body.ts-on #rm_button_bar { display: flex; flex-wrap: nowrap; align-items: center; gap: 6px; margin: 4px 0 0; }
+body.ts-on #rm_button_bar > .menu_button,
+body.ts-on #rm_button_bar > #rm_button_search {
+    flex: none; width: 38px; height: 38px; min-width: 0; margin: 0; padding: 0; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center; font-size: 15px;
+}
+body.ts-on #rm_buttons_container:empty { display: none; }
+/* One primary action: "Create character" is accent-filled; the others stay quiet. */
+body.ts-on #rm_button_bar > #rm_button_create {
+    background: linear-gradient(135deg in oklch, var(--ts-accent), var(--ts-accent-to, var(--ts-accent))); color: var(--ts-drawer-bg);
+    border-color: transparent; box-shadow: 0 6px 14px -6px color-mix(in srgb, var(--ts-accent) 70%, transparent);
+}
+body.ts-on #rm_button_bar > .menu_button:not(#rm_button_create) { background: var(--ts-panel-card); border: 1px solid color-mix(in srgb, var(--ts-drawer-border) 55%, transparent); }
+body.ts-on #rm_button_bar #character_sort_order { flex: 1 1 0; min-width: 0; height: 38px; margin: 0; border-radius: 999px; padding-left: 14px; font-size: 14px; }
+body.ts-on #rm_characters_block .rm_tag_controls { margin-top: 8px; }
+body.ts-on #rm_print_characters_pagination { flex-wrap: wrap; justify-content: flex-start; gap: 6px; margin: 8px 0; padding: 0; }
+body.ts-on #rm_print_characters_pagination .paginationjs { flex: 1 1 auto; min-width: 0; gap: 6px; }
+body.ts-on #rm_print_characters_pagination .paginationjs-nav { padding: 0 2px; font-size: 13px; white-space: nowrap; opacity: .8; }
+body.ts-on #rm_print_characters_pagination .paginationjs-first,
+body.ts-on #rm_print_characters_pagination .paginationjs-last,
+body.ts-on #rm_print_characters_pagination .paginationjs-size-changer { display: none; }
+body.ts-on #rm_print_characters_pagination .paginationjs-pages ul { margin: 0; gap: 4px; }
+body.ts-on #rm_print_characters_pagination .paginationjs-pages ul li a {
+    width: 32px; height: 32px; padding: 0; border-radius: 10px; display: flex; align-items: center; justify-content: center;
+}
+body.ts-on #rm_print_characters_pagination > #bulkSelectedCount:empty { display: none; }
+body.ts-on #rm_print_characters_pagination > .menu_button {
+    flex: none; width: 34px; height: 34px; margin: 0; padding: 0; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center; font-size: 14px;
+}
+
+/* v0.1.25: the favourite star on a character's (or group's) page glows in the accent colour when on. */
+body.ts-on #right-nav-panel #favorite_button,
+body.ts-on #right-nav-panel #group_favorite_button { transition: transform 150ms var(--ts-ease), color 200ms var(--ts-ease), background-color 200ms var(--ts-ease); }
+body.ts-on #right-nav-panel #favorite_button:active,
+body.ts-on #right-nav-panel #group_favorite_button:active { transform: scale(.85); }
+body.ts-on #right-nav-panel #favorite_button.fav_on:not(#ts-sp):not(#ts-sp),
+body.ts-on #right-nav-panel #group_favorite_button.fav_on:not(#ts-sp):not(#ts-sp),
+body.ts-on #right-nav-panel #avatar-and-name-block #avatar_controls #favorite_button.fav_on {
+    color: var(--ts-accent) !important;
+    background: color-mix(in srgb, var(--ts-accent) 16%, var(--ts-panel-card)) !important;
+    border-color: color-mix(in srgb, var(--ts-accent) 60%, transparent) !important;
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--ts-accent) 35%, transparent), 0 0 14px 1px color-mix(in srgb, var(--ts-accent) 55%, transparent);
+    text-shadow: 0 0 8px color-mix(in srgb, var(--ts-accent) 85%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+    body.ts-on #right-nav-panel #favorite_button:active,
+    body.ts-on #right-nav-panel #group_favorite_button:active { transform: none; }
+}
+
+/* v0.1.31: grid-view toggle icon shows what you'll get: on the portrait cards (TavernShell's view) it shows a small
+   3×3 grid = ST's compact grid; in ST's compact grid it shows a picture-cards icon = back to the cards. */
+body.ts-on #right-nav-panel #charListGridToggle::before { content: "\f00a"; }
+body.ts-on.charListGrid #right-nav-panel #charListGridToggle::before { content: "\f302"; }
+body.ts-on #right-nav-panel #charListGridToggle { color: var(--ts-accent) !important; }
+
+/* Quick Context Size extension (2k / 4k / ... 128k): one tidy row of slim pills under the Context slider.
+   It scrolls sideways (soft fade at the right edge) instead of squeezing 12 pills into 350px or clipping them. Its own code is untouched. */
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .quick_context_size_container {
+    display: flex; flex-wrap: nowrap; gap: 6px; width: 100%; box-sizing: border-box; padding: 2px 16px 6px 1px; margin: 2px 0 4px;
+    overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch;
+    -webkit-mask-image: linear-gradient(to right, black calc(100% - 28px), transparent); mask-image: linear-gradient(to right, black calc(100% - 28px), transparent);
+}
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .quick_context_size_container::-webkit-scrollbar { display: none; }
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .quick_context_size_container > .menu_button.quick_context_size {
+    flex: none; width: auto; min-width: 40px; height: 30px; min-height: 30px !important; padding: 0 11px !important; gap: 0 !important; margin: 0;
+    font-size: 13px; font-weight: 600; line-height: 1; letter-spacing: 0; scroll-snap-align: start;
+    border-radius: 999px !important; display: inline-flex !important; align-items: center; justify-content: center; align-self: center;
+}
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .quick_context_size_container > .menu_button.quick_context_size.displayNone { display: none !important; }
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .quick_context_size_container > .menu_button.quick_context_size span,
+body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .quick_context_size_container > .menu_button.quick_context_size small { font-size: inherit; line-height: 1; margin: 0; padding: 0; }

@@ -1,0 +1,499 @@
+/* Studio skin. Loaded by ui/skin.js only when Studio is chosen.
+   EVERY rule starts with body.ts-on.ts-skin-studio, so Original and Classic never see these rules.
+   Moods: body[data-ts-mood="candle" | "neon" | "cine"]. Colours come from skins/studio/moods.js (theme tokens).
+   Part 2 (owner approved 2026-11-29): heading fonts, depth (light top edge + soft drop shadow), glow, motion.
+   Speed: only transform/opacity animate; glows are fixed shadows on ::after whose opacity is the only thing that changes. */
+
+/* Bundled mood fonts (SIL Open Font License, see fonts/LICENSE-*.txt). A browser downloads a font only when
+   text uses it, so only the chosen mood's font is ever loaded (~14-23 KB). */
+@font-face { font-family: "TS Fraunces"; src: url("fonts/fraunces-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "TS Outfit"; src: url("fonts/outfit-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "TS Inter Tight"; src: url("fonts/inter-tight-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+
+body.ts-on.ts-skin-studio {
+    --tss-head: "TS Fraunces", "Noto Serif", Georgia, serif;
+    --tss-hw: 600;
+    --tss-glow: .5;                          /* how strong glows are in this mood */
+    --tss-edge: rgba(255, 255, 255, .06);    /* 1px light edge on the top of raised things */
+    --tss-drop: 0 10px 18px -12px rgba(0, 0, 0, .9);
+    --tss-in: cubic-bezier(.16, 1, .3, 1);   /* enter: ease-out */
+    --tss-out: cubic-bezier(.7, 0, .84, 0);  /* exit: ease-in, faster */
+}
+body.ts-on.ts-skin-studio[data-ts-mood="neon"] { --tss-head: "TS Outfit", system-ui, sans-serif; --tss-hw: 700; --tss-glow: .85; }
+body.ts-on.ts-skin-studio[data-ts-mood="cine"] { --tss-head: "TS Inter Tight", system-ui, sans-serif; --tss-hw: 700; --tss-glow: .35; }
+
+/* ---------- Headings in the mood font ---------- */
+body.ts-on.ts-skin-studio #ts-topbar .ts-tb-name,
+body.ts-on.ts-skin-studio #ts-hub .ts-hub-title,
+body.ts-on.ts-skin-studio .ts-th-head h2,
+body.ts-on.ts-skin-studio #chat .mes .name_text {
+    font-family: var(--tss-head);
+    font-weight: var(--tss-hw);
+    letter-spacing: .01em;
+}
+body.ts-on.ts-skin-studio #ts-topbar .ts-tb-name { font-size: 16.5px; }
+body.ts-on.ts-skin-studio #ts-hub .ts-hub-title,
+body.ts-on.ts-skin-studio .ts-th-head h2 { font-size: 21px; }
+body.ts-on.ts-skin-studio #chat .mes .name_text { color: var(--ts-accent); }
+body.ts-on.ts-skin-studio #chat .mes[is_user="true"] .name_text { color: var(--ts-user-name); }
+
+/* ---------- Bigger avatars (owner: "see who I am talking with"): chat 42px, top bar 48px. Shapes (masks) stay on img.ts-avatar. ---------- */
+body.ts-on.ts-skin-studio { --ts-swipe-x: 70px; }  /* bubble's left edge moves 10px right with the wider avatar column */
+body.ts-on.ts-skin-studio #chat .mes .mesAvatarWrapper { flex: 0 0 42px; width: 42px; min-width: 42px; }
+body.ts-on.ts-skin-studio #chat .mes .mesAvatarWrapper .avatar { width: 42px; height: 42px; min-width: 42px; }
+body.ts-on.ts-skin-studio #chat .mes .mesAvatarWrapper .avatar img { width: 42px; height: 42px; }
+body.ts-on.ts-skin-studio #chat .mes .mes_block { max-width: calc(100% - 50px); }
+body.ts-on.ts-skin-studio #chat .mes[is_user="true"] .mes_block { max-width: calc(100% - 40px); }
+body.ts-on.ts-skin-studio #ts-topbar .ts-tb-avatar,
+body.ts-on.ts-skin-studio #ts-topbar .ts-tb-avatar img { width: 48px; height: 48px; }
+body.ts-on.ts-skin-studio #ts-topbar .ts-tb-generic { width: 48px; height: 48px; font-size: 24px; }
+
+/* ---------- Top bar: raised, avatar with a glowing ring ---------- */
+body.ts-on.ts-skin-studio #ts-topbar {
+    box-shadow: inset 0 -1px 0 var(--tss-edge), 0 8px 20px -12px rgba(0, 0, 0, .85);
+}
+body.ts-on.ts-skin-studio #ts-topbar .ts-tb-avatar { position: relative; }
+body.ts-on.ts-skin-studio #ts-topbar .ts-tb-avatar::after {
+    content: ""; position: absolute; inset: -2px; border-radius: 50%; pointer-events: none;
+    box-shadow: 0 0 0 1.5px var(--ts-accent), 0 0 12px var(--ts-accent);
+    opacity: var(--tss-glow);
+}
+
+/* ---------- Message bubbles: light top edge + soft shadow underneath ---------- */
+body.ts-on.ts-skin-studio #chat .mes .mes_text {
+    box-shadow: inset 0 1px 0 var(--tss-edge), var(--tss-drop);
+}
+body.ts-on.ts-skin-studio #chat .mes[is_user="true"] .mes_text {
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), var(--tss-drop);
+}
+
+/* ---------- Composer: sunken text box, glowing send button ---------- */
+body.ts-on.ts-skin-studio #send_form {
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, .35);
+    outline: 4px solid transparent;           /* focus ring = outline colour fade (paint only; box-shadow never animates) */
+    transition: border-color 150ms var(--ts-ease), outline-color 150ms var(--ts-ease);
+}
+body.ts-on.ts-skin-studio #send_form:focus-within { outline-color: color-mix(in srgb, var(--ts-accent) 20%, transparent); }
+body.ts-on.ts-skin-studio #ts-plus {
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07), 0 4px 10px -6px rgba(0, 0, 0, .8);
+}
+body.ts-on.ts-skin-studio #ts-send { position: relative; }
+body.ts-on.ts-skin-studio #ts-send::after {
+    content: ""; position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+    box-shadow: 0 5px 16px var(--ts-send-bg);
+    opacity: calc(var(--tss-glow) * .8);
+    transition: opacity 150ms var(--ts-ease);
+}
+body.ts-on.ts-skin-studio #ts-send:active::after { opacity: 1; }
+body.ts-on.ts-skin-studio #ts-send.ts-stop::after { opacity: 0; }
+
+/* + menu: raised card with a light edge (it already grows out of the + button). */
+body.ts-on.ts-skin-studio #ts-menu {
+    border-radius: 18px;
+    border-color: var(--ts-drawer-border);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07), 0 18px 40px -12px rgba(0, 0, 0, .9);
+}
+
+/* ---------- Sheets (settings hub, Appearance): rounder, raised, slower in / quick out ---------- */
+body.ts-on.ts-skin-studio #ts-hub .ts-hub-sheet,
+body.ts-on.ts-skin-studio .ts-th-sheet {
+    border-radius: 26px 26px 0 0;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 -20px 40px -10px rgba(0, 0, 0, .9);
+    transition-timing-function: var(--tss-out);
+    transition-duration: 180ms;
+}
+body.ts-on.ts-skin-studio #ts-hub.ts-open .ts-hub-sheet,
+body.ts-on.ts-skin-studio .ts-th-root.ts-open .ts-th-sheet {
+    transition-timing-function: var(--tss-in);
+    transition-duration: 340ms;
+}
+
+/* ======================================================================
+   Part 4 (owner approved 2026-11-29): chat screen + home.
+   ====================================================================== */
+
+/* ---------- Swipes: ‹ 2/3 › as ONE raised pill (ST keeps its own three buttons; we only restyle) ---------- */
+body.ts-on.ts-skin-studio #chat .mes .swipe_left,
+body.ts-on.ts-skin-studio #chat .mes .swipe_right {
+    background: transparent; border: 0; box-shadow: none; color: var(--ts-accent);
+    font-size: 13px !important;
+}
+body.ts-on.ts-skin-studio #chat .mes .swipes-counter {
+    background: transparent; border: 0; box-shadow: none; min-width: 30px; padding: 0 3px;
+}
+/* The pill is drawn by the COUNTER (stretched left under ‹ and right under ›), so it disappears whenever ST hides
+   the counter: messages without swipes (welcome / system messages) showed an empty pill when the block drew it (v0.2.0 bug). */
+body.ts-on.ts-skin-studio #chat .mes .swipes-counter { position: relative; z-index: 0; }
+body.ts-on.ts-skin-studio #chat .mes .swipes-counter::before {
+    content: ""; position: absolute; z-index: -1; top: -2px; bottom: -2px; left: -33px; right: -35px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--ts-accent) 8%, var(--ts-bot-bubble));
+    box-shadow: inset 0 1px 0 var(--tss-edge), 0 6px 14px -10px rgba(0, 0, 0, .9);
+    pointer-events: none;
+}
+/* First swipe: ST hides ‹ (the message lacks its own .swipes_visible class), so the pill starts at the counter. */
+body.ts-on.ts-skin-studio #chat .mes.last_mes:not(.swipes_visible) .swipes-counter::before { left: -4px; }
+
+/* ---------- Thinking: a softer pill that opens into a tinted card (no solid accent block) ---------- */
+body.ts-on.ts-skin-studio #chat .mes .mes_reasoning_header {
+    border-radius: 14px; height: 34px;
+    box-shadow: inset 0 1px 0 var(--tss-edge), 0 6px 14px -10px rgba(0, 0, 0, .9);
+}
+body.ts-on.ts-skin-studio #chat .mes .mes_reasoning_details[open] .mes_reasoning_header {
+    background: color-mix(in srgb, var(--ts-accent) 18%, var(--ts-bot-bubble));
+    border-color: color-mix(in srgb, var(--ts-accent) 55%, transparent);
+    color: var(--ts-bot-text);
+}
+body.ts-on.ts-skin-studio #chat .mes .mes_reasoning_details[open] .mes_reasoning_header::before,
+body.ts-on.ts-skin-studio #chat .mes .mes_reasoning_details[open] .mes_reasoning_arrow { color: var(--ts-accent); }
+body.ts-on.ts-skin-studio #chat .mes .mes_reasoning {
+    border-left: 0; margin: 4px 0 2px; padding: 10px 12px !important; border-radius: 14px;
+    background: color-mix(in srgb, var(--ts-accent) 7%, var(--ts-bot-bubble));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ts-accent) 18%, transparent);
+    font-style: italic; opacity: .9;
+}
+
+/* ---------- Reply status pill: raised, and a slower, calmer light sweep (same feel as the ring pulse) ---------- */
+body.ts-on.ts-skin-studio #chat .ts-gen-status {
+    border-radius: 999px;
+    box-shadow: inset 0 1px 0 var(--tss-edge), 0 8px 16px -12px rgba(0, 0, 0, .9);
+}
+body.ts-on.ts-skin-studio #chat .ts-gen-status[data-state="failed"] { border-radius: 18px; }
+body.ts-on.ts-skin-studio #chat .ts-gen-status[data-state="thinking"]::after,
+body.ts-on.ts-skin-studio #chat .ts-gen-status[data-state="retrying"]::after,
+body.ts-on.ts-skin-studio #chat .mes[data-reasoning-state="thinking"] .mes_reasoning_header::after {
+    animation-duration: 2.4s; animation-timing-function: cubic-bezier(.45, 0, .55, 1);
+}
+body.ts-on.ts-skin-studio #chat .ts-gen-status .ts-gs-retry { position: relative; box-shadow: none; }
+body.ts-on.ts-skin-studio #chat .ts-gen-status .ts-gs-retry::after {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+    box-shadow: 0 6px 16px -6px var(--ts-accent); opacity: var(--tss-glow);
+}
+
+/* ---------- Home ---------- */
+body.ts-on.ts-skin-studio .welcomePanel {
+    border-radius: 26px;
+    box-shadow: inset 0 1px 0 var(--tss-edge), 0 18px 36px -22px rgba(0, 0, 0, .95);
+}
+body.ts-on.ts-skin-studio .ts-hello-title { font-family: var(--tss-head); font-weight: var(--tss-hw); font-size: 26px; letter-spacing: 0; }
+body.ts-on.ts-skin-studio :is(.ts-favs-title, .welcomePanel .recentChatsTitle, .welcomeRecent .recentChat .chatName .characterName) {
+    font-family: var(--tss-head); font-weight: var(--tss-hw);
+}
+/* Favourites: one glowing ring (cheaper than the four stacked drop-shadows Original uses).
+   The row scrolls sideways, which also clips up/down: room for the ring + glow (v0.2.0: rings looked cut off). */
+body.ts-on.ts-skin-studio .ts-favs-row { padding: 26px 22px 22px; margin: -22px -20px -16px; }  /* ring 6px + glow 14px = 20px of room on every side (v0.2.2: glow was cut into a flat band) */
+body.ts-on.ts-skin-studio .ts-fav-pic { filter: none; position: relative; }
+body.ts-on.ts-skin-studio .ts-fav-pic::after {
+    content: ""; position: absolute; inset: -4px; border-radius: 50%; pointer-events: none;
+    box-shadow: 0 0 0 2px var(--ts-accent), 0 0 14px var(--ts-accent);
+    opacity: calc(.45 + var(--tss-glow) * .5);
+}
+/* Recent chats: raised cards (light top edge + soft shadow) instead of a flat bordered box. */
+body.ts-on.ts-skin-studio .welcomeRecent .recentChatList { gap: 10px; }
+body.ts-on.ts-skin-studio .welcomeRecent .recentChatList .recentChat {
+    border-radius: 20px; border-color: transparent;
+    background: linear-gradient(160deg, color-mix(in srgb, var(--ts-accent) 6%, var(--ts-panel-card)), var(--ts-panel-card));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07), 0 12px 22px -14px rgba(0, 0, 0, .95);
+}
+body.ts-on.ts-skin-studio .welcomeRecent .recentChatList .recentChat:hover {
+    background: linear-gradient(160deg, color-mix(in srgb, var(--ts-accent) 10%, var(--ts-panel-card)), var(--ts-panel-card));
+}
+body.ts-on.ts-skin-studio .welcomeRecent .recentChatList .recentChat.ts-pinned {
+    border-color: color-mix(in srgb, var(--ts-accent) 45%, transparent);
+}
+body.ts-on.ts-skin-studio .welcomePanel .welcomeShortcuts .openTemporaryChat {
+    height: 38px; border-width: 1.5px; border-color: color-mix(in srgb, var(--ts-accent) 50%, transparent);
+}
+
+/* ======================================================================
+   Part 5 (owner approved 2026-11-29): character list + character page.
+   ====================================================================== */
+
+/* ---------- Character list: name + notes over the picture (more picture, SpicyChat feel) ---------- */
+body.ts-on.ts-skin-studio:not(.charListGrid) #rm_print_characters_block :is(.character_select, .group_select) {
+    position: relative; border-radius: 20px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 14px 24px -14px rgba(0, 0, 0, .95);
+}
+/* Text sits on a photo, so it is white on a dark fade whatever the mood (not a theme colour on purpose). */
+body.ts-on.ts-skin-studio:not(.charListGrid) #rm_print_characters_block .character_select .avatar::after {
+    height: 45%; background: linear-gradient(to bottom, transparent, rgba(0, 0, 0, .84));
+}
+/* The name block stays under the picture (drawers.css pins it static: the star is positioned against the card);
+   the picture fades into a dark band so name + notes read as one poster. */
+body.ts-on.ts-skin-studio:not(.charListGrid) #rm_print_characters_block .character_select .character_select_container {
+    padding: 0 12px 12px; margin-top: -2px; color: #fff; background: rgba(0, 0, 0, .84);
+}
+body.ts-on.ts-skin-studio:not(.charListGrid) #rm_print_characters_block .character_select .ch_name {
+    font-family: var(--tss-head); font-weight: var(--tss-hw); font-size: 16px; color: #fff; text-shadow: 0 1px 6px rgba(0, 0, 0, .6);
+}
+body.ts-on.ts-skin-studio:not(.charListGrid) #rm_print_characters_block .character_select .ch_description {
+    color: #fff; opacity: .8; margin: 0; min-height: 0;
+}
+body.ts-on.ts-skin-studio:not(.charListGrid) #rm_print_characters_block .character_select .tags_inline { display: none; }
+body.ts-on.ts-skin-studio:not(.charListGrid) #rm_print_characters_block .character_select.is_fav {
+    box-shadow: 0 0 0 2px var(--ts-accent), 0 0 18px -2px var(--ts-accent), 0 14px 24px -14px rgba(0, 0, 0, .95);
+}
+body.ts-on.ts-skin-studio:not(.charListGrid) #rm_print_characters_block .character_select .ch_fav_icon {
+    z-index: 2; pointer-events: auto; /* always above the picture and tappable */
+    width: 40px; height: 40px; top: 8px; right: 8px; background: rgba(0, 0, 0, .42); -webkit-text-stroke-color: #fff; color: transparent;
+    transition: transform 250ms cubic-bezier(.34, 1.56, .64, 1);
+}
+body.ts-on.ts-skin-studio:not(.charListGrid) #rm_print_characters_block .character_select.is_fav .ch_fav_icon { color: var(--ts-accent); }
+body.ts-on.ts-skin-studio:not(.charListGrid) #rm_print_characters_block .character_select .ch_fav_icon:active { transform: scale(1.2); }
+/* Groups have no picture overlay text: keep them as Original draws them, just raised. */
+
+/* Toolbar: round raised buttons; Create glows. */
+body.ts-on.ts-skin-studio #right-nav-panel #rm_button_bar > .menu_button, body.ts-on.ts-skin-studio #right-nav-panel #rm_button_bar > #rm_button_search {
+    width: 42px; height: 42px; border-radius: 50% !important; /* drawers.css sets panel buttons' radius with !important */
+}
+body.ts-on.ts-skin-studio #right-nav-panel #rm_button_bar > .menu_button:not(#rm_button_create) {
+    border: 0 !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07), 0 6px 12px -8px rgba(0, 0, 0, .9);
+}
+body.ts-on.ts-skin-studio #rm_button_bar > #rm_button_create {
+    box-shadow: 0 5px 16px -2px color-mix(in srgb, var(--ts-accent) calc(var(--tss-glow) * 100%), transparent);
+}
+body.ts-on.ts-skin-studio #rm_button_bar #character_sort_order { height: 42px; box-shadow: inset 0 2px 6px rgba(0, 0, 0, .3); }
+
+/* ---------- Character page ---------- */
+/* Portrait: glowing ring + depth. */
+body.ts-on.ts-skin-studio #right-nav-panel #avatar-and-name-block #avatar_div_div {
+    border-radius: 24px !important;
+    box-shadow: 0 0 0 1.5px var(--ts-accent),
+        0 0 26px color-mix(in srgb, var(--ts-accent) calc(var(--tss-glow) * 100%), transparent),
+        0 22px 40px -18px rgba(0, 0, 0, .95);
+}
+body.ts-on.ts-skin-studio #right-nav-panel #avatar-and-name-block #avatar_div_div img#avatar_load_preview { border-radius: 24px !important; }
+
+/* Actions: one tidy raised panel, 4 per row, each a rounded tile with a short label underneath
+   (owner 2026-11-29: the round buttons looked messy and spread out). Delete sits alone in a wide red row. */
+body.ts-on.ts-skin-studio #right-nav-panel #avatar-and-name-block #avatar_controls .form_create_bottom_buttons_block {
+    display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 30px 4px !important;
+    padding: 14px 8px 12px !important; border-radius: 22px;
+    background: linear-gradient(160deg, color-mix(in srgb, var(--ts-accent) 5%, var(--ts-field-bg)), var(--ts-panel-card)) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06), 0 10px 20px -14px rgba(0, 0, 0, .95);
+}
+body.ts-on.ts-skin-studio #right-nav-panel #avatar-and-name-block #avatar_controls .form_create_bottom_buttons_block .menu_button {
+    position: relative; justify-self: center; overflow: visible;
+    width: 50px !important; height: 50px !important; border-radius: 16px !important; font-size: 18px;
+    color: var(--ts-accent); border: 0 !important;
+    background: color-mix(in srgb, var(--ts-accent) 11%, var(--ts-drawer-bg)) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07), 0 8px 14px -10px rgba(0, 0, 0, .9);
+}
+body.ts-on.ts-skin-studio #right-nav-panel #avatar-and-name-block #avatar_controls .form_create_bottom_buttons_block .menu_button::after {
+    position: absolute; top: calc(100% + 6px); left: 50%; transform: translateX(-50%);
+    font: 500 11px/1 var(--ts-font); color: var(--ts-drawer-text); opacity: .7; white-space: nowrap; pointer-events: none;
+}
+body.ts-on.ts-skin-studio #avatar_controls #favorite_button::after { content: "Favourite"; }
+body.ts-on.ts-skin-studio #avatar_controls #advanced_div::after { content: "Definitions"; }
+body.ts-on.ts-skin-studio #avatar_controls #world_button::after { content: "Lorebook"; }
+body.ts-on.ts-skin-studio #avatar_controls .chat_lorebook_button::after { content: "Chat lore"; }
+body.ts-on.ts-skin-studio #avatar_controls #char_connections_button::after { content: "Personas"; }
+body.ts-on.ts-skin-studio #avatar_controls #export_button::after { content: "Export"; }
+body.ts-on.ts-skin-studio #avatar_controls #dupe_button::after { content: "Duplicate"; }
+body.ts-on.ts-skin-studio #avatar_controls #create_button_label::after { content: "Create"; }
+body.ts-on.ts-skin-studio #avatar_controls #favorite_button.fav_on {
+    color: var(--ts-drawer-bg);
+    background: linear-gradient(135deg in oklch, var(--ts-accent), var(--ts-accent-to, var(--ts-accent))) !important;
+}
+body.ts-on.ts-skin-studio #right-nav-panel #avatar-and-name-block #avatar_controls .form_create_bottom_buttons_block #delete_button {
+    grid-column: 1 / -1; justify-self: stretch; width: auto !important; height: 44px !important; margin-top: -10px;
+    border-radius: 14px !important; gap: 10px; font-size: 15px;
+    color: var(--ts-danger) !important; background: color-mix(in srgb, var(--ts-danger) 10%, var(--ts-drawer-bg)) !important;
+}
+body.ts-on.ts-skin-studio #right-nav-panel #avatar-and-name-block #avatar_controls .form_create_bottom_buttons_block #delete_button::after {
+    content: "Delete character"; position: static; transform: none; font-size: 14px; font-weight: 600; color: var(--ts-danger); opacity: 1;
+}
+body.ts-on.ts-skin-studio #right-nav-panel #avatar-and-name-block #avatar_controls .form_create_bottom_buttons_block .menu_button:active { transform: scale(.92); }
+
+/* More… and the tag row. */
+body.ts-on.ts-skin-studio #right-nav-panel #avatar-and-name-block #char-management-dropdown {
+    border-radius: 16px; text-align: start; text-align-last: start;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06);
+}
+body.ts-on.ts-skin-studio #right-nav-panel #tags_div .tags .tag {
+    border-radius: 999px; border: 0; padding: 4px 10px;
+    background: color-mix(in srgb, var(--ts-accent) 14%, transparent); color: var(--ts-accent);
+}
+
+/* Fields below (Creator's Notes, Description, First message…): raised cards and softly sunken text boxes. */
+body.ts-on.ts-skin-studio #right-nav-panel #rm_ch_create_block .inline-drawer {
+    border-radius: 18px; border: 0;
+    background: linear-gradient(160deg, color-mix(in srgb, var(--ts-accent) 4%, var(--ts-field-bg)), var(--ts-panel-card));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06), 0 10px 20px -14px rgba(0, 0, 0, .95);
+}
+body.ts-on.ts-skin-studio #right-nav-panel #rm_ch_create_block .inline-drawer-header {
+    font-family: var(--tss-head); font-weight: var(--tss-hw);
+}
+body.ts-on.ts-skin-studio #right-nav-panel #rm_ch_create_block textarea {
+    border-radius: 16px !important; box-shadow: inset 0 2px 6px rgba(0, 0, 0, .3);
+}
+
+/* ======================================================================
+   Part 6 (owner approved 2026-11-29): settings hub, panels, ring dial.
+   ====================================================================== */
+
+/* Ring colours per mood (Studio-only, part of each mood's fixed look; one colour per ring). */
+body.ts-on.ts-skin-studio { --tss-r1: #f2a93b; --tss-r2: #e8735a; --tss-r3: #a5c97f; --tss-r4: #86b8dc; }
+body.ts-on.ts-skin-studio[data-ts-mood="neon"] { --tss-r1: #ff4fd8; --tss-r2: #8b5cff; --tss-r3: #22d3ee; --tss-r4: #a3ff5c; }
+body.ts-on.ts-skin-studio[data-ts-mood="cine"] { --tss-r1: #ff5a36; --tss-r2: #f5c542; --tss-r3: #4ade80; --tss-r4: #60a5fa; }
+
+/* ---------- Settings hub: raised cards, 2 per row; Explore (first) and Classic switch (last) are wide rows ---------- */
+body.ts-on.ts-skin-studio #ts-hub .ts-hub-list {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 6px 12px 16px;
+    grid-auto-rows: max-content; align-content: start; /* the list has a fixed height: auto rows squashed the cards (IMPACT_MAP §7) */
+}
+body.ts-on.ts-skin-studio #ts-hub .ts-hub-row {
+    flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 0; min-height: 104px;
+    padding: 14px 12px; border: 0; border-radius: 20px;
+    background: linear-gradient(160deg, color-mix(in srgb, var(--ts-accent) 5%, var(--ts-field-bg)), var(--ts-panel-card));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07), 0 10px 20px -14px rgba(0, 0, 0, .95);
+    transition: transform 120ms ease-out;
+}
+body.ts-on.ts-skin-studio #ts-hub .ts-hub-row:active { transform: scale(.97); background: linear-gradient(160deg, color-mix(in srgb, var(--ts-accent) 10%, var(--ts-field-bg)), var(--ts-panel-card)); }
+body.ts-on.ts-skin-studio #ts-hub .ts-hub-ico {
+    width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; margin-bottom: 10px; font-size: 15px;
+    background: color-mix(in srgb, var(--ts-accent) 16%, transparent);
+}
+body.ts-on.ts-skin-studio #ts-hub .ts-hub-label { font-family: var(--tss-head); font-weight: var(--tss-hw); }
+body.ts-on.ts-skin-studio #ts-hub .ts-hub-sub { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+body.ts-on.ts-skin-studio #ts-hub .ts-hub-chev { display: none; }
+body.ts-on.ts-skin-studio #ts-hub .ts-hub-row:is(:first-child, :last-child) {
+    grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 12px; min-height: 0; padding: 12px;
+}
+body.ts-on.ts-skin-studio #ts-hub .ts-hub-row:is(:first-child, :last-child) .ts-hub-ico { margin: 0; }
+
+/* ---------- Panels: mood font titles, raised drawers, slider knob with a mood ring ---------- */
+body.ts-on.ts-skin-studio #top-settings-holder .drawer-content .inline-drawer, body.ts-on.ts-skin-studio #left-nav-panel .inline-drawer, body.ts-on.ts-skin-studio #right-nav-panel .inline-drawer {
+    border-radius: 18px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06), 0 10px 20px -14px rgba(0, 0, 0, .95);
+}
+body.ts-on.ts-skin-studio #top-settings-holder .drawer-content h3, body.ts-on.ts-skin-studio #left-nav-panel h3, body.ts-on.ts-skin-studio #right-nav-panel h3,
+body.ts-on.ts-skin-studio #top-settings-holder .drawer-content h4, body.ts-on.ts-skin-studio #left-nav-panel h4, body.ts-on.ts-skin-studio #right-nav-panel h4,
+body.ts-on.ts-skin-studio #top-settings-holder .drawer-content .inline-drawer-header b, body.ts-on.ts-skin-studio #left-nav-panel .inline-drawer-header b, body.ts-on.ts-skin-studio #right-nav-panel .inline-drawer-header b {
+    font-family: var(--tss-head); font-weight: var(--tss-hw);
+}
+/* Sliders: ui/sliders.css "lens" knob with the mood's accent in its core (v0.3.5). */
+body.ts-on.ts-skin-studio { --tsl-core: var(--ts-accent); }
+body.ts-on.ts-skin-studio #top-settings-holder .drawer-content .neo-range-input, body.ts-on.ts-skin-studio #left-nav-panel .neo-range-input, body.ts-on.ts-skin-studio #right-nav-panel .neo-range-input,
+body.ts-on.ts-skin-studio #top-settings-holder .drawer-content .range-block-counter input, body.ts-on.ts-skin-studio #left-nav-panel .range-block-counter input, body.ts-on.ts-skin-studio #right-nav-panel .range-block-counter input {
+    border: 0 !important; border-radius: 10px !important; height: 30px !important; width: 56px !important;
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, .5); font-weight: 600;
+}
+
+/* ---------- Curved slider (ui/studio-slider.js; ST's own range input stays underneath, hidden, and is the source of truth) ---------- */
+/* Hidden by size, never display:none: the adapter's samplerInput() treats a display:none slider as "this service has none". */
+body.ts-on.ts-skin-studio input.tss-hid, body.ts-on.ts-skin-studio .tss-hidw {
+    position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important; margin: 0 !important; border: 0 !important;
+    overflow: hidden; opacity: 0 !important; pointer-events: none !important; flex: none !important;
+}
+body.ts-on.ts-skin-studio .tss-sl {
+    position: relative; grid-column: 1 / -1; grid-row: 2; width: 100%; min-width: 0; height: 44px; margin: -2px 0 0; z-index: 1;
+    touch-action: pan-y; cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; outline: 0;
+}
+body.ts-on.ts-skin-studio .tss-svg { position: absolute; top: 0; left: 0; width: 100%; height: 44px; overflow: visible; pointer-events: none; }
+body.ts-on.ts-skin-studio .tss-sl .rail { transform-origin: 0 14px; }
+body.ts-on.ts-skin-studio .tss-sl path { fill: none; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+body.ts-on.ts-skin-studio .tss-sl .groove { stroke: rgba(0, 0, 0, .4); stroke-width: 8; }
+body.ts-on.ts-skin-studio .tss-sl .trk { stroke: var(--ts-slider-track); stroke-width: 5; }
+body.ts-on.ts-skin-studio .tss-sl .ticks circle { fill: rgba(255, 255, 255, .38); }
+body.ts-on.ts-skin-studio .tss-sl .fill { stroke: var(--ts-accent); stroke-width: 5; transition: stroke 120ms; }
+body.ts-on.ts-skin-studio .tss-sl .hi { stroke: rgba(255, 255, 255, .34); stroke-width: 1.5; transform: translateY(-1.2px); }
+/* Glow = opacity of a layer that is blurred once (the blur never changes). */
+body.ts-on.ts-skin-studio .tss-sl .glow { stroke: var(--ts-accent); stroke-width: 9; filter: blur(5px); opacity: calc(var(--tss-glow) * .7); transition: opacity 150ms; }
+body.ts-on.ts-skin-studio .tss-sl.tss-act .glow { opacity: min(1, calc(var(--tss-glow) * 1.3)); }
+body.ts-on.ts-skin-studio .tss-th { position: absolute; left: -12px; top: -12px; width: 24px; height: 24px; pointer-events: none; will-change: transform; }
+body.ts-on.ts-skin-studio .tss-kn {
+    position: relative; width: 24px; height: 24px; border-radius: 50%; transition: transform 100ms var(--ts-ease);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--ts-slider-thumb) 70%, #fff), var(--ts-slider-thumb) 55%, color-mix(in srgb, var(--ts-slider-thumb) 80%, #000));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .85), 0 3px 8px rgba(0, 0, 0, .55), 0 0 0 4px color-mix(in srgb, var(--ts-accent) 20%, transparent);
+}
+body.ts-on.ts-skin-studio .tss-kn::before { content: ""; position: absolute; left: 8px; top: 8px; width: 8px; height: 8px; border-radius: 50%; background: var(--ts-accent); box-shadow: inset 0 1px 1px rgba(255, 255, 255, .5); }
+body.ts-on.ts-skin-studio .tss-kn::after { content: ""; position: absolute; left: -6px; top: -6px; width: 36px; height: 36px; border-radius: 50%; background: radial-gradient(circle, var(--ts-accent), transparent 68%); opacity: 0; transition: opacity 150ms; }
+body.ts-on.ts-skin-studio .tss-sl.tss-act .tss-kn::after { opacity: calc(var(--tss-glow) * .6); }
+body.ts-on.ts-skin-studio .tss-sl.tss-down .tss-kn { transform: scale(1.06, .94); }
+body.ts-on.ts-skin-studio .tss-sl:focus-visible .tss-kn { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .85), 0 0 0 2px var(--ts-slider-thumb), 0 0 0 5px color-mix(in srgb, var(--ts-accent) 60%, transparent); }
+body.ts-on.ts-skin-studio .tss-bub {
+    position: absolute; left: 50%; bottom: 100%; margin-bottom: 8px; min-width: 40px; padding: 4px 9px; box-sizing: border-box; text-align: center; border-radius: 10px; white-space: nowrap;
+    font: var(--tss-hw) 14px/1.2 var(--tss-head); font-variant-numeric: tabular-nums; color: color-mix(in srgb, var(--ts-accent) 10%, #000); background: var(--ts-accent);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), 0 4px 10px rgba(0, 0, 0, .5);
+    opacity: 0; transform: translate(-50%, 8px) scale(.85); transform-origin: 50% 100%; transition: opacity 120ms ease-out, transform 120ms ease-out;
+}
+body.ts-on.ts-skin-studio .tss-bub::after { content: ""; position: absolute; left: 50%; bottom: -3px; width: 8px; height: 8px; margin-left: -4px; background: var(--ts-accent); transform: rotate(45deg); border-radius: 0 0 2px 0; }
+body.ts-on.ts-skin-studio .tss-sl.tss-act .tss-bub { opacity: 1; transform: translate(-50%, 0) scale(1); }
+@media (prefers-reduced-motion: reduce) {
+    body.ts-on.ts-skin-studio .tss-kn, body.ts-on.ts-skin-studio .tss-bub { transition: none; }
+    body.ts-on.ts-skin-studio .tss-sl.tss-down .tss-kn { transform: none; }
+    body.ts-on.ts-skin-studio .tss-bub, body.ts-on.ts-skin-studio .tss-sl.tss-act .tss-bub { transform: translate(-50%, 0); }
+    body.ts-on.ts-skin-studio .tss-sl.tss-act .fill { stroke: color-mix(in srgb, var(--ts-accent) 70%, #fff); }
+}
+
+/* ---------- Ring dial (ui/rings.js; it moves ST's own sliders) ---------- */
+body.ts-on.ts-skin-studio .tss-rings {
+    margin: 4px 0 14px; padding: 14px; border-radius: 22px; color: var(--ts-drawer-text);
+    background: linear-gradient(160deg, color-mix(in srgb, var(--ts-accent) 5%, var(--ts-field-bg)), var(--ts-panel-card));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06), 0 12px 24px -14px rgba(0, 0, 0, .95);
+}
+body.ts-on.ts-skin-studio .tss-rings[hidden] { display: none; }
+body.ts-on.ts-skin-studio .tss-rings-head h3 { margin: 0; font: var(--tss-hw) 16px/1.2 var(--tss-head); }
+body.ts-on.ts-skin-studio .tss-rings-head p { margin: 2px 0 0; font-size: 13px; opacity: .65; }
+body.ts-on.ts-skin-studio .tss-dialbox { position: relative; width: 100%; max-width: 300px; margin: 6px auto 0; aspect-ratio: 1; contain: layout paint; }
+body.ts-on.ts-skin-studio .tss-dial { position: absolute; top: 0; left: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; overflow: visible; }
+body.ts-on.ts-skin-studio .tss-dial .trk { fill: none; stroke: rgba(255, 255, 255, .07); stroke-width: 12; stroke-linecap: round; }
+body.ts-on.ts-skin-studio .tss-dial .arc { fill: none; stroke: var(--k); stroke-width: 12; stroke-linecap: round; transition: opacity .2s; }
+body.ts-on.ts-skin-studio .tss-dial .halo { fill: none; stroke: var(--k); stroke-width: 12; stroke-linecap: round; opacity: calc(var(--tss-glow) * .6); filter: blur(6px); }  /* static filter: its input only changes when a ring moves */
+body.ts-on.ts-skin-studio .tss-dial .pl { fill: none; stroke-linecap: round; stroke-dasharray: 24 176; stroke-dashoffset: 24;
+    animation: tss-pulse 4.2s cubic-bezier(.45, 0, .55, 1) infinite; animation-delay: var(--dl); }
+body.ts-on.ts-skin-studio .tss-dial .pl.a { stroke: rgba(255, 255, 255, .16); stroke-width: 12; }
+body.ts-on.ts-skin-studio .tss-dial .pl.b { stroke: rgba(255, 255, 255, .32); stroke-width: 5; stroke-dasharray: 14 186; stroke-dashoffset: 19; }
+@keyframes tss-pulse { 0% { stroke-dashoffset: 24; } 70%, 100% { stroke-dashoffset: -105; } }
+body.ts-on.ts-skin-studio .tss-dial g.dim .arc { opacity: .38; }
+body.ts-on.ts-skin-studio .tss-dial g.dim .halo { opacity: 0; }
+body.ts-on.ts-skin-studio .tss-dial g.dim .pl { opacity: .4; }
+body.ts-on.ts-skin-studio .tss-dial .knob {
+    fill: var(--k); stroke: var(--ts-drawer-bg); stroke-width: 3; opacity: 0; transform: scale(.3); transform-box: fill-box; transform-origin: center;
+    transition: opacity .25s cubic-bezier(.7, 0, .84, 0), transform .25s cubic-bezier(.7, 0, .84, 0);
+}
+body.ts-on.ts-skin-studio .tss-dial g.live .knob { opacity: 1; transform: none; transition: opacity .12s, transform .2s cubic-bezier(.16, 1, .3, 1); }
+body.ts-on.ts-skin-studio .tss-center { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: grid; place-content: center; text-align: center; pointer-events: none; }
+body.ts-on.ts-skin-studio .tss-cn { font-size: 12px; opacity: .65; }
+body.ts-on.ts-skin-studio .tss-cv { font: 700 30px/1.1 var(--tss-head); font-variant-numeric: tabular-nums; }
+body.ts-on.ts-skin-studio .tss-ch { font-size: 11px; opacity: .65; max-width: 96px; margin: 2px auto 0; }
+body.ts-on.ts-skin-studio .tss-boxes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+body.ts-on.ts-skin-studio .tss-box {
+    border-radius: 16px; padding: 8px 8px 8px 12px; border: 1.5px solid transparent; cursor: pointer;
+    background: color-mix(in srgb, var(--ts-drawer-bg) 70%, transparent); transition: border-color .15s, transform .12s;
+}
+body.ts-on.ts-skin-studio .tss-box:active { transform: scale(.98); }
+body.ts-on.ts-skin-studio .tss-box[aria-selected="true"] { border-color: var(--k); }
+body.ts-on.ts-skin-studio .tss-box .t { display: flex; align-items: center; gap: 6px; font-size: 12px; opacity: .75; }
+body.ts-on.ts-skin-studio .tss-box .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--k); box-shadow: 0 0 8px var(--k); }
+body.ts-on.ts-skin-studio .tss-box .row { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+body.ts-on.ts-skin-studio .tss-box .val { font: 600 19px/1.2 var(--ts-font); font-variant-numeric: tabular-nums; }
+body.ts-on.ts-skin-studio .tss-box .st { display: flex; gap: 4px; }
+body.ts-on.ts-skin-studio .tss-box .st button {
+    position: relative; width: 36px; height: 36px; border-radius: 12px; border: 0; padding: 0; cursor: pointer;
+    background: rgba(255, 255, 255, .06); color: var(--ts-drawer-text); font-size: 18px; touch-action: manipulation;
+}
+body.ts-on.ts-skin-studio .tss-box .st button::after { content: ""; position: absolute; top: -4px; left: -4px; right: -4px; bottom: -4px; }
+body.ts-on.ts-skin-studio .tss-box .st button:active { background: color-mix(in srgb, var(--k) 35%, transparent); }
+body.ts-on.ts-skin-studio .tss-pre { display: flex; gap: 6px; margin-top: 12px; }
+body.ts-on.ts-skin-studio .tss-pre button {
+    flex: 1; height: 44px; border-radius: 14px; cursor: pointer; line-height: 1.1; padding: 0;
+    border: 1px solid rgba(255, 255, 255, .08); background: color-mix(in srgb, var(--ts-drawer-bg) 70%, transparent);
+    color: var(--ts-drawer-text); font: 500 14px var(--ts-font);
+}
+body.ts-on.ts-skin-studio .tss-pre button small { display: block; font-size: 10px; color: var(--ts-accent); }
+body.ts-on.ts-skin-studio .tss-pre button[aria-pressed="true"] { border-color: var(--ts-accent); }
+/* The idle pulse runs only while the dial is on screen, and never while a finger drags a ring (rings.js sets .tss-off / .tss-drag). */
+body.ts-on.ts-skin-studio .tss-rings:is(.tss-off, .tss-drag) .tss-dial .pl { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+    body.ts-on.ts-skin-studio .tss-dial .pl { animation: none; opacity: 0; }
+}
+
+/* ---------- Scene bar (ui/rpg-hud.js): raised chips, light top edge ---------- */
+body.ts-on.ts-skin-studio .ts-scene-chip {
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 4px 10px -5px rgba(0, 0, 0, .85);
+}
+/* ---------- Memories (ui/memory.js) ---------- */
+body.ts-on.ts-skin-studio .ts-mem-row { border-radius: 16px; }
+body.ts-on.ts-skin-studio .ts-mem-edit { border-radius: 12px; }

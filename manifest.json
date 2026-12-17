@@ -1,0 +1,12 @@
+{
+    "display_name": "TavernShell",
+    "loading_order": 100,
+    "requires": [],
+    "optional": [],
+    "js": "index.js",
+    "css": "ui/base.css",
+    "author": "TavernShell",
+    "version": "0.4.2",
+    "homePage": "",
+    "auto_update": true
+}

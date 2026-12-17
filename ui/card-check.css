@@ -1,0 +1,30 @@
+/* Card check sheet (ui/card-check.js). Shell = the RPG sheet (.ts-rpg-* in ui/rpg-hud.css). */
+body.ts-on .ts-chk-sum {
+    margin: 2px 16px 6px; padding: 9px 12px; border-radius: 12px; font-size: 13.5px; font-weight: 700;
+    background: color-mix(in srgb, var(--ts-hud-track) 55%, transparent);
+}
+body.ts-on .ts-chk-sum:empty { display: none; }
+body.ts-on .ts-chk-sum.ts-chk-ok { color: var(--ts-hud-stamina); }
+body.ts-on .ts-chk-sum.ts-chk-warn { color: var(--ts-hud-food); }
+body.ts-on .ts-chk-sum.ts-chk-bad { color: var(--ts-hud-hp); }
+body.ts-on .ts-chk-list { display: flex; flex-direction: column; gap: 8px; }
+body.ts-on .ts-chk-row {
+    display: flex; align-items: center; gap: 11px; padding: 10px 12px; border-radius: 13px;
+    background: color-mix(in srgb, var(--ts-hud-track) 40%, transparent);
+}
+body.ts-on .ts-chk-row > i { flex: none; font-size: 17px; width: 20px; text-align: center; }
+body.ts-on .ts-chk-ok > i { color: var(--ts-hud-stamina); }
+body.ts-on .ts-chk-warn > i { color: var(--ts-hud-food); }
+body.ts-on .ts-chk-bad > i { color: var(--ts-hud-hp); }
+body.ts-on .ts-chk-info > i { color: var(--ts-hud-water); }
+body.ts-on .ts-chk-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+body.ts-on .ts-chk-tx b { font-size: 13.5px; }
+body.ts-on .ts-chk-tx small { font-size: 12px; line-height: 1.35; opacity: .7; }
+body.ts-on .ts-chk-fix {
+    flex: none; height: 32px; padding: 0 13px; border: 0; border-radius: 16px; position: relative;
+    background: color-mix(in srgb, var(--ts-accent) 22%, transparent); color: var(--ts-accent); font: 700 12.5px var(--ts-font); cursor: pointer;
+    transition: transform 120ms var(--ts-ease), opacity 120ms;
+}
+body.ts-on .ts-chk-fix::after { content: ""; position: absolute; inset: -6px -2px; }
+body.ts-on .ts-chk-fix:active { transform: scale(.95); }
+body.ts-on .ts-chk-fix:disabled { opacity: .6; }

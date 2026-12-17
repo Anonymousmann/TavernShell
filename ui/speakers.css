@@ -1,0 +1,83 @@
+/* Speaker paragraphs (ui/speakers.js): "Name: line" → label + line with a side rule; whole-italic paragraphs → narration. */
+body.ts-on #chat .mes_text p.ts-say {
+    position: relative; margin: .8em 0; padding: 1px 0 1px 11px;
+    border-left: 2px solid color-mix(in srgb, var(--ts-bot-name) 55%, transparent);
+}
+body.ts-on #chat .mes_text p.ts-say .ts-spk-name {
+    display: block; margin-bottom: 2px; font-style: normal; font-weight: 700; font-size: .74em;
+    letter-spacing: .06em; text-transform: uppercase; color: var(--ts-bot-name);
+}
+body.ts-on #chat .mes_text p.ts-say.ts-spk-me { border-left-color: color-mix(in srgb, var(--ts-user-name) 60%, transparent); }
+body.ts-on #chat .mes_text p.ts-say.ts-spk-me .ts-spk-name { color: var(--ts-user-name); }
+body.ts-on #chat .mes_text p.ts-narr { margin: .8em 0; opacity: .85; }
+body.ts-on #chat .mes_text p.ts-narr em,
+body.ts-on #chat .mes_text p.ts-narr i { color: var(--ts-em); }
+body.ts-on #chat .mes_text p.ts-say:first-child,
+body.ts-on #chat .mes_text p.ts-narr:first-child { margin-top: .2em; }
+
+/* Speech colours (ui/speakers.js): paragraph gets .ts-sc + data-ts-sc="1..8"; its quotes take --ts-speech-N.
+   Selector doubles .ts-sc so it also beats the skins' own q rules (Halo's user-bubble one). */
+body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="1"] q,
+body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="1"] q em,
+body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="1"] q i,
+body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="1"] q b,
+body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="1"] q strong,
+body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="1"] q span,
+body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="1"] q a { color: var(--ts-speech-1); }
+body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="2"] q,
+body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="2"] q em,
+body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="2"] q i,
+body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="2"] q b,
+body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="2"] q strong,
+body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="2"] q span,
+body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="2"] q a { color: var(--ts-speech-2); }
+body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="3"] q,
+body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="3"] q em,
+body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="3"] q i,
+body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="3"] q b,
+body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="3"] q strong,
+body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="3"] q span,
+body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="3"] q a { color: var(--ts-speech-3); }
+body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="4"] q,
+body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="4"] q em,
+body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="4"] q i,
+body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="4"] q b,
+body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="4"] q strong,
+body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="4"] q span,
+body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="4"] q a { color: var(--ts-speech-4); }
+body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="5"] q,
+body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="5"] q em,
+body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="5"] q i,
+body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="5"] q b,
+body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="5"] q strong,
+body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="5"] q span,
+body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="5"] q a { color: var(--ts-speech-5); }
+body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="6"] q,
+body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="6"] q em,
+body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="6"] q i,
+body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="6"] q b,
+body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="6"] q strong,
+body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="6"] q span,
+body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="6"] q a { color: var(--ts-speech-6); }
+body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="7"] q,
+body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="7"] q em,
+body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="7"] q i,
+body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="7"] q b,
+body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="7"] q strong,
+body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="7"] q span,
+body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="7"] q a { color: var(--ts-speech-7); }
+body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="8"] q,
+body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="8"] q em,
+body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="8"] q i,
+body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="8"] q b,
+body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="8"] q strong,
+body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="8"] q span,
+body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="8"] q a { color: var(--ts-speech-8); }
+body.ts-on #chat .mes .mes_text p.ts-say.ts-sc[data-ts-sc="1"] { border-left-color: color-mix(in srgb, var(--ts-speech-1) 60%, transparent); }
+body.ts-on #chat .mes .mes_text p.ts-say.ts-sc[data-ts-sc="2"] { border-left-color: color-mix(in srgb, var(--ts-speech-2) 60%, transparent); }
+body.ts-on #chat .mes .mes_text p.ts-say.ts-sc[data-ts-sc="3"] { border-left-color: color-mix(in srgb, var(--ts-speech-3) 60%, transparent); }
+body.ts-on #chat .mes .mes_text p.ts-say.ts-sc[data-ts-sc="4"] { border-left-color: color-mix(in srgb, var(--ts-speech-4) 60%, transparent); }
+body.ts-on #chat .mes .mes_text p.ts-say.ts-sc[data-ts-sc="5"] { border-left-color: color-mix(in srgb, var(--ts-speech-5) 60%, transparent); }
+body.ts-on #chat .mes .mes_text p.ts-say.ts-sc[data-ts-sc="6"] { border-left-color: color-mix(in srgb, var(--ts-speech-6) 60%, transparent); }
+body.ts-on #chat .mes .mes_text p.ts-say.ts-sc[data-ts-sc="7"] { border-left-color: color-mix(in srgb, var(--ts-speech-7) 60%, transparent); }
+body.ts-on #chat .mes .mes_text p.ts-say.ts-sc[data-ts-sc="8"] { border-left-color: color-mix(in srgb, var(--ts-speech-8) 60%, transparent); }

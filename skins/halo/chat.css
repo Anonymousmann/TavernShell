@@ -1,0 +1,235 @@
+/* Halo skin, part 2: chat (portrait header, messages, thinking, swipes, message menu, reply status) and the composer.
+   EVERY rule starts with body.ts-on.ts-skin-halo. See base.css for the shared variables (--th-*). */
+
+/* ---------- Chat portrait (ui/halo.js #ts-hero): fills the top, shrinks away as you scroll up through the chat ----------
+   Scroll-driven (CSS only, runs with the scroll itself, no code while scrolling). #chat's scroll = timeline --tsh,
+   shared with the top bar through timeline-scope on body (base.css). Only transform/opacity animate. */
+body.ts-on.ts-skin-halo #chat { scroll-timeline: --tsh block; }
+body.ts-on.ts-skin-halo #ts-hero {
+    position: fixed; top: 0; left: 0; width: 100vw; height: 330px; z-index: 1;
+    display: none; pointer-events: none; overflow: hidden; contain: strict;
+}
+body.ts-on.ts-skin-halo.ts-h-hero:not(.ts-h-home) #ts-hero { display: block; }
+body.ts-on.ts-skin-halo #ts-hero .ts-hero-img { position: absolute; inset: 0; background: center 18% / cover no-repeat; }
+body.ts-on.ts-skin-halo #ts-hero::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(var(--ts-bg) 0, transparent 26%, transparent 45%, var(--ts-bg) 97%);
+}
+body.ts-on.ts-skin-halo #ts-hero .ts-hero-tx { position: absolute; left: 16px; right: 16px; bottom: 22px; z-index: 1; }
+body.ts-on.ts-skin-halo #ts-hero .ts-hero-n { text-shadow: 0 1px 14px #000a; font-size: 26px; line-height: 1.1; letter-spacing: -.02em; color: var(--ts-drawer-text); }
+/* Character portrait as the chat background is ON (ui/portrait-bg.js): that full-screen picture is THE picture. The
+   header then only carries the name (a second, differently cropped copy of the same picture popped in and out as the chat
+   became scrollable = the "jumping / broken" look), and the flat black overlay becomes a gradient: picture clear at the
+   top, easing into the page colour where the messages are. */
+body.ts-on.ts-skin-halo.ts-portrait-on #ts-hero .ts-hero-img,
+body.ts-on.ts-skin-halo.ts-portrait-on #ts-hero::after { display: none; }
+body.ts-on.ts-skin-halo.ts-portrait-on #ts-portrait-bg > .ts-portrait-overlay {
+    background: linear-gradient(color-mix(in srgb, var(--ts-bg) 50%, transparent) 0, transparent 14%, transparent 26%,
+        color-mix(in srgb, var(--ts-bg) 60%, transparent) 46%, color-mix(in srgb, var(--ts-bg) 84%, transparent) 70%, var(--ts-bg) 100%);
+}
+/* Room for the portrait above the first message. */
+body.ts-on.ts-skin-halo.ts-h-hero:not(.ts-h-home) #chat { padding-top: 300px !important; }
+/* Top bar over the portrait: see-through, then it fills in and shows the name as the portrait leaves. */
+body.ts-on.ts-skin-halo.ts-h-hero:not(.ts-h-home):not(.ts-panel-open) #ts-topbar { background: transparent; box-shadow: none; }
+body.ts-on.ts-skin-halo.ts-h-hero #ts-topbar::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; background: var(--ts-bg); box-shadow: inset 0 -1px 0 var(--th-line);
+}
+@supports (animation-timeline: scroll()) {
+    body.ts-on.ts-skin-halo.ts-h-hero #ts-hero .ts-hero-img,
+    body.ts-on.ts-skin-halo.ts-h-hero #ts-hero .ts-hero-tx { animation: th-hero linear both; animation-timeline: --tsh; animation-range: 0 260px; }
+    body.ts-on.ts-skin-halo.ts-h-hero:not(.ts-panel-open) #ts-topbar::before,
+    body.ts-on.ts-skin-halo.ts-h-hero:not(.ts-panel-open) #ts-topbar .ts-tb-who { animation: th-show linear both; animation-timeline: --tsh; animation-range: 150px 230px; }
+    @keyframes th-hero { to { transform: translateY(-90px) scale(1.06); opacity: 0; } }
+    @keyframes th-show { from { opacity: 0; } to { opacity: 1; } }
+}
+@media (prefers-reduced-motion: reduce) {
+    body.ts-on.ts-skin-halo.ts-h-hero #ts-hero .ts-hero-img,
+    body.ts-on.ts-skin-halo.ts-h-hero #ts-hero .ts-hero-tx { animation: none; }
+}
+
+/* ---------- Messages ---------- */
+/* No content-visibility on messages: measured 2026-12-03 on a 100-message chat it made opening + scrolling SLOWER
+   (style ~300 ms vs ~190 ms without, CPU 4x): ST scrolls and measures messages, so skipped ones kept being re-laid out. */
+body.ts-on.ts-skin-halo #chat .mes { position: relative; padding: 8px 14px 6px !important; }
+/* Bot: 40px avatar sits in the name row (the owner wants to see who he talks to); the bubble gets the full width. */
+body.ts-on.ts-skin-halo #chat .mes:not([is_user="true"]) .mesAvatarWrapper {
+    position: absolute; left: 14px; top: 8px; width: 40px; min-width: 40px; flex: none; margin: 0; z-index: 1;
+}
+body.ts-on.ts-skin-halo #chat .mes:not([is_user="true"]) .mesAvatarWrapper .avatar,
+body.ts-on.ts-skin-halo #chat .mes:not([is_user="true"]) .mesAvatarWrapper .avatar img { width: 40px; height: 40px; min-width: 40px; }
+body.ts-on.ts-skin-halo #chat .mes:not([is_user="true"]) .mes_block { max-width: 100%; }
+body.ts-on.ts-skin-halo #chat .mes:not([is_user="true"]) .ch_name > div:first-child { padding-left: 50px; min-height: 40px; align-items: center; }
+body.ts-on.ts-skin-halo #chat .mes .name_text { font-family: var(--th-head); font-weight: 600; font-size: 12.5px; padding-bottom: 0; }
+body.ts-on.ts-skin-halo #chat .mes .timestamp { color: var(--th-mut); }
+body.ts-on.ts-skin-halo #chat .mes .ch_name { margin-bottom: 5px; }
+/* Bot bubble: flat surface with the Halo edge (lit top-left corner). */
+body.ts-on.ts-skin-halo #chat .mes .mes_text {
+    margin-top: 5px; padding: 11px 14px !important; line-height: 1.55;
+    border: 1px solid transparent; border-radius: 4px 20px 20px 20px;
+    background: linear-gradient(var(--th-s1), var(--th-s1)) padding-box, var(--th-edge);
+    box-shadow: none;
+}
+/* You: accent-tinted bubble on the right, no name, no edge. */
+body.ts-on.ts-skin-halo #chat .mes[is_user="true"] .name_text { display: none; }
+body.ts-on.ts-skin-halo #chat .mes[is_user="true"] .mes_text {
+    border: 0; border-radius: 20px 20px 4px 20px;
+    background: var(--ts-user-bubble); background-image: none;
+}
+/* Quotes: q and the few tags ST puts inside it (no "q *": that made every element in the chat test this rule). */
+body.ts-on.ts-skin-halo #chat .mes .mes_text q,
+body.ts-on.ts-skin-halo #chat .mes .mes_text q em,
+body.ts-on.ts-skin-halo #chat .mes .mes_text q i,
+body.ts-on.ts-skin-halo #chat .mes .mes_text q b,
+body.ts-on.ts-skin-halo #chat .mes .mes_text q strong,
+body.ts-on.ts-skin-halo #chat .mes .mes_text q span,
+body.ts-on.ts-skin-halo #chat .mes .mes_text q a { color: var(--ts-quote); }
+body.ts-on.ts-skin-halo #chat .mes[is_user="true"] .mes_text q,
+body.ts-on.ts-skin-halo #chat .mes[is_user="true"] .mes_text q em,
+body.ts-on.ts-skin-halo #chat .mes[is_user="true"] .mes_text q i,
+body.ts-on.ts-skin-halo #chat .mes[is_user="true"] .mes_text q b,
+body.ts-on.ts-skin-halo #chat .mes[is_user="true"] .mes_text q strong,
+body.ts-on.ts-skin-halo #chat .mes[is_user="true"] .mes_text q span,
+body.ts-on.ts-skin-halo #chat .mes[is_user="true"] .mes_text q a { color: #fff; }
+
+/* Message actions + swipes: bare glyphs, no pills. */
+body.ts-on.ts-skin-halo #chat .mes .swipe_left,
+body.ts-on.ts-skin-halo #chat .mes .swipe_right {
+    background: transparent; border: 0; box-shadow: none; color: var(--th-mut); font-size: 13px !important;
+}
+body.ts-on.ts-skin-halo #chat .mes .swipes-counter {
+    background: transparent; border: 0; box-shadow: none; min-width: 26px; padding: 0 2px;
+    color: var(--ts-drawer-text); font-weight: 500; font-size: 12px;
+}
+body.ts-on.ts-skin-halo #chat .mes .mes_buttons .mes_button,
+body.ts-on.ts-skin-halo #chat .mes .mes_buttons .extraMesButtonsHint,
+body.ts-on.ts-skin-halo #chat .mes .mes_buttons .mes_edit {
+    background: transparent !important; border: 0 !important; box-shadow: none !important; color: var(--th-mut);
+}
+/* "…" menu: Halo surface, lit edge. */
+body.ts-on.ts-skin-halo #chat .mes .extraMesButtons.visible {
+    border: 1px solid transparent; border-radius: 18px;
+    background: linear-gradient(var(--th-s2), var(--th-s2)) padding-box, var(--th-edge);
+    box-shadow: 0 18px 40px -12px #000;
+}
+
+/* Thinking: a quiet line with a glowing dot ("● Thought for 6s ›"), not a pill. Open = card with the Halo edge. */
+body.ts-on.ts-skin-halo #chat .mes .mes_reasoning_header {
+    height: 26px; padding: 0 22px 0 0; margin: 2px 0; border: 0; border-radius: 0;
+    background: transparent; box-shadow: none; color: var(--ts-accent); font-size: 12px; font-weight: 600;
+}
+body.ts-on.ts-skin-halo #chat .mes .mes_reasoning_header::before {
+    content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--ts-accent); box-shadow: 0 0 8px var(--ts-accent);
+}
+body.ts-on.ts-skin-halo #chat .mes .mes_reasoning_details[open] {
+    padding: 2px 12px 8px; border: 1px solid transparent; border-radius: 16px;
+    background: linear-gradient(var(--th-s1), var(--th-s1)) padding-box, var(--th-edge);
+}
+body.ts-on.ts-skin-halo #chat .mes .mes_reasoning_details[open] .mes_reasoning_header { background: transparent; color: var(--ts-accent); }
+body.ts-on.ts-skin-halo #chat .mes .mes_reasoning_details[open] .mes_reasoning_header::before,
+body.ts-on.ts-skin-halo #chat .mes .mes_reasoning_details[open] .mes_reasoning_arrow { color: var(--ts-accent); }
+body.ts-on.ts-skin-halo #chat .mes .mes_reasoning { border-left: 0; padding-left: 0 !important; font-style: italic; color: var(--th-mut); }
+
+/* Reply status pill: ghost pill with the edge. */
+body.ts-on.ts-skin-halo #chat .ts-gen-status {
+    border: 1px solid transparent; border-radius: 999px; box-shadow: none;
+    background: linear-gradient(var(--th-s1), var(--th-s1)) padding-box, var(--th-edge);
+}
+body.ts-on.ts-skin-halo #chat .ts-gen-status[data-state="failed"] { border-radius: 18px; }
+
+/* ---------- Composer: ONE capsule [✦ | text | send]. ✦ opens the actions as a row of chips above it ---------- */
+body.ts-on.ts-skin-halo #form_sheld {
+    border-top: 0; background: linear-gradient(transparent, var(--ts-bg) 38%);
+}
+body.ts-on.ts-skin-halo.ts-composer-clear #form_sheld { background: transparent; }
+/* The + button steps aside (ui/halo.js's ✦ opens the same menu); its row collapses to zero height. */
+body.ts-on.ts-skin-halo #ts-plusrow { height: 0; padding: 0; }
+body.ts-on.ts-skin-halo #ts-plus { display: none; }
+body.ts-on.ts-skin-halo #send_form {
+    margin: 6px 10px 10px !important; padding: 5px !important; align-items: center;
+    border: 1px solid transparent !important; border-radius: 26px !important;
+    background: linear-gradient(var(--th-s1), var(--th-s1)) padding-box, var(--th-edge) !important;
+    box-shadow: none;
+}
+body.ts-on.ts-skin-halo #send_form:focus-within {
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--ts-accent) 55%, transparent), 0 0 20px -8px var(--ts-accent);
+}
+body.ts-on.ts-skin-halo #nonQRFormItems { align-items: center; gap: 4px; }
+body.ts-on.ts-skin-halo #send_textarea { padding: 8px 2px !important; }
+body.ts-on.ts-skin-halo #ts-spark {
+    order: 1; flex: none; position: relative; width: 38px; height: 38px; padding: 0;
+    display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent;
+    color: var(--ts-accent); cursor: pointer; -webkit-tap-highlight-color: transparent;
+    transition: transform 160ms var(--th-in);
+}
+body.ts-on.ts-skin-halo #ts-spark svg { width: 21px; height: 21px; fill: currentColor; }
+body.ts-on.ts-skin-halo #ts-spark:active { transform: scale(.9); }
+body.ts-on.ts-skin-halo #ts-plusrow.open ~ #send_form #ts-spark { transform: rotate(45deg); }
+/* Send: the Halo paper plane (owner liked it), drawn with a mask so it takes the icon colour. */
+body.ts-on.ts-skin-halo #ts-send {
+    width: 38px; height: 38px; background: var(--ts-accent); background-image: none;
+    box-shadow: 0 0 16px -3px var(--ts-accent);
+}
+body.ts-on.ts-skin-halo #ts-send:not(.ts-stop) i { display: none; }
+body.ts-on.ts-skin-halo #ts-send:not(.ts-stop)::before {
+    content: ""; width: 18px; height: 18px; background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 12 20 4l-4 16-4-6-8-2Zm8 2 2.5 3.8L17 7.6 7.6 11.8 12 14Z'/%3E%3C/svg%3E") center / contain no-repeat;
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 12 20 4l-4 16-4-6-8-2Zm8 2 2.5 3.8L17 7.6 7.6 11.8 12 14Z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+body.ts-on.ts-skin-halo #ts-send.ts-stop { box-shadow: none; }
+
+/* Action chips: the composer's menu (ui/composer.js #ts-menu) laid out as one sideways-scrolling row. */
+body.ts-on.ts-skin-halo #ts-menu {
+    left: 0; right: 0; bottom: 100%; min-width: 0; max-width: none;
+    display: flex; gap: 6px; padding: 0 12px 8px; overflow-x: auto; scrollbar-width: none;
+    background: transparent; border: 0; border-radius: 0; box-shadow: none;
+    transform-origin: 50% 100%;
+}
+body.ts-on.ts-skin-halo #ts-menu::-webkit-scrollbar { display: none; }
+@starting-style { body.ts-on.ts-skin-halo #ts-menu { opacity: 0; transform: translateY(10px); } }
+body.ts-on.ts-skin-halo #ts-menu[hidden] { display: none; opacity: 0; transform: translateY(10px); }
+body.ts-on.ts-skin-halo .ts-menu-item {
+    flex: none; width: auto; height: 32px; gap: 7px; padding: 0 13px; border-radius: 999px;
+    background: var(--th-s1); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14);
+    font: 500 13px/1 var(--ts-font); white-space: nowrap;
+}
+body.ts-on.ts-skin-halo .ts-menu-item[hidden] { display: none; }
+body.ts-on.ts-skin-halo .ts-menu-item i { width: auto; font-size: 12.5px; color: var(--ts-accent); opacity: 1; }
+body.ts-on.ts-skin-halo .ts-menu-item:hover,
+body.ts-on.ts-skin-halo .ts-menu-item:focus-visible,
+body.ts-on.ts-skin-halo .ts-menu-item:active { background: color-mix(in srgb, var(--ts-accent) 16%, var(--th-s1)); }
+
+/* OOC note strip: slim, dashed accent edge. */
+body.ts-on.ts-skin-halo #ts-ooc { margin: 4px 10px 0; min-height: 38px; border-radius: 19px; }
+body.ts-on.ts-skin-halo #ts-ooc-input { height: 34px; }
+body.ts-on.ts-skin-halo #ts-ooc-close { width: 34px; height: 34px; }
+
+/* ---------- RPG stats panel (ui/rpg-hud.js): Halo edge light, Sora headings ---------- */
+body.ts-on.ts-skin-halo .ts-rpg-pill,
+body.ts-on.ts-skin-halo .ts-scene-chip {
+    border: 1px solid transparent;
+    background: linear-gradient(var(--ts-hud-bg), var(--ts-hud-bg)) padding-box, var(--th-edge);
+}
+body.ts-on.ts-skin-halo .ts-rpg-sheet {
+    border: 1px solid transparent; border-bottom: 0;
+    background: linear-gradient(var(--ts-hud-bg), var(--ts-hud-bg)) padding-box, var(--th-edge);
+}
+body.ts-on.ts-skin-halo .ts-rpg-name,
+body.ts-on.ts-skin-halo .ts-rpg-big b { font-family: var(--th-head); font-weight: 600; }
+body.ts-on.ts-skin-halo .ts-rpg-ab {
+    border-color: transparent;
+    background: linear-gradient(135deg, color-mix(in srgb, var(--ts-accent) 12%, var(--ts-hud-bg)), var(--ts-hud-bg)) padding-box, var(--th-edge);
+}
+
+/* Speaker paragraphs (ui/speakers.js): Sora labels, accent-lit side rule */
+body.ts-on.ts-skin-halo #chat .mes_text p.ts-say .ts-spk-name { font-family: var(--th-head); font-weight: 600; letter-spacing: .05em; }
+body.ts-on.ts-skin-halo #chat .mes_text p.ts-say {
+    border-left: 0; border-image: linear-gradient(var(--ts-accent), transparent) 1; border-left-width: 2px; border-left-style: solid;
+}
+body.ts-on.ts-skin-halo #chat .mes_text p.ts-say.ts-spk-me { border-image: linear-gradient(var(--ts-user-name), transparent) 1; }
+
+/* ---------- Memories (ui/memory.js): edge-lit rows, Sora names ---------- */
+body.ts-on.ts-skin-halo .ts-mem-row {
+    border: 1px solid transparent;
+    background: linear-gradient(var(--ts-hud-bg), var(--ts-hud-bg)) padding-box, var(--th-edge);
+}
+body.ts-on.ts-skin-halo .ts-mem-tx b { font-family: var(--th-head); font-weight: 600; }

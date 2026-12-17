@@ -1,0 +1,8 @@
+/* Scrollbars (v0.1.23): ST's bars hidden everywhere (no reserved space); ui/scrollbar.js shows a thin floating bar while scrolling. */
+body.ts-on, body.ts-on * { scrollbar-width: none; }
+body.ts-on ::-webkit-scrollbar { width: 0 !important; height: 0 !important; background: transparent; }
+body.ts-on .ts-scroll-thumb {
+    position: fixed; top: 0; left: 0; z-index: 100000; width: 4px; border-radius: 4px;
+    background: var(--ts-scrollbar); opacity: 0; pointer-events: none; transition: opacity 100ms ease-out;
+}
+body.ts-on .ts-scroll-thumb.is-on { opacity: .85; transition-duration: 150ms; }

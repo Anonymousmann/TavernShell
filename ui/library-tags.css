@@ -1,0 +1,125 @@
+/* Library: tags and folders (ui/library-tags.js). Chips reuse .ts-ex-chip, so every skin restyles them like Explore's chips.
+   Tokens only; motion = transform/opacity; sheet uses explicit top/width/height (ST's transform on <html> breaks inset:0). */
+
+/* ---------- library bar ---------- */
+body.ts-on #ts-lib { display: flex; align-items: center; gap: 6px; margin: 8px 0 0; min-width: 0; }
+body.ts-on #ts-lib.is-empty .ts-lib-scroll { opacity: .75; }
+body.ts-on #ts-lib .ts-lib-scroll { flex: 1 1 0; min-width: 0; position: relative; }
+body.ts-on #ts-lib .ts-lib-row {
+    display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 1px 14px 1px 1px;
+    -webkit-mask-image: linear-gradient(90deg, black calc(100% - 22px), transparent);
+    mask-image: linear-gradient(90deg, black calc(100% - 22px), transparent);
+}
+body.ts-on #ts-lib .ts-lib-row:empty { display: none; }
+body.ts-on #ts-lib .ts-lib-row::-webkit-scrollbar { display: none; }
+body.ts-on #ts-lib .ts-lib-hint { margin: 0; font-size: 12.5px; line-height: 1.3; color: var(--ts-drawer-text); opacity: .6; }
+body.ts-on #ts-lib .ts-lib-hint[hidden] { display: none; }
+body.ts-on .ts-lib-chip { display: inline-flex; align-items: center; gap: 6px; flex: none; height: 32px; padding: 0 12px; font-size: 13px; }
+body.ts-on .ts-lib-chip > i { font-size: 11px; opacity: .8; }
+body.ts-on .ts-lib-chip .ts-lib-cn { max-width: 140px; overflow: hidden; text-overflow: ellipsis; }
+body.ts-on .ts-lib-chip .ts-lib-ct, body.ts-on .ts-lib-rname .ts-lib-ct { font-size: 11px; font-weight: 600; opacity: .6; font-variant-numeric: tabular-nums; }
+body.ts-on .ts-lib-chip.is-on .ts-lib-ct { opacity: .85; }
+body.ts-on .ts-lib-chip.is-off { text-decoration: line-through; opacity: .6; }
+body.ts-on #ts-lib .ts-lib-manage {
+    flex: none; width: 40px; height: 36px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--ts-drawer-border) 55%, transparent);
+    background: var(--ts-panel-card); color: var(--ts-accent); font-size: 15px; cursor: pointer;
+    transition: transform 150ms ease-out;
+}
+body.ts-on #ts-lib .ts-lib-manage:active { transform: scale(.95); }
+
+/* ---------- folder tiles in the character list: slim full-width rows instead of big cards ---------- */
+body.ts-on:not(.charListGrid) #rm_print_characters_block .bogus_folder_select {
+    display: flex; flex-direction: row; flex-wrap: nowrap; align-items: center; gap: 12px; width: auto !important;
+    margin: 0; padding: 10px 14px; border-radius: 16px; min-height: 0;
+    background: var(--ts-panel-card);
+    border: 1px solid color-mix(in srgb, var(--ts-drawer-border) 55%, transparent);
+    box-shadow: 0 8px 20px -14px rgba(0, 0, 0, .7);
+}
+body.ts-on:not(.charListGrid) #rm_print_characters_block .bogus_folder_select .avatar {
+    flex: none; align-self: center; width: 40px; height: 40px; min-width: 40px; margin: 0; border-radius: 12px; display: flex; align-items: center; justify-content: center;
+    background: color-mix(in srgb, var(--ts-accent) 16%, transparent); box-shadow: none;
+}
+body.ts-on:not(.charListGrid) #rm_print_characters_block .bogus_folder_select .bogus_folder_icon { font-size: 17px; color: var(--ts-accent); }
+body.ts-on:not(.charListGrid) #rm_print_characters_block .bogus_folder_select .character_select_container {
+    flex: 1 1 0; min-width: 0; width: auto !important; display: flex; flex-direction: row; align-items: center; gap: 10px; row-gap: 0;
+}
+body.ts-on:not(.charListGrid) #rm_print_characters_block .bogus_folder_select .character_name_block { flex: 1 1 0; min-width: 0; margin: 0; display: flex; flex-direction: column; gap: 1px; }
+body.ts-on:not(.charListGrid) #rm_print_characters_block .bogus_folder_select .ch_name { font-size: 15.5px; font-weight: 650; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.ts-on:not(.charListGrid) #rm_print_characters_block .bogus_folder_select .character_name_block .ch_additional_info { display: block; font-size: 12px; opacity: .6; margin: 0; }
+body.ts-on:not(.charListGrid) #rm_print_characters_block .bogus_folder_select .bogus_folder_hidden_counter { display: none; }
+body.ts-on:not(.charListGrid) #rm_print_characters_block .bogus_folder_select .bogus_folder_avatars_block {
+    display: flex; flex: none; flex-wrap: nowrap; gap: 0; margin: 0; padding: 0; max-width: 108px; overflow: hidden; justify-content: flex-end;
+}
+body.ts-on:not(.charListGrid) #rm_print_characters_block .bogus_folder_select .inline_avatar { width: 26px; height: 26px; min-width: 26px; margin: 0 0 0 -8px; border: 2px solid var(--ts-panel-card); border-radius: 50%; box-sizing: content-box; }
+body.ts-on:not(.charListGrid) #rm_print_characters_block .bogus_folder_select .inline_avatar img { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; }
+body.ts-on:not(.charListGrid) #rm_print_characters_block .bogus_folder_select .inline_avatar:nth-child(n+5) { display: none; }
+body.ts-on:not(.charListGrid) #rm_print_characters_block .bogus_folder_select_back { padding: 8px 14px; }
+body.ts-on:not(.charListGrid) #rm_print_characters_block .bogus_folder_select_back .avatar { background: transparent; }
+body.ts-on:not(.charListGrid) #rm_print_characters_block .bogus_folder_select_back .ch_name { font-size: 14px; opacity: .85; }
+
+/* ---------- tag button on each character card (drawn here; the tap is caught in library-tags.js) ---------- */
+body.ts-on:not(.charListGrid):not(.ts-lib-bulk) #rm_print_characters_block .character_select::before {
+    content: "\f02c"; font-family: "Font Awesome 6 Free", "Font Awesome 5 Free", sans-serif; font-weight: 900;
+    position: absolute; top: 6px; left: 6px; z-index: 3; width: 36px; height: 36px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; font-size: 14px; line-height: 1;
+    background: color-mix(in srgb, var(--ts-drawer-bg) 55%, transparent); color: var(--ts-drawer-text);
+    pointer-events: none;
+}
+
+/* Halo draws its star as a 28px disc 13px from the corner: the tag button matches it on the other side. */
+body.ts-on.ts-skin-halo:not(.charListGrid):not(.ts-lib-bulk) #rm_print_characters_block .character_select::before { top: 7px; left: 13px; width: 28px; height: 28px; font-size: 12px; background: rgba(0, 0, 0, .53); color: rgb(255, 255, 255); }
+
+/* ---------- bottom sheet ---------- */
+body.ts-on #ts-lib-sheet { position: fixed; top: 0; left: 0; width: 100vw; height: 100dvh; z-index: 3400; font-family: var(--ts-font); }
+body.ts-on #ts-lib-sheet[hidden] { display: none; }
+body.ts-on #ts-lib-sheet .ts-lib-scrim { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, .5); opacity: 0; transition: opacity 150ms cubic-bezier(.7, 0, .84, 0); }
+body.ts-on #ts-lib-sheet .ts-lib-panel {
+    position: absolute; left: 0; bottom: 0; width: 100%; max-height: 84dvh; display: flex; flex-direction: column;
+    background: var(--ts-drawer-bg); color: var(--ts-drawer-text); border-radius: 20px 20px 0 0; overflow: hidden;
+    box-shadow: 0 -8px 32px rgba(0, 0, 0, .3); transform: translateY(100%); transition: transform 150ms cubic-bezier(.7, 0, .84, 0);
+}
+body.ts-on #ts-lib-sheet.is-open .ts-lib-scrim { opacity: 1; transition: opacity 300ms cubic-bezier(.16, 1, .3, 1); }
+body.ts-on #ts-lib-sheet.is-open .ts-lib-panel { transform: none; transition: transform 300ms cubic-bezier(.16, 1, .3, 1); }
+body.ts-on #ts-lib-sheet .ts-lib-head { display: flex; align-items: center; gap: 8px; padding: 14px 8px 6px 18px; }
+body.ts-on #ts-lib-sheet .ts-lib-title { flex: 1 1 0; min-width: 0; margin: 0; font-size: 17px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.ts-on #ts-lib-sheet .ts-lib-close { flex: none; width: 44px; height: 44px; border: 0; border-radius: 50%; background: transparent; color: var(--ts-drawer-text); font-size: 18px; cursor: pointer; }
+body.ts-on #ts-lib-sheet .ts-lib-body { padding: 4px 16px calc(18px + env(safe-area-inset-bottom, 0px)); overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 12px; }
+body.ts-on #ts-lib-sheet .ts-lib-input {
+    width: 100%; box-sizing: border-box; height: 44px; padding: 0 14px; border-radius: 999px; font-size: 15px;
+    background: var(--ts-field-bg); color: var(--ts-field-text); border: 1px solid color-mix(in srgb, var(--ts-drawer-border) 70%, transparent);
+}
+body.ts-on #ts-lib-sheet .ts-lib-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+body.ts-on #ts-lib-sheet .ts-lib-more { font-size: 12.5px; opacity: .6; align-self: center; }
+body.ts-on #ts-lib-sheet .ts-lib-note { margin: 0; font-size: 12.5px; line-height: 1.4; opacity: .65; }
+body.ts-on #ts-lib-sheet .ts-lib-top, body.ts-on #ts-lib-sheet .ts-lib-foot, body.ts-on #ts-lib-sheet .ts-lib-addrow { display: flex; flex-direction: column; gap: 8px; }
+body.ts-on #ts-lib-sheet .ts-lib-addrow { flex-direction: row; flex-wrap: wrap; }
+body.ts-on #ts-lib-sheet .ts-lib-addrow:empty { display: none; }
+body.ts-on #ts-lib-sheet .ts-lib-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 16px; border: 0; border-radius: 999px;
+    background: var(--ts-accent); color: var(--ts-drawer-bg); font: inherit; font-size: 14px; font-weight: 650; cursor: pointer; transition: transform 150ms ease-out;
+}
+body.ts-on #ts-lib-sheet .ts-lib-btn.is-alt { background: var(--ts-panel-card); color: var(--ts-drawer-text); border: 1px solid color-mix(in srgb, var(--ts-drawer-border) 70%, transparent); }
+body.ts-on #ts-lib-sheet .ts-lib-btn:active { transform: scale(.97); }
+body.ts-on #ts-lib-sheet .ts-lib-link { border: 0; background: transparent; color: var(--ts-accent); font: inherit; font-size: 13px; text-align: left; padding: 8px 0; cursor: pointer; }
+
+/* switch pills */
+body.ts-on #ts-lib-sheet .ts-lib-sw { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px 0 5px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--ts-drawer-border) 70%, transparent); background: transparent; color: var(--ts-drawer-text); font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+body.ts-on #ts-lib-sheet .ts-lib-sw .ts-lib-knob { width: 22px; height: 22px; border-radius: 50%; background: color-mix(in srgb, var(--ts-drawer-text) 28%, transparent); transition: transform 150ms var(--ts-ease), background-color 150ms var(--ts-ease); }
+body.ts-on #ts-lib-sheet .ts-lib-sw.is-on { border-color: var(--ts-accent); }
+body.ts-on #ts-lib-sheet .ts-lib-sw.is-on .ts-lib-knob { background: var(--ts-accent); }
+body.ts-on #ts-lib-sheet .ts-lib-sw-main { align-self: flex-start; height: 40px; font-size: 14px; }
+
+/* tag rows */
+body.ts-on #ts-lib-sheet .ts-lib-rows { display: flex; flex-direction: column; gap: 8px; }
+body.ts-on #ts-lib-sheet .ts-lib-row2 { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border-radius: 14px; background: var(--ts-panel-card); border: 1px solid color-mix(in srgb, var(--ts-drawer-border) 45%, transparent); }
+body.ts-on #ts-lib-sheet .ts-lib-row2.is-folder { border-color: color-mix(in srgb, var(--ts-accent) 45%, transparent); }
+body.ts-on #ts-lib-sheet .ts-lib-rname { display: flex; align-items: center; gap: 8px; min-width: 0; }
+body.ts-on #ts-lib-sheet .ts-lib-rname > i { font-size: 13px; color: var(--ts-accent); opacity: .85; }
+body.ts-on #ts-lib-sheet .ts-lib-rn { flex: 1 1 auto; min-width: 0; font-size: 15px; font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.ts-on #ts-lib-sheet .ts-lib-rctl { display: flex; flex-wrap: wrap; gap: 8px; }
+
+@media (prefers-reduced-motion: reduce) {
+    body.ts-on #ts-lib-sheet .ts-lib-panel, body.ts-on #ts-lib-sheet.is-open .ts-lib-panel { transform: none !important; opacity: 0; transition: opacity 120ms linear; }
+    body.ts-on #ts-lib-sheet.is-open .ts-lib-panel { opacity: 1; }
+    body.ts-on #ts-lib-sheet .ts-lib-btn:active, body.ts-on #ts-lib .ts-lib-manage:active { transform: none; }
+}

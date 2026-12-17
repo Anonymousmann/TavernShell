@@ -1,0 +1,61 @@
+/* Shared rules. Every rule is scoped to body.ts-on so Classic mode is untouched. */
+body.ts-on {
+    --ts-font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --ts-tap: 44px;
+    --ts-topbar-h: 56px;
+    --ts-ease: cubic-bezier(.2, .8, .2, 1);
+}
+body.ts-on .ts-avatar {
+    object-fit: cover;
+    -webkit-mask: var(--ts-avatar-mask) center / 100% 100% no-repeat;
+    mask: var(--ts-avatar-mask) center / 100% 100% no-repeat;
+    border-radius: 0 !important;
+}
+/* Outline that follows any avatar shape (masks cut normal borders off). Skipped when the theme's outline is see-through (theme-engine sets data-ts-no-outline). */
+body.ts-on .ts-avatar-wrap {
+    filter: drop-shadow(1.5px 0 0 var(--ts-avatar-border)) drop-shadow(-1.5px 0 0 var(--ts-avatar-border))
+            drop-shadow(0 1.5px 0 var(--ts-avatar-border)) drop-shadow(0 -1.5px 0 var(--ts-avatar-border));
+}
+html[data-ts-no-outline] body.ts-on .ts-avatar-wrap:not(.ts-fav-pic) { filter: none; } /* favourites keep their accent ring (home.css) */
+body.ts-on ::-webkit-scrollbar-thumb { background-color: var(--ts-scrollbar); }
+@media (prefers-reduced-motion: reduce) {
+    body.ts-on * { transition-duration: 0ms !important; animation-duration: 0ms !important; }
+}
+
+/* Top safe area only when ST runs as an installed app / fullscreen.
+   In a normal browser tab Android reports the status bar height, which left an empty strip above the top bar. */
+body.ts-on { --ts-safe-top: 0px; --ts-safe-bottom: 0px; }
+@media (display-mode: standalone), (display-mode: fullscreen) {
+    body.ts-on { --ts-safe-top: env(safe-area-inset-top, 0px); --ts-safe-bottom: env(safe-area-inset-bottom, 0px); }
+}
+
+/* Colour separation: ST's own theme variables now follow the TavernShell theme,
+   so an old ST theme can't repaint panels TavernShell doesn't style one by one. */
+body.ts-on {
+    --SmartThemeBodyColor: var(--ts-drawer-text);
+    --SmartThemeEmColor: var(--ts-em);
+    --SmartThemeUnderlineColor: var(--ts-accent);
+    --SmartThemeQuoteColor: var(--ts-quote);
+    --SmartThemeBlurTintColor: var(--ts-drawer-bg);
+    --SmartThemeChatTintColor: var(--ts-chat-bg);
+    --SmartThemeUserMesBlurTintColor: var(--ts-user-bubble);
+    --SmartThemeBotMesBlurTintColor: var(--ts-bot-bubble);
+    --SmartThemeFastUIBGColor: var(--ts-drawer-bg);
+    --SmartThemeBorderColor: var(--ts-drawer-border);
+    --SmartThemeShadowColor: rgba(0, 0, 0, 0.25);
+    --SmartThemeCheckboxTickColor: var(--ts-drawer-bg);
+}
+
+/* Reduced motion: no sliding, scaling or turning; a quick fade keeps the cue. */
+@media (prefers-reduced-motion: reduce) {
+    body.ts-on #chat .mes.ts-enter { animation: ts-fade-in 120ms linear; }
+    body.ts-on #ts-menu, body.ts-on #ts-menu[hidden] { transform: none !important; }
+    body.ts-on #ts-plus, body.ts-on #ts-plus i, body.ts-on #ts-send { transition: none !important; transform: none !important; }
+}
+@keyframes ts-fade-in { from { opacity: 0; } }
+
+/* Instant theme switch: colours change at once (class set/removed by themes/theme-engine.js applyTheme). */
+body.ts-on.ts-theme-switching, body.ts-on.ts-theme-switching * { transition: none !important; }
+
+/* Folding sections may animate height (owner exception, 2026-11-21; AGENTS rule 8). */
+body.ts-on { interpolate-size: allow-keywords; }

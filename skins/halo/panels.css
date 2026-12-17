@@ -1,0 +1,227 @@
+/* Halo: settings surfaces (hub, Appearance, ST panels, popups, menus, Explore).
+   Light on edges, flat hairline lists, slim pills, bare icon glyphs. Never sets display on ST buttons. */
+body.ts-on.ts-skin-halo {
+    --hl-edge: linear-gradient(140deg, color-mix(in srgb, var(--ts-accent) 70%, transparent), #ffffff10 38%, #ffffff08);
+    --hl-hair: inset 0 0 0 1px #ffffff0e;
+    --hl-sora: "TS Sora", system-ui, sans-serif;
+}
+
+/* ===== Settings hub: bottom sheet, one grouped list ===== */
+body.ts-on.ts-skin-halo #ts-hub .ts-hub-sheet { border-radius: 26px 26px 0 0; box-shadow: 0 -1px 0 #ffffff12; }
+body.ts-on.ts-skin-halo #ts-hub .ts-hub-handle { padding: 8px 0 0; }
+body.ts-on.ts-skin-halo #ts-hub .ts-hub-handle span { width: 32px; height: 3px; background: #ffffff2e; }
+body.ts-on.ts-skin-halo #ts-hub .ts-hub-head { padding: 6px 10px 10px 20px; }
+body.ts-on.ts-skin-halo #ts-hub .ts-hub-title,
+body.ts-on.ts-skin-halo .ts-th-head h2,
+body.ts-on.ts-skin-halo .ts-ex-title { font-family: var(--hl-sora); font-size: 26px; font-weight: 600; letter-spacing: -.01em; line-height: 1.15; }
+body.ts-on.ts-skin-halo #ts-hub .ts-hub-close,
+body.ts-on.ts-skin-halo .ts-th-close,
+body.ts-on.ts-skin-halo .ts-ex-iconbtn {
+    width: 34px; height: 34px; border-radius: 50%; color: var(--ts-topbar-subtext); font-size: 16px; transition: transform 120ms var(--ts-ease), color 120ms var(--ts-ease);
+}
+body.ts-on.ts-skin-halo #ts-hub .ts-hub-close:active,
+body.ts-on.ts-skin-halo .ts-th-close:active,
+body.ts-on.ts-skin-halo .ts-ex-iconbtn:active { transform: scale(.94); background: transparent; color: var(--ts-accent); }
+body.ts-on.ts-skin-halo #ts-hub .ts-hub-list { display: flex; flex-direction: column; padding: 0 16px 16px; }
+body.ts-on.ts-skin-halo #ts-hub .ts-hub-row {
+    flex: none; min-height: 54px; padding: 0 14px 0 12px; gap: 12px; border: 0; border-radius: 0;
+    background: var(--ts-bot-bubble); box-shadow: inset 0 1px 0 #ffffff0a; transition: background-color 120ms var(--ts-ease);
+}
+body.ts-on.ts-skin-halo #ts-hub .ts-hub-row:active { background: color-mix(in srgb, var(--ts-accent) 8%, var(--ts-bot-bubble)); }
+body.ts-on.ts-skin-halo #ts-hub .ts-hub-ico {
+    width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; font-size: 14px;
+    background: color-mix(in srgb, var(--ts-accent) 14%, transparent); color: var(--ts-accent);
+}
+body.ts-on.ts-skin-halo #ts-hub .ts-hub-label { font-size: 15px; font-weight: 600; }
+body.ts-on.ts-skin-halo #ts-hub .ts-hub-sub { font-size: 11.5px; opacity: 1; color: var(--ts-topbar-subtext); }
+body.ts-on.ts-skin-halo #ts-hub .ts-hub-chev { font-size: 11px; opacity: 1; color: var(--ts-topbar-subtext); }
+/* Groups by flex order: connection card, Chat, You, More. Gap + rounded ends per group. */
+body.ts-on.ts-skin-halo #ts-hub [data-target="sys-settings-button"] {
+    order: 0; min-height: 66px; margin-bottom: 16px; border-radius: 20px; box-shadow: none; border: 1px solid transparent;
+    background: linear-gradient(var(--ts-bot-bubble), var(--ts-bot-bubble)) padding-box, var(--hl-edge) border-box;
+}
+body.ts-on.ts-skin-halo #ts-hub [data-target="sys-settings-button"] .ts-hub-ico { width: 42px; height: 42px; border-radius: 14px; font-size: 17px; background: color-mix(in srgb, var(--ts-accent) 16%, transparent); }
+body.ts-on.ts-skin-halo #ts-hub [data-target="sys-settings-button"] .ts-hub-label { font-family: var(--hl-sora); font-size: 16px; }
+body.ts-on.ts-skin-halo #ts-hub [data-target="ai-config-button"] { order: 1; }
+body.ts-on.ts-skin-halo #ts-hub [data-target="advanced-formatting-button"] { order: 2; }
+body.ts-on.ts-skin-halo #ts-hub [data-target="WI-SP-button"] { order: 3; }
+body.ts-on.ts-skin-halo #ts-hub [data-target="backgrounds-button"] { order: 4; }
+body.ts-on.ts-skin-halo #ts-hub [data-target="persona-management-button"] { order: 5; }
+body.ts-on.ts-skin-halo #ts-hub [data-target="themes"] { order: 6; }
+body.ts-on.ts-skin-halo #ts-hub [data-target="user-settings-button"] { order: 7; }
+body.ts-on.ts-skin-halo #ts-hub [data-target="extensions-settings-button"] { order: 8; }
+body.ts-on.ts-skin-halo #ts-hub [data-target="explore"] { order: 9; }
+body.ts-on.ts-skin-halo #ts-hub [data-target="characters"] { order: 10; }
+body.ts-on.ts-skin-halo #ts-hub [data-target="classic"] { order: 11; }
+body.ts-on.ts-skin-halo #ts-hub [data-target="ai-config-button"],
+body.ts-on.ts-skin-halo #ts-hub [data-target="persona-management-button"],
+body.ts-on.ts-skin-halo #ts-hub [data-target="explore"] { margin-top: 12px; border-radius: 18px 18px 0 0; box-shadow: none; }
+body.ts-on.ts-skin-halo #ts-hub [data-target="ai-config-button"] { margin-top: 0; }
+body.ts-on.ts-skin-halo #ts-hub [data-target="backgrounds-button"],
+body.ts-on.ts-skin-halo #ts-hub [data-target="extensions-settings-button"],
+body.ts-on.ts-skin-halo #ts-hub [data-target="classic"] { border-radius: 0 0 18px 18px; }
+body.ts-on.ts-skin-halo #ts-hub [data-target="classic"] .ts-hub-ico { background: #ffffff0d; color: var(--ts-topbar-subtext); }
+body.ts-on.ts-skin-halo #ts-hub [data-target="classic"] .ts-hub-label { color: var(--ts-topbar-subtext); font-weight: 500; }
+
+/* ===== Appearance sheet ===== */
+body.ts-on.ts-skin-halo .ts-th-root { z-index: 3600; }
+body.ts-on.ts-skin-halo .ts-th-sheet { border-radius: 26px 26px 0 0; box-shadow: 0 -1px 0 #ffffff12; }
+body.ts-on.ts-skin-halo .ts-th-grip { width: 32px; height: 3px; opacity: 1; background: #ffffff2e; }
+body.ts-on.ts-skin-halo .ts-th-head { padding: 6px 10px 6px 20px; }
+body.ts-on.ts-skin-halo .ts-th-sec { border-top-color: #ffffff0e; }
+body.ts-on.ts-skin-halo .ts-th-sec h3 { font-family: var(--hl-sora); font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--ts-topbar-subtext); opacity: 1; }
+body.ts-on.ts-skin-halo .ts-lk-card {
+    border: 0; border-radius: 18px; background: var(--ts-bot-bubble); box-shadow: var(--hl-hair); padding: 10px 10px 12px;
+    transition: box-shadow 150ms var(--ts-ease), transform 120ms var(--ts-ease);
+}
+body.ts-on.ts-skin-halo .ts-lk-card:active { transform: scale(.97); }
+body.ts-on.ts-skin-halo .ts-lk-card[aria-pressed="true"] { box-shadow: inset 0 0 0 1.5px var(--ts-accent), 0 10px 28px -14px var(--ts-accent); }
+body.ts-on.ts-skin-halo .ts-lk-t { font-family: var(--hl-sora); font-size: 14px; }
+body.ts-on.ts-skin-halo .ts-lk-s { color: var(--ts-topbar-subtext); opacity: 1; font-size: 11.5px; }
+body.ts-on.ts-skin-halo .ts-lk-mood {
+    height: 30px; border: 0; background: transparent; box-shadow: inset 0 0 0 1px #ffffff26; font-size: 12.5px;
+    transition: box-shadow 150ms var(--ts-ease), transform 120ms var(--ts-ease);
+}
+body.ts-on.ts-skin-halo .ts-lk-mood[aria-checked="true"] { box-shadow: inset 0 0 0 1.5px var(--ts-lk-m); background: color-mix(in srgb, var(--ts-lk-m) 12%, transparent); }
+body.ts-on.ts-skin-halo .ts-th-row { background: none; box-shadow: none; border-radius: 0; }
+body.ts-on.ts-skin-halo .ts-th-switch:checked { background: var(--ts-accent); background-image: none; }
+
+/* ===== ST panels (full-screen phone sheets) ===== */
+body.ts-on.ts-skin-halo #top-settings-holder .drawer-content > .ts-backbar { height: auto; margin-bottom: 4px; padding: 12px 10px 8px; border-bottom: 0; }
+body.ts-on.ts-skin-halo #top-settings-holder .ts-backbar .ts-backtitle { flex: 1; text-align: left; font-family: var(--hl-sora); font-size: 26px; font-weight: 600; letter-spacing: -.01em; line-height: 1.15; padding-left: 0; }
+/* Fold sections: flat rows, hairline dividers, Sora titles. */
+body.ts-on.ts-skin-halo #top-settings-holder .drawer-content:not(#right-nav-panel) .inline-drawer:not(.inline-drawer .inline-drawer) {
+    background: none; border: 0; border-radius: 0 !important; box-shadow: inset 0 -1px 0 #ffffff0e; margin: 0; min-height: 44px;
+}
+body.ts-on.ts-skin-halo #top-settings-holder .drawer-content:not(#right-nav-panel) .inline-drawer:not(.inline-drawer .inline-drawer) > .inline-drawer-header {
+    height: 46px; min-height: 46px !important; padding: 0 2px !important; border-radius: 0 !important; font-family: var(--hl-sora); font-size: 14.5px; background: none !important;
+}
+body.ts-on.ts-skin-halo #top-settings-holder .drawer-content:not(#right-nav-panel) .inline-drawer:not(.inline-drawer .inline-drawer) > .inline-drawer-content { padding: 2px 0 14px !important; }
+body.ts-on.ts-skin-halo #top-settings-holder .drawer-content:not(#right-nav-panel) .inline-drawer-header .inline-drawer-icon { opacity: .5; }
+body.ts-on.ts-skin-halo #top-settings-holder .drawer-content:not(#right-nav-panel) h4,
+body.ts-on.ts-skin-halo #top-settings-holder .drawer-content:not(#right-nav-panel) .range-block-title,
+body.ts-on.ts-skin-halo #top-settings-holder .drawer-content:not(#right-nav-panel) .standoutHeader:not(.inline-drawer-header) > strong,
+body.ts-on.ts-skin-halo #top-settings-holder .drawer-content:not(#right-nav-panel) .standoutHeader:not(.inline-drawer-header) > b,
+body.ts-on.ts-skin-halo #top-settings-holder .drawer-content:not(#right-nav-panel) .standoutHeader:not(.inline-drawer-header) > span,
+body.ts-on.ts-skin-halo #top-settings-holder .drawer-content:not(#right-nav-panel) .standoutHeader:not(.inline-drawer-header) > h3,
+body.ts-on.ts-skin-halo #top-settings-holder .drawer-content:not(#right-nav-panel) .standoutHeader:not(.inline-drawer-header) > h4 {
+    font-family: var(--hl-sora); font-size: 12.5px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--ts-topbar-subtext); opacity: 1;
+}
+body.ts-on.ts-skin-halo #top-settings-holder .drawer-content .standoutHeader ~ .inline-drawer-content { border: 0 !important; padding: 2px 0 12px !important; }
+/* Fields. */
+body.ts-on.ts-skin-halo #top-settings-holder .drawer-content:not(#right-nav-panel) select:not([type="checkbox"], [type="range"]),
+body.ts-on.ts-skin-halo #top-settings-holder .drawer-content:not(#right-nav-panel) input.text_pole:not([type="checkbox"], [type="range"]),
+body.ts-on.ts-skin-halo #top-settings-holder .drawer-content:not(#right-nav-panel) input[type="text"]:not([type="checkbox"], [type="range"]),
+body.ts-on.ts-skin-halo #top-settings-holder .drawer-content:not(#right-nav-panel) input[type="number"]:not([type="checkbox"], [type="range"]),
+body.ts-on.ts-skin-halo #top-settings-holder .drawer-content:not(#right-nav-panel) input[type="search"]:not([type="checkbox"], [type="range"]),
+body.ts-on.ts-skin-halo #top-settings-holder .drawer-content:not(#right-nav-panel) input[type="password"]:not([type="checkbox"], [type="range"]) {
+    height: 36px; min-height: 36px; border-radius: 14px !important; border-color: #ffffff14 !important; padding: 0 12px;
+}
+body.ts-on.ts-skin-halo #top-settings-holder .drawer-content:not(#right-nav-panel) textarea.textarea_compact { border-radius: 14px !important; border-color: #ffffff14 !important; }
+body.ts-on.ts-skin-halo #top-settings-holder .drawer-content .text_pole:focus,
+body.ts-on.ts-skin-halo #top-settings-holder .drawer-content select:focus,
+body.ts-on.ts-skin-halo #top-settings-holder .drawer-content textarea:focus { outline: 0; box-shadow: inset 0 0 0 1.5px var(--ts-accent); }
+body.ts-on.ts-skin-halo .select2-selection,
+body.ts-on.ts-skin-halo .select2-container--default .select2-selection--single,
+body.ts-on.ts-skin-halo .select2-container--default .select2-selection--multiple {
+    background: var(--ts-field-bg) !important; border: 1px solid #ffffff14 !important; border-radius: 14px !important; color: var(--ts-field-text);
+}
+body.ts-on.ts-skin-halo .select2-container--default.select2-container--open .select2-selection { box-shadow: inset 0 0 0 1.5px var(--ts-accent); }
+body.ts-on.ts-skin-halo .select2-dropdown { background: var(--ts-bot-bubble) !important; border: 1px solid #ffffff14 !important; border-radius: 14px; overflow: hidden; color: var(--ts-drawer-text); }
+body.ts-on.ts-skin-halo .select2-results__option--highlighted { background: color-mix(in srgb, var(--ts-accent) 16%, transparent) !important; color: var(--ts-drawer-text) !important; }
+/* Switches: slim 34 x 20, white thumb. */
+body.ts-on.ts-skin-halo #top-settings-holder .drawer-content:not(#right-nav-panel) .checkbox_label > input[type="checkbox"] { width: 34px; height: 20px; border: 0; background: #ffffff24; }
+body.ts-on.ts-skin-halo #top-settings-holder .drawer-content:not(#right-nav-panel) .checkbox_label > input[type="checkbox"]::before { top: 2px; left: 2px; width: 16px; height: 16px; background: #fff; }
+body.ts-on.ts-skin-halo #top-settings-holder .drawer-content:not(#right-nav-panel) .checkbox_label > input[type="checkbox"]:checked { background: var(--ts-accent); background-image: none; }
+body.ts-on.ts-skin-halo #top-settings-holder .drawer-content:not(#right-nav-panel) .checkbox_label > input[type="checkbox"]:checked::before { transform: translateX(14px); background: #fff; }
+body.ts-on.ts-skin-halo #top-settings-holder .drawer-content:not(#right-nav-panel) .checkbox_label > input[type="checkbox"]:checked:active::before { transform: translateX(10px); }
+/* Buttons: text = ghost pill 30, icon-only = bare 34 glyph, Connect = accent pill. */
+body.ts-on.ts-skin-halo #top-settings-holder .drawer-content:not(#right-nav-panel) .menu_button:not(.fa-solid),
+body.ts-on.ts-skin-halo #top-settings-holder .drawer-content:not(#right-nav-panel) .menu_button:not(.fa-regular),
+body.ts-on.ts-skin-halo #top-settings-holder .drawer-content:not(#right-nav-panel) .menu_button:not(.fa-brands),
+body.ts-on.ts-skin-halo #top-settings-holder .drawer-content:not(#right-nav-panel) .menu_button:not(.ts-mb-icon),
+body.ts-on.ts-skin-halo #top-settings-holder .drawer-content:not(#right-nav-panel) .menu_button:not(.red_button),
+body.ts-on.ts-skin-halo #top-settings-holder .drawer-content:not(#right-nav-panel) .menu_button:not(.redWarningBG) {
+    background: transparent !important; box-shadow: inset 0 0 0 1px #ffffff26; border: 0 !important; border-radius: 99px !important; color: var(--ts-drawer-text) !important;
+    transition: transform 120ms var(--ts-ease), box-shadow 120ms var(--ts-ease);
+}
+body.ts-on.ts-skin-halo #top-settings-holder .drawer-content:not(#right-nav-panel) .menu_button:not(.fa-solid):active,
+body.ts-on.ts-skin-halo #top-settings-holder .drawer-content:not(#right-nav-panel) .menu_button:not(.fa-regular):active,
+body.ts-on.ts-skin-halo #top-settings-holder .drawer-content:not(#right-nav-panel) .menu_button:not(.fa-brands):active,
+body.ts-on.ts-skin-halo #top-settings-holder .drawer-content:not(#right-nav-panel) .menu_button:not(.ts-mb-icon):active { transform: scale(.94); }
+body.ts-on.ts-skin-halo #top-settings-holder .drawer-content:not(#right-nav-panel) .menu_button.fa-solid:not(.red_button, .redWarningBG),
+body.ts-on.ts-skin-halo #top-settings-holder .drawer-content:not(#right-nav-panel) .menu_button.fa-regular:not(.red_button, .redWarningBG),
+body.ts-on.ts-skin-halo #top-settings-holder .drawer-content:not(#right-nav-panel) .menu_button.fa-brands:not(.red_button, .redWarningBG),
+body.ts-on.ts-skin-halo #top-settings-holder .drawer-content:not(#right-nav-panel) .menu_button.ts-mb-icon:not(.red_button, .redWarningBG) {
+    width: 34px !important; height: 34px !important; min-width: 34px; min-height: 34px !important; color: var(--ts-topbar-subtext) !important; opacity: 1; box-shadow: none; background: transparent !important;
+}
+body.ts-on.ts-skin-halo #top-settings-holder .drawer-content:not(#right-nav-panel) .menu_button.fa-solid:not(.red_button, .redWarningBG):hover,
+body.ts-on.ts-skin-halo #top-settings-holder .drawer-content:not(#right-nav-panel) .menu_button.fa-solid:not(.red_button, .redWarningBG):active,
+body.ts-on.ts-skin-halo #top-settings-holder .drawer-content:not(#right-nav-panel) .menu_button.fa-solid:not(.red_button, .redWarningBG).active,
+body.ts-on.ts-skin-halo #top-settings-holder .drawer-content:not(#right-nav-panel) .menu_button.fa-regular:not(.red_button, .redWarningBG):hover,
+body.ts-on.ts-skin-halo #top-settings-holder .drawer-content:not(#right-nav-panel) .menu_button.fa-regular:not(.red_button, .redWarningBG):active,
+body.ts-on.ts-skin-halo #top-settings-holder .drawer-content:not(#right-nav-panel) .menu_button.fa-regular:not(.red_button, .redWarningBG).active,
+body.ts-on.ts-skin-halo #top-settings-holder .drawer-content:not(#right-nav-panel) .menu_button.fa-brands:not(.red_button, .redWarningBG):hover,
+body.ts-on.ts-skin-halo #top-settings-holder .drawer-content:not(#right-nav-panel) .menu_button.fa-brands:not(.red_button, .redWarningBG):active,
+body.ts-on.ts-skin-halo #top-settings-holder .drawer-content:not(#right-nav-panel) .menu_button.fa-brands:not(.red_button, .redWarningBG).active,
+body.ts-on.ts-skin-halo #top-settings-holder .drawer-content:not(#right-nav-panel) .menu_button.ts-mb-icon:not(.red_button, .redWarningBG):hover,
+body.ts-on.ts-skin-halo #top-settings-holder .drawer-content:not(#right-nav-panel) .menu_button.ts-mb-icon:not(.red_button, .redWarningBG):active,
+body.ts-on.ts-skin-halo #top-settings-holder .drawer-content:not(#right-nav-panel) .menu_button.ts-mb-icon:not(.red_button, .redWarningBG).active { color: var(--ts-accent) !important; background: transparent !important; transform: scale(.94); }
+body.ts-on.ts-skin-halo #top-settings-holder .drawer-content:not(#right-nav-panel) .menu_button[id^="api_button"]:not(.fa-solid) {
+    background: var(--ts-accent) !important; color: var(--ts-send-icon) !important; box-shadow: inset 0 1px 0 #ffffff55, 0 8px 22px -8px var(--ts-accent); height: 32px; min-height: 32px !important;
+}
+/* Sliders: ui/sliders.css "lens" design, tinted Halo: solid accent fill and core, faint white rail. */
+body.ts-on.ts-skin-halo { --tsl-a: var(--ts-accent); --tsl-b: var(--ts-accent); --tsl-core: var(--ts-accent); }
+body.ts-on.ts-skin-halo #top-settings-holder .drawer-content input[type="range"],
+body.ts-on.ts-skin-halo #left-nav-panel input[type="range"],
+body.ts-on.ts-skin-halo #right-nav-panel input[type="range"] { background-color: #ffffff1f !important; }
+body.ts-on.ts-skin-halo.ts-on.ts-on #top-settings-holder .drawer-content:not(#ts-x1):not(#ts-x2) .neo-range-input,
+body.ts-on.ts-skin-halo.ts-on.ts-on #top-settings-holder .drawer-content:not(#ts-x1):not(#ts-x2) .range-block-counter input,
+body.ts-on.ts-skin-halo.ts-on.ts-on #left-nav-panel:not(#ts-x1):not(#ts-x2) .neo-range-input,
+body.ts-on.ts-skin-halo.ts-on.ts-on #left-nav-panel:not(#ts-x1):not(#ts-x2) .range-block-counter input,
+body.ts-on.ts-skin-halo.ts-on.ts-on #right-nav-panel:not(#ts-x1):not(#ts-x2) .neo-range-input,
+body.ts-on.ts-skin-halo.ts-on.ts-on #right-nav-panel:not(#ts-x1):not(#ts-x2) .range-block-counter input { border-color: #ffffff14 !important; }
+/* Quick Context Size row stays one slim scroller; its pills are ghost chips. */
+body.ts-on.ts-skin-halo #top-settings-holder .drawer-content .quick_context_size_container > .menu_button.quick_context_size { height: 28px; min-height: 28px !important; padding: 0 10px !important; font-size: 12.5px; }
+
+/* ===== Popups, options menu, extensions menu ===== */
+body.ts-on.ts-skin-halo dialog.popup {
+    background-color: var(--ts-bot-bubble) !important; border: 1px solid transparent !important; border-radius: 20px;
+    background-image: linear-gradient(var(--ts-bot-bubble), var(--ts-bot-bubble)), var(--hl-edge); background-origin: border-box; background-clip: padding-box, border-box; box-shadow: none;
+}
+body.ts-on.ts-skin-halo .popup .popup-body,
+body.ts-on.ts-skin-halo .popup .popup-content { background: transparent !important; }
+body.ts-on.ts-skin-halo .popup .menu_button {
+    height: 30px; min-height: 30px; padding: 0 14px; border: 0 !important; border-radius: 99px !important; background: transparent !important; box-shadow: inset 0 0 0 1px #ffffff26; font-weight: 600;
+}
+body.ts-on.ts-skin-halo .popup .popup-button-ok,
+body.ts-on.ts-skin-halo .popup .menu_button.popup-button-ok { height: 32px; background: var(--ts-accent) !important; color: var(--ts-send-icon) !important; box-shadow: inset 0 1px 0 #ffffff55, 0 8px 22px -8px var(--ts-accent); }
+body.ts-on.ts-skin-halo .popup .redWarningBG,
+body.ts-on.ts-skin-halo .popup .red_button { background: var(--ts-danger) !important; box-shadow: none; }
+body.ts-on.ts-skin-halo #options,
+body.ts-on.ts-skin-halo #extensionsMenu {
+    background-color: var(--ts-bot-bubble) !important; border: 1px solid transparent; border-radius: 18px; box-shadow: none; padding: 4px;
+    background-image: linear-gradient(var(--ts-bot-bubble), var(--ts-bot-bubble)), var(--hl-edge); background-origin: border-box; background-clip: padding-box, border-box;
+}
+body.ts-on.ts-skin-halo #options a,
+body.ts-on.ts-skin-halo #extensionsMenu .list-group-item,
+body.ts-on.ts-skin-halo #extensionsMenu .extension_container > div { min-height: 40px; border-radius: 12px; font-size: 14px; }
+body.ts-on.ts-skin-halo #options a:active,
+body.ts-on.ts-skin-halo #extensionsMenu .list-group-item:active,
+body.ts-on.ts-skin-halo #extensionsMenu .extension_container > div:active { background: color-mix(in srgb, var(--ts-accent) 12%, transparent); }
+body.ts-on.ts-skin-halo #options a > i { color: var(--ts-topbar-subtext); }
+
+/* ===== Explore ===== */
+body.ts-on.ts-skin-halo .ts-ex-head { height: calc(64px + var(--ts-safe-top, 0px)); padding-left: 10px; }
+body.ts-on.ts-skin-halo .ts-ex-count { color: var(--ts-topbar-subtext); opacity: 1; }
+body.ts-on.ts-skin-halo .ts-ex-tools { border-bottom-color: #ffffff0e; }
+body.ts-on.ts-skin-halo .ts-ex-searchwrap { height: 38px; border: 0; border-radius: 14px; box-shadow: inset 0 0 0 1px #ffffff14; }
+body.ts-on.ts-skin-halo .ts-ex-searchwrap:focus-within { box-shadow: inset 0 0 0 1.5px var(--ts-accent); }
+body.ts-on.ts-skin-halo .ts-ex-chip { height: 28px; padding: 0 12px; border: 0; border-radius: 99px; box-shadow: inset 0 0 0 1px #ffffff26; font-size: 12.5px; }
+body.ts-on.ts-skin-halo .ts-ex-chip.is-on { background: var(--ts-accent); color: var(--ts-send-icon); box-shadow: inset 0 1px 0 #ffffff55, 0 8px 22px -8px var(--ts-accent); }
+body.ts-on.ts-skin-halo .ts-ex-setup h3 { font-family: var(--hl-sora); font-size: 22px; font-weight: 600; }
+body.ts-on.ts-skin-halo .ts-ex-setup p { color: var(--ts-topbar-subtext); opacity: 1; }
+body.ts-on.ts-skin-halo .ts-ex-field { height: 46px; border: 0 !important; border-radius: 14px; box-shadow: inset 0 0 0 1px #ffffff14; }
+body.ts-on.ts-skin-halo .ts-ex-field:focus { box-shadow: inset 0 0 0 1.5px var(--ts-accent); }
+body.ts-on.ts-skin-halo .ts-ex-primary { height: 44px; border-radius: 99px; color: var(--ts-send-icon); box-shadow: inset 0 1px 0 #ffffff55, 0 8px 22px -8px var(--ts-accent); }
+body.ts-on.ts-skin-halo .ts-ex-pmenu { border: 0; border-radius: 16px; background: var(--ts-bot-bubble); box-shadow: inset 0 0 0 1px #ffffff14; }
