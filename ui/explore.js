@@ -412,10 +412,10 @@ function section(title, text, clamp) {
 
 function setImportState(kind) {
     const b = detail.importBtn;
-    b.disabled = kind === 'busy';
+    b.disabled = kind === 'busy' || kind === 'queued';
     b.classList.toggle('is-done', kind === 'done');
-    const label = { busy: 'Importing…', done: 'Imported', again: 'Import again', ready: 'Import to SillyTavern' }[kind];
-    b.replaceChildren(icon(kind === 'busy' ? 'fa-spinner fa-spin' : kind === 'done' ? 'fa-check' : 'fa-file-import'), el('span', { text: label }));
+    const label = { busy: 'Importing…', done: 'Imported', again: 'Import again', queued: 'Queued: imports after the reply', ready: 'Import to SillyTavern' }[kind];
+    b.replaceChildren(icon(kind === 'busy' ? 'fa-spinner fa-spin' : kind === 'queued' ? 'fa-clock' : kind === 'done' ? 'fa-check' : 'fa-file-import'), el('span', { text: label }));
 }
 
 async function openDetail(id) {
@@ -468,12 +468,16 @@ function closeDetail() {
     setTimeout(done, 220);
 }
 
-async function doImport(held) {
-    const c = held || detail.current;
+async function doImport(c = detail.current, fromQueue = false) {
     if (!c?.data) return;
-    // SillyTavern refuses imports while a reply is being written: hold the import until the reply is saved.
-    if (st.isBusy()) { st.whenIdle(() => doImport(c), c.name || 'this character', 'Importing'); return; }
-    setImportState('busy');
+    // SillyTavern refuses imports while a reply is being written: queue the import (several can wait) until the reply is saved.
+    if (!fromQueue && st.isBusy()) {
+        // (the waiting list ignores the same name twice)
+        st.whenIdle(() => doImport(c, true), c.data.name || 'this character', 'Importing', c.data.pic ? `${base}/thumb/${encodeURIComponent(c.id)}` : '');
+        if (detail.current === c) setImportState('queued');
+        return;
+    }
+    if (detail.current === c) setImportState('busy');
     const before = new Set(st.allAvatarFiles());
     // ST shows its own "Character Created" toast; ours (with the picture) replaces it while Explore is open.
     document.body.classList.add('ts-ex-quiet');
@@ -503,6 +507,7 @@ async function doImport(held) {
     markCardImported(c.id);
     if (detail.current === c) setImportState('done');
     showToast(c, added);
+    if (fromQueue) document.dispatchEvent(new CustomEvent('ts:imported', { detail: { name: c.data.name, thumb: c.data.pic ? `${base}/thumb/${encodeURIComponent(c.id)}` : '' } }));
     // Stay in Explore: just drop back to the grid so the next character is one tap away.
     setTimeout(() => { if (detail.current === c) closeDetail(); }, 700);
 }

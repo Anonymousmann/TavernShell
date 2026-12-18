@@ -165,9 +165,9 @@ export function favoriteCharacters() {
 let deferWhileBusy = null;
 export const setDeferWhileBusy = (fn) => { deferWhileBusy = fn; };
 /** Run fn() now, or (if a reply is being written) right after it is saved. verb: 'Opening' | 'Importing' | 'Restoring'. Returns true when held. */
-export function whenIdle(fn, name, verb) {
+export function whenIdle(fn, name, verb, thumb) {
     if (!isGenerating() || !deferWhileBusy) { fn(); return false; }
-    deferWhileBusy(fn, name, verb);
+    deferWhileBusy(fn, name, verb, thumb);
     return true;
 }
 export const openCharacter = (id) => {

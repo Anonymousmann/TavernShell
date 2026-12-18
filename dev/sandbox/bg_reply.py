@@ -4,7 +4,7 @@ URL='http://127.0.0.1:8000'; OUT='/tmp/ts-sandbox'; os.makedirs(OUT,exist_ok=Tru
 def check(n,ok,i=''): print(('PASS ' if ok else 'FAIL ')+n+(f' ({i})' if i else ''))
 DELAY=float(os.environ.get('DELAY','8'))
 with sync_playwright() as pw:
-    b=pw.chromium.launch(executable_path=os.environ.get('CHROME') or None,args=['--no-sandbox'])
+    b=pw.chromium.launch(executable_path=os.environ.get('CHROME') or '/opt/pw-browsers/chromium-1243/chrome-linux64/chrome',args=['--no-sandbox'])
     ctx=b.new_context(viewport={'width':390,'height':844},device_scale_factor=2,is_mobile=True,has_touch=True)
     p=ctx.new_page(); p.on('pageerror',lambda e:print('PAGEERR',e))
     p.on('console',lambda m: print('CONSOLE',m.text[:160]) if m.type=='error' else None)
@@ -31,7 +31,7 @@ with sync_playwright() as pw:
     name2=cards.nth(1).locator('.ch_name').inner_text()
     cards.nth(1).tap(); p.wait_for_timeout(800)
     banner=p.evaluate("(()=>{const b=document.querySelector('.ts-bgr');return b&&!b.hidden?b.innerText:null})()")
-    check('held-switch banner shown', banner and 'when the reply is finished' in banner, banner)
+    check('held-switch banner shown', banner and 'after the reply' in banner, banner)
     print('DBG',p.evaluate("(()=>{const h=getComputedStyle(document.documentElement);const b=document.querySelector('.ts-bgr');return [innerHeight,h.transform,h.contain,h.filter,h.perspective,b.parentElement.tagName,getComputedStyle(b).bottom,getComputedStyle(b).transform,getComputedStyle(b).animationName]})()"))
     print('BOX',p.evaluate("(()=>{const b=document.querySelector('.ts-bgr');const r=b.getBoundingClientRect();const cs=getComputedStyle(b);return [r.x,r.y,r.width,r.height,cs.position,cs.zIndex,cs.display,cs.opacity,[...document.styleSheets].some(x=>(x.href||'').includes('bg-reply'))]})()"))
     p.screenshot(path=f'{OUT}/bg-held.png')
@@ -56,13 +56,20 @@ with sync_playwright() as pw:
     p.screenshot(path=f'{OUT}/bg-ready.png')
     p.screenshot(path=f'{OUT}/bg-ready2.png'); p.evaluate("document.querySelector('.ts-bgr-main').click()"); p.wait_for_timeout(700)
     check('tap returns to chat', p.evaluate("!document.querySelector('#right-nav-panel.openDrawer')"))
-    # Scenario C: a held import/restore runs after the reply
+    # Scenario C: several held imports queue up as faces, run after the reply, each gives a toast
     p.evaluate("SillyTavern.getContext().selectCharacterById('0',{switchMenu:false})"); p.wait_for_timeout(2500)
     p.evaluate("(()=>{const t=document.getElementById('send_textarea');t.value='third';t.dispatchEvent(new Event('input',{bubbles:true}));document.getElementById('send_but').click();})()")
     p.wait_for_timeout(1000)
-    p.evaluate("window.__ran=0; import('/scripts/extensions/third-party/TavernShell/core/adapter.js').then(m=>{window.__held=m.whenIdle(()=>{window.__ran=Date.now()},'Test Card','Importing')})"); p.wait_for_timeout(800)
-    banner=p.evaluate("(()=>{const b=document.querySelector('.ts-bgr');return b&&!b.hidden?b.innerText:null})()")
-    check('import held with banner', p.evaluate('window.__held')==True and p.evaluate('window.__ran')==0 and banner and 'Importing Test Card' in banner, banner)
-    p.wait_for_timeout(int(DELAY*1000)+3000)
-    check('held import ran after reply', p.evaluate('window.__ran')>0)
+    p.evaluate("""window.__ran=[]; import('/scripts/extensions/third-party/TavernShell/core/adapter.js').then(m=>{
+      const px='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2240%22 height=%2240%22><rect width=%2240%22 height=%2240%22 fill=%22orange%22/></svg>';
+      for (const n of ['Ann','Bo','Cy']) m.whenIdle(async()=>{window.__ran.push(n); document.dispatchEvent(new CustomEvent('ts:imported',{detail:{name:n,thumb:px}}));},n,'Importing',px);
+      m.whenIdle(async()=>{window.__ran.push('dup')},'Ann','Importing',px);})"""); p.wait_for_timeout(800)
+    faces=p.evaluate("document.querySelectorAll('.ts-bgr:not([hidden]) .ts-bgr-face').length")
+    check('3 faces waiting (duplicate ignored)', faces==3, faces)
+    p.screenshot(path=f'{OUT}/bg-queue.png')
+    p.wait_for_timeout(int(DELAY*1000)+1500)
+    check('all 3 ran in order', p.evaluate('window.__ran')==['Ann','Bo','Cy'], p.evaluate('window.__ran'))
+    t=p.evaluate("(()=>{const b=document.querySelector('.ts-bgr');return b&&!b.hidden?b.innerText:null})()")
+    check('done toast', t and '3 characters imported' in t, t)
+    p.screenshot(path=f'{OUT}/bg-done.png')
     b.close()
