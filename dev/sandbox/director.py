@@ -3,7 +3,7 @@ import os, sys, json
 # The AI is a stub: the chat-completion request is intercepted, so the real prompt ST builds can be read.
 from playwright.sync_api import sync_playwright
 URL = os.environ.get('TS_URL', 'http://127.0.0.1:8001'); OUT = '/tmp/ts-director'; os.makedirs(OUT, exist_ok=True)
-SKIN = sys.argv[1] if len(sys.argv) > 1 else os.environ.get('SKIN', 'halo')
+SKIN = 'one'  # the only look
 res = []
 def check(n, ok, info=''): res.append(bool(ok)); print(('PASS ' if ok else 'FAIL ') + n + (f'  ({info})' if info else ''))
 NOTE = "(SillyTavern.getContext().extensionPrompts?.tavernshell_director?.value||'')"
@@ -46,9 +46,6 @@ with sync_playwright() as pw:
     strip_vis = lambda: p.evaluate("(()=>{const e=document.getElementById('ts-dir');return !!e&&!e.hidden&&e.offsetParent!==null})()")
 
     boot()
-    if SKIN in ('studio', 'halo'):
-        p.evaluate("document.dispatchEvent(new CustomEvent('ts:open-themes'))"); p.wait_for_timeout(700)
-        p.tap(f'.ts-lk-card[data-skin="{SKIN}"]'); p.wait_for_timeout(600); p.keyboard.press('Escape'); p.wait_for_timeout(600)
     connect(); open_char('Mira')
     p.evaluate("(()=>{const c=SillyTavern.getContext();const m={name:c.name1,is_user:true,send_date:Date.now(),mes:'We sit by the window and watch the rain.'};c.chat.push(m);c.addOneMessage(m);})()"); p.wait_for_timeout(600)
     p.evaluate("SillyTavern.getContext().chatMetadata.ts_director=undefined; delete SillyTavern.getContext().chatMetadata.ts_director")

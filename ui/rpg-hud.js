@@ -10,6 +10,7 @@
 // Tap the pill → a sheet with two tabs: Stats (bars, effects, party, bag) and Abilities (tap one to put it in the message box).
 // Nothing shows in chats without such a block. ui/rpg-mode.js asks the AI for a block in every RPG chat (2026-12-08);
 // any card's keys work (MP/Health/Inventory are renamed to Mana/HP/Bag). All skins; Classic mode: nothing.
+import { setState } from '../core/state.js';
 
 // [key, colour/token name, icon, label, other names the AI may use]
 import { rpgState } from './rpg-mode.js';
@@ -298,7 +299,7 @@ export function init(api) {
         lastText = found;
         data = found != null ? parseBlock(found) : null;
         if (data && !Object.keys(data.stats).length && !data.abilities.length) data = null;
-        document.body.classList.toggle('ts-rpg-on', !!data);
+        setState('rpg-on', !!data);
         pill.hidden = !data;
         row.hidden = !data;
         if (!data) { close(); return; }

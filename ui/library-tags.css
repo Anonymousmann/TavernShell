@@ -58,16 +58,13 @@ body.ts-on:not(.charListGrid) #rm_print_characters_block .bogus_folder_select_ba
 body.ts-on:not(.charListGrid) #rm_print_characters_block .bogus_folder_select_back .ch_name { font-size: 14px; opacity: .85; }
 
 /* ---------- tag button on each character card (drawn here; the tap is caught in library-tags.js) ---------- */
-body.ts-on:not(.charListGrid):not(.ts-lib-bulk) #rm_print_characters_block .character_select::before {
+body.ts-on:not(.charListGrid):not([data-ts-lib-bulk]) #rm_print_characters_block .character_select::before {
     content: "\f02c"; font-family: "Font Awesome 6 Free", "Font Awesome 5 Free", sans-serif; font-weight: 900;
     position: absolute; top: 6px; left: 6px; z-index: 3; width: 36px; height: 36px; border-radius: 50%;
     display: flex; align-items: center; justify-content: center; font-size: 14px; line-height: 1;
     background: color-mix(in srgb, var(--ts-drawer-bg) 55%, transparent); color: var(--ts-drawer-text);
     pointer-events: none;
 }
-
-/* Halo draws its star as a 28px disc 13px from the corner: the tag button matches it on the other side. */
-body.ts-on.ts-skin-halo:not(.charListGrid):not(.ts-lib-bulk) #rm_print_characters_block .character_select::before { top: 7px; left: 13px; width: 28px; height: 28px; font-size: 12px; background: rgba(0, 0, 0, .53); color: rgb(255, 255, 255); }
 
 /* ---------- bottom sheet ---------- */
 body.ts-on #ts-lib-sheet { position: fixed; top: 0; left: 0; width: 100vw; height: 100dvh; z-index: 3400; font-family: var(--ts-font); }

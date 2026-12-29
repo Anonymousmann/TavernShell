@@ -1,0 +1,228 @@
+/* One: the surfaces that open over other screens: settings menu, ST's popups and toasts, the options menus, and the
+   TavernShell sheets (RPG stats, story tools, search, bookmarks, memories, backup, card check). Loaded by ui/skin.js with the
+   rest of One, on top of the ui/*.css of each part: looks only, nothing is moved in the page or changes what it does.
+   Shared values: --t1-* (base.css), --p-* (parts.css). Dead strip: see base.css. */
+
+body.ts-on.ts-skin-one {
+    --ts-s-card: linear-gradient(180deg, color-mix(in srgb, var(--ts-hud-text) 7%, var(--ts-hud-bg)), color-mix(in srgb, var(--ts-hud-text) 3%, var(--ts-hud-bg))) padding-box, var(--t1-edge);
+    --ts-s-glow: radial-gradient(120% 150px at 0 0, color-mix(in srgb, var(--ts-accent) 20%, transparent), transparent 72%);
+}
+
+/* ---------- Settings menu (#ts-hub): raised groups of rows ---------- */
+body.ts-on.ts-skin-one #ts-hub .ts-hub-backdrop { background: rgba(0, 0, 0, .6); }
+body.ts-on.ts-skin-one #ts-hub .ts-hub-sheet {
+    border-radius: var(--t1-r-big); border-bottom-left-radius: 0; border-bottom-right-radius: 0; box-shadow: 0 -18px 50px -12px rgba(0, 0, 0, .55), inset 0 1px 0 var(--t1-hi);
+    background: var(--ts-s-glow) no-repeat, var(--ts-drawer-bg);
+}
+body.ts-on.ts-skin-one #ts-hub .ts-hub-head { padding: 0 10px 10px 22px; }
+body.ts-on.ts-skin-one #ts-hub .ts-hub-title { font: var(--t1-hw) 26px/1.2 var(--t1-head); letter-spacing: var(--t1-track); }
+body.ts-on.ts-skin-one #ts-hub .ts-hub-close {
+    width: 44px; height: 44px; border: 1px solid transparent; background: var(--t1-face), var(--t1-edge); box-shadow: var(--t1-drop);
+}
+body.ts-on.ts-skin-one #ts-hub .ts-hub-list { display: flex; flex-direction: column; padding: 0 12px 12px; }
+body.ts-on.ts-skin-one #ts-hub .ts-hub-row {
+    flex: none; min-height: 58px; gap: 14px; padding: 8px 14px 8px 12px;
+    border: 1px solid var(--t1-line); border-bottom: 0; border-radius: 0; background: var(--t1-low);
+}
+body.ts-on.ts-skin-one #ts-hub .ts-hub-row:active { background: color-mix(in srgb, var(--ts-accent) 14%, var(--t1-low)); }
+/* Groups with space between them, as Halo had (owner, 2026-12-29: one long list felt suffocating). The order is ui/drawers.js ROWS:
+   characters, looks, the AI, the app, your chats, leaving. A new row lands inside the group it follows. */
+body.ts-on.ts-skin-one #ts-hub [data-target="explore"],
+body.ts-on.ts-skin-one #ts-hub [data-target="themes"],
+body.ts-on.ts-skin-one #ts-hub [data-target="sys-settings-button"],
+body.ts-on.ts-skin-one #ts-hub [data-target="user-settings-button"],
+body.ts-on.ts-skin-one #ts-hub [data-target="search"],
+body.ts-on.ts-skin-one #ts-hub [data-target="classic"] {
+    border-radius: var(--t1-r-card); border-bottom-left-radius: 0; border-bottom-right-radius: 0;
+}
+body.ts-on.ts-skin-one #ts-hub [data-target="characters"],
+body.ts-on.ts-skin-one #ts-hub [data-target="look"],
+body.ts-on.ts-skin-one #ts-hub [data-target="WI-SP-button"],
+body.ts-on.ts-skin-one #ts-hub [data-target="persona-management-button"],
+body.ts-on.ts-skin-one #ts-hub [data-target="backup"] {
+    border-bottom: 1px solid var(--t1-line); border-radius: var(--t1-r-card); border-top-left-radius: 0; border-top-right-radius: 0;
+}
+/* Classic is a group of one. */
+body.ts-on.ts-skin-one #ts-hub [data-target="classic"] { border-bottom: 1px solid var(--t1-line); border-radius: var(--t1-r-card); }
+body.ts-on.ts-skin-one #ts-hub [data-target="themes"],
+body.ts-on.ts-skin-one #ts-hub [data-target="sys-settings-button"],
+body.ts-on.ts-skin-one #ts-hub [data-target="user-settings-button"],
+body.ts-on.ts-skin-one #ts-hub [data-target="search"],
+body.ts-on.ts-skin-one #ts-hub [data-target="classic"] { margin-top: 14px; }
+body.ts-on.ts-skin-one #ts-hub .ts-hub-ico {
+    width: 40px; height: 40px; display: grid; place-items: center; border-radius: var(--p-fr); font-size: 16px;
+    background: color-mix(in srgb, var(--ts-accent) 16%, transparent); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ts-accent) 26%, transparent);
+}
+body.ts-on.ts-skin-one #ts-hub .ts-hub-sub { color: var(--t1-mut); opacity: 1; margin-top: 2px; }
+body.ts-on.ts-skin-one #ts-hub .ts-hub-chev { color: var(--t1-mut); opacity: .7; }
+
+/* ---------- ST's popups ---------- */
+body.ts-on.ts-skin-one dialog.popup {
+    border: 1px solid var(--p-well-line) !important; border-radius: var(--t1-r-big);
+    background-image: var(--ts-s-glow); box-shadow: 0 30px 70px -20px rgba(0, 0, 0, .7), inset 0 1px 0 var(--t1-hi);
+}
+body.ts-on.ts-skin-one dialog.popup::backdrop { background: rgba(0, 0, 0, .62); backdrop-filter: none; -webkit-backdrop-filter: none; }
+body.ts-on.ts-skin-one.ts-skin-one .popup .popup-body,
+body.ts-on.ts-skin-one.ts-skin-one .popup .popup-content { background-color: transparent !important; }
+body.ts-on.ts-skin-one .popup .popup-content h3 { font-family: var(--t1-head); font-weight: var(--t1-hw); letter-spacing: var(--t1-track); }
+body.ts-on.ts-skin-one.ts-skin-one .popup .text_pole,
+body.ts-on.ts-skin-one.ts-skin-one .popup select:not(.ts-sp),
+body.ts-on.ts-skin-one.ts-skin-one .popup textarea:not(.ts-sp) {
+    background-color: var(--p-well) !important; border-color: var(--p-well-line) !important; border-radius: var(--p-fr) !important; box-shadow: var(--p-sink);
+}
+body.ts-on.ts-skin-one.ts-skin-one .popup .menu_button {
+    min-height: 40px; border-color: transparent !important; border-radius: var(--t1-r-btn) !important;
+    background: var(--p-raise) !important; box-shadow: var(--t1-drop);
+}
+/* The answer buttons: full width, one under the other, so none of them depends on the dead strip. */
+body.ts-on.ts-skin-one.ts-skin-one .popup .popup-controls { flex-direction: column; align-items: stretch; align-self: stretch; width: 100%; box-sizing: border-box; gap: 8px; padding: 6px 4px 2px; }
+body.ts-on.ts-skin-one.ts-skin-one .popup .popup-controls .menu_button {
+    width: 100% !important; max-width: none; align-self: stretch; box-sizing: border-box; min-height: 46px; margin: 0; justify-content: center; font-weight: 650; text-align: center;
+}
+body.ts-on.ts-skin-one.ts-skin-one.ts-skin-one .popup .popup-controls .popup-button-ok {
+    background: var(--t1-fill) !important; color: var(--ts-send-icon) !important; box-shadow: var(--t1-glow); opacity: 1; filter: none;
+}
+body.ts-on.ts-skin-one.ts-skin-one.ts-skin-one .popup .popup-controls .menu_button:is(.redWarningBG, .red_button) {
+    background: var(--ts-danger) !important; color: #fff !important;
+}
+
+/* ---------- Toasts: raised card, lit in the colour of its kind ---------- */
+body.ts-on.ts-skin-one #toast-container > div {
+    border: 1px solid transparent; border-radius: var(--t1-r-card); padding-top: 13px; padding-bottom: 13px;
+    background: linear-gradient(var(--ts-toast-bg), var(--ts-toast-bg)) padding-box,
+        linear-gradient(140deg, color-mix(in srgb, var(--tst-kind) 80%, transparent), var(--t1-line) 45%) border-box !important;
+    box-shadow: 0 18px 34px -18px rgba(0, 0, 0, .8), 0 8px 24px -16px var(--tst-kind);
+}
+body.ts-on.ts-skin-one #toast-container > div::after { content: none; }
+body.ts-on.ts-skin-one #toast-container > div::before { top: 13px; }
+
+/* ---------- ST's two menus (chat options, extensions) ---------- */
+body.ts-on.ts-skin-one #options,
+body.ts-on.ts-skin-one #extensionsMenu {
+    padding: 6px; border: 1px solid transparent !important; border-radius: var(--t1-r-card);
+    background: var(--t1-face), var(--t1-edge) !important; box-shadow: 0 24px 44px -18px rgba(0, 0, 0, .75);
+}
+body.ts-on.ts-skin-one #options a,
+body.ts-on.ts-skin-one #extensionsMenu .list-group-item,
+body.ts-on.ts-skin-one #extensionsMenu .extension_container > div { min-height: 44px; border-radius: var(--p-fr); gap: 12px; }
+body.ts-on.ts-skin-one #options a > i,
+body.ts-on.ts-skin-one #extensionsMenu .list-group-item > .fa-solid,
+body.ts-on.ts-skin-one #extensionsMenu .extension_container > div > .fa-solid { color: var(--ts-accent); }
+body.ts-on.ts-skin-one #options a:active,
+body.ts-on.ts-skin-one #extensionsMenu .list-group-item:active,
+body.ts-on.ts-skin-one #extensionsMenu .extension_container > div:active { background: color-mix(in srgb, var(--ts-accent) 16%, transparent); }
+body.ts-on.ts-skin-one #options hr { border-top-color: var(--t1-line); }
+
+/* ---------- Sheets (one shell: .ts-rpg-*) ---------- */
+body.ts-on.ts-skin-one .ts-rpg-scrim { background: rgba(0, 0, 0, .6); }
+body.ts-on.ts-skin-one .ts-rpg-sheet {
+    border-radius: var(--t1-r-big); border-bottom-left-radius: 0; border-bottom-right-radius: 0; background: var(--ts-s-glow) no-repeat, var(--ts-hud-bg);
+    box-shadow: 0 -18px 50px -12px rgba(0, 0, 0, .55), inset 0 1px 0 var(--t1-hi);
+}
+body.ts-on.ts-skin-one .ts-rpg-head { padding: 4px 10px 12px 20px; }
+body.ts-on.ts-skin-one .ts-rpg-name { font: var(--t1-hw) 23px/1.2 var(--t1-head); letter-spacing: var(--t1-track); }
+body.ts-on.ts-skin-one .ts-rpg-close {
+    width: 44px; height: 44px; border: 1px solid transparent; background: var(--ts-s-card); box-shadow: var(--t1-drop); font-size: 16px;
+}
+body.ts-on.ts-skin-one .ts-rpg-sec h4,
+body.ts-on.ts-skin-one .ts-cs-sub { color: var(--ts-accent); opacity: .9; }
+
+/* Cards: everything listed in a sheet sits on the same raised surface. */
+body.ts-on.ts-skin-one .ts-bk-block,
+body.ts-on.ts-skin-one .ts-cs-chat,
+body.ts-on.ts-skin-one .ts-bm-row,
+body.ts-on.ts-skin-one .ts-mem-row,
+body.ts-on.ts-skin-one .ts-chk-row,
+body.ts-on.ts-skin-one .ts-stools-tile,
+body.ts-on.ts-skin-one .ts-idea,
+body.ts-on.ts-skin-one .ts-recap-text,
+body.ts-on.ts-skin-one .ts-dice-result,
+body.ts-on.ts-skin-one .ts-rpg-big,
+body.ts-on.ts-skin-one .ts-rpg-list li,
+body.ts-on.ts-skin-one .ts-rpg-ab {
+    border: 1px solid transparent; border-radius: var(--t1-r-card); background: var(--ts-s-card); box-shadow: var(--t1-drop);
+}
+body.ts-on.ts-skin-one .ts-rpg-list li { border-radius: var(--p-fr); }
+body.ts-on.ts-skin-one .ts-rpg-list.ts-rpg-chips li { border-radius: var(--t1-r-btn); }
+body.ts-on.ts-skin-one .ts-stools-grid { gap: 12px; }
+body.ts-on.ts-skin-one .ts-stools-tile { min-height: 112px; padding: 16px; }
+body.ts-on.ts-skin-one .ts-stools-tile i {
+    width: 40px; height: 40px; display: grid; place-items: center; border-radius: var(--p-fr); margin-bottom: 8px; font-size: 17px;
+    background: color-mix(in srgb, var(--ts-accent) 16%, transparent);
+}
+body.ts-on.ts-skin-one .ts-stools-tile:active { border-color: var(--ts-accent); }
+
+/* Fields: sunk into the sheet. */
+body.ts-on.ts-skin-one .ts-cs-field,
+body.ts-on.ts-skin-one .ts-bm-filter,
+body.ts-on.ts-skin-one .ts-dir-ta,
+body.ts-on.ts-skin-one .ts-recap-edit,
+body.ts-on.ts-skin-one .ts-mem-edit { border: 1px solid var(--p-well-line); border-radius: var(--p-fr); background: var(--p-well); box-shadow: var(--p-sink); }
+body.ts-on.ts-skin-one .ts-cs-field { height: 46px; border-radius: var(--t1-r-btn); }
+body.ts-on.ts-skin-one .ts-bm-filter { height: 44px; padding: 0 16px; border-radius: var(--t1-r-btn); }
+body.ts-on.ts-skin-one .ts-cs-field:focus-within,
+body.ts-on.ts-skin-one .ts-bm-filter:focus,
+body.ts-on.ts-skin-one .ts-dir-ta:focus { border-color: var(--ts-accent); box-shadow: var(--p-ring); }
+
+/* Picks: a sunk track, the chosen one filled with the accent. */
+body.ts-on.ts-skin-one .ts-rpg-tabs,
+body.ts-on.ts-skin-one .ts-bm-pills,
+body.ts-on.ts-skin-one .ts-dir-seg,
+body.ts-on.ts-skin-one .ts-dice-seg,
+body.ts-on.ts-skin-one .ts-cs-pills { gap: 3px; padding: 3px; border-radius: var(--t1-r-btn); background: var(--p-well); box-shadow: var(--p-sink); }
+body.ts-on.ts-skin-one .ts-rpg-tabs button,
+body.ts-on.ts-skin-one .ts-bm-pill,
+body.ts-on.ts-skin-one .ts-dir-seg button,
+body.ts-on.ts-skin-one .ts-dice-segb,
+body.ts-on.ts-skin-one .ts-cs-pill { height: 38px; border-radius: var(--t1-r-btn); }
+body.ts-on.ts-skin-one .ts-cs-pill { background: transparent; }
+body.ts-on.ts-skin-one .ts-rpg-tabs button.on,
+body.ts-on.ts-skin-one .ts-bm-pill.on,
+body.ts-on.ts-skin-one .ts-dir-seg button.on,
+body.ts-on.ts-skin-one .ts-dice-segb.ts-on,
+body.ts-on.ts-skin-one .ts-cs-pill.on { opacity: 1; background: var(--t1-fill); color: var(--ts-send-icon); box-shadow: var(--t1-glow); }
+
+/* Dice: the die chips wrap into a grid instead of scrolling, so every one can be tapped; + and - stand clear of the strip. */
+body.ts-on.ts-skin-one .ts-dice-chips { display: grid; grid-template-columns: repeat(4, 1fr); overflow: visible; }
+body.ts-on.ts-skin-one .ts-dice-chip { min-width: 0; height: 44px; border: 1px solid transparent; background: var(--ts-s-card); box-shadow: var(--t1-drop); }
+body.ts-on.ts-skin-one .ts-dice-chip.ts-on { background: var(--t1-fill); color: var(--ts-send-icon); box-shadow: var(--t1-glow); }
+body.ts-on.ts-skin-one .ts-dice-step { background: var(--p-well); box-shadow: var(--p-sink); }
+body.ts-on.ts-skin-one .ts-dice-sv { min-width: 12vw; }
+
+/* One main button per sheet (accent fill); the others are raised pills. */
+body.ts-on.ts-skin-one .ts-bk-btn,
+body.ts-on.ts-skin-one .ts-dir-btns button,
+body.ts-on.ts-skin-one .ts-dir-chip,
+body.ts-on.ts-skin-one .ts-idea-dir,
+body.ts-on.ts-skin-one .ts-ideas-btn,
+body.ts-on.ts-skin-one .ts-dice-add,
+body.ts-on.ts-skin-one .ts-recap-sec,
+body.ts-on.ts-skin-one .ts-cs-retry { border: 1px solid transparent; background: var(--ts-s-card); box-shadow: var(--t1-drop); color: var(--ts-hud-text); }
+body.ts-on.ts-skin-one .ts-bk-btn.ts-bk-primary,
+body.ts-on.ts-skin-one .ts-dir-btns .ts-dir-go,
+body.ts-on.ts-skin-one .ts-dice-roll,
+body.ts-on.ts-skin-one .ts-dice-send,
+body.ts-on.ts-skin-one .ts-idea-use,
+body.ts-on.ts-skin-one .ts-recap-main {
+    border: 0; background: var(--t1-fill); color: var(--ts-send-icon); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), var(--t1-glow);
+}
+body.ts-on.ts-skin-one .ts-dice-roll { height: 50px; }
+
+/* The "Directing" strip over the message box. */
+body.ts-on.ts-skin-one #ts-dir { border-radius: var(--t1-r-btn); box-shadow: var(--t1-drop); }
+
+/* Corners of the buttons that keep their own shape in ui/*.css (leaf corners in Midnight Green). */
+body.ts-on.ts-skin-one .ts-bk-btn,
+body.ts-on.ts-skin-one .ts-dir-btns button,
+body.ts-on.ts-skin-one .ts-dir-chip,
+body.ts-on.ts-skin-one .ts-idea-use,
+body.ts-on.ts-skin-one .ts-idea-dir,
+body.ts-on.ts-skin-one .ts-ideas-btn,
+body.ts-on.ts-skin-one .ts-dice-chip,
+body.ts-on.ts-skin-one .ts-dice-step,
+body.ts-on.ts-skin-one .ts-dice-roll,
+body.ts-on.ts-skin-one .ts-dice-add,
+body.ts-on.ts-skin-one .ts-dice-send,
+body.ts-on.ts-skin-one .ts-recap-btn,
+body.ts-on.ts-skin-one .ts-cs-retry,
+body.ts-on.ts-skin-one .ts-chk-fix { border-radius: var(--t1-r-btn); }

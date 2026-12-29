@@ -1,0 +1,82 @@
+/* One: AI response, Advanced formatting, API connections. Arranges the shared parts (parts.css) into cards.
+   Nothing is moved to another page or changed in what it does. */
+body.ts-on.ts-skin-one {
+    --pa-bg: color-mix(in srgb, var(--ts-drawer-text) 4%, var(--ts-drawer-bg));
+    --pa-line: color-mix(in srgb, var(--ts-drawer-text) 10%, transparent);
+    --pa-lit: color-mix(in srgb, var(--ts-accent) 42%, var(--pa-line));
+}
+
+/* ---------- Cards ---------- */
+body.ts-on.ts-skin-one.ts-skin-one #top-settings-holder #left-nav-panel :is(#respective-presets-block, #common-gen-settings-block, #range_block_openai > .range-block:not(.ts-steps)),
+body.ts-on.ts-skin-one.ts-skin-one #top-settings-holder #left-nav-panel :is(#openai_settings, #kobold_api-settings, #novel_api-settings) > div:not(.ts-steps):not(:empty),
+body.ts-on.ts-skin-one.ts-skin-one #top-settings-holder #left-nav-panel #textgenerationwebui_api-settings .ts-steps-wrap > div:not(.ts-steps):not(:empty),
+body.ts-on.ts-skin-one.ts-skin-one #top-settings-holder #rm_api_block > :is(.wide100p, .flex-flow-column, .flexFlowColumn, .spaceBetween),
+body.ts-on.ts-skin-one.ts-skin-one #top-settings-holder #AdvancedFormatting :is(#ContextSettings, #InstructSettingsColumn),
+body.ts-on.ts-skin-one.ts-skin-one #top-settings-holder #AdvancedFormatting #SystemPromptColumn > div:not(#SystemPromptBlock),
+body.ts-on.ts-skin-one.ts-skin-one #top-settings-holder #left-nav-panel .ts-steps.ts-steps {
+    box-sizing: border-box; width: 100%; margin: 0 0 10px !important; padding: 10px 12px !important;
+    background: var(--pa-bg); border: 1px solid var(--pa-line); border-top-color: var(--pa-lit);
+    border-radius: var(--p-card); box-shadow: var(--t1-drop);
+}
+body.ts-on.ts-skin-one #top-settings-holder #left-nav-panel :is(#common-gen-settings-block, #textgenerationwebui_api-settings) .ts-steps.ts-steps { background: var(--pa-bg); }
+/* The two length sliders share one card. */
+body.ts-on.ts-skin-one.ts-skin-one #top-settings-holder #left-nav-panel #common-gen-settings-block .ts-steps.ts-steps { margin: 0 !important; padding: 4px 0 8px !important; border: 0; border-radius: 0; box-shadow: none; background: none; }
+/* System prompt's title and its box are two ST elements: draw them as one card. */
+body.ts-on.ts-skin-one.ts-skin-one #top-settings-holder #AdvancedFormatting #SystemPromptColumn > h4 {
+    box-sizing: border-box; width: 100%; margin: 0 !important; padding: 10px 12px 6px !important;
+    background: var(--pa-bg); border: 1px solid var(--pa-line); border-bottom: 0; border-top-color: var(--pa-lit); border-radius: var(--p-card) var(--p-card) 0 0;
+}
+body.ts-on.ts-skin-one.ts-skin-one #top-settings-holder #AdvancedFormatting #SystemPromptBlock {
+    box-sizing: border-box; width: 100%; margin: 0 0 10px !important; padding: 0 12px 12px !important;
+    background: var(--pa-bg); border: 1px solid var(--pa-line); border-top: 0; border-radius: 0 0 var(--p-card) var(--p-card);
+}
+
+/* A title that opens a card needs no space above it. */
+body.ts-on.ts-skin-one.ts-skin-one.ts-skin-one #top-settings-holder :is(#left-nav-panel, #rm_api_block, #AdvancedFormatting) :is(h3, h4, .standoutHeader):not(.inline-drawer-header):first-child { margin-top: 2px !important; }
+/* Card edges replace ST's divider lines. */
+body.ts-on.ts-skin-one #top-settings-holder #left-nav-panel :is(#ai_response_configuration, .ts-steps-wrap, .ts-steps-wrap > div) > hr,
+body.ts-on.ts-skin-one #top-settings-holder #AdvancedFormatting hr { display: none; }
+body.ts-on.ts-skin-one #top-settings-holder #AdvancedFormatting > .flex-container.alignItemsBaseline { gap: 10px; margin-bottom: 10px; }
+
+/* ---------- Dead strip (73.4% to 82.3% of the width): nothing small may sit in it ---------- */
+/* Connection profile: the box on its own line, icons from the left, Delete at the far right. */
+body.ts-on.ts-skin-one.ts-skin-one #top-settings-holder #rm_api_block #connection_profiles { flex: 1 1 100%; width: 100%; }
+body.ts-on.ts-skin-one #top-settings-holder #rm_api_block > .wide100p > .ts-fc-select { flex-wrap: wrap; gap: 6px; }
+body.ts-on.ts-skin-one.ts-skin-one #top-settings-holder #rm_api_block #delete_connection_profile { margin-left: auto; }
+/* Key and address rows: the field takes the line, its buttons sit under it at the left. */
+body.ts-on.ts-skin-one #top-settings-holder #rm_api_block .flex-container.ts-fc-btn { flex-wrap: wrap; gap: 8px; }
+body.ts-on.ts-skin-one.ts-skin-one #top-settings-holder #rm_api_block .flex-container.ts-fc-btn > input.text_pole { flex: 1 1 100%; width: 100%; }
+/* Instruct template's three icons: the last one goes past the strip, the others end before it. */
+body.ts-on.ts-skin-one.ts-skin-one #top-settings-holder #AdvancedFormatting h4.standoutHeader > .ts-fc-cbl > :last-child:not(:first-child) { margin-left: 12.5vw; }
+
+/* ---------- Chat Completion prompt list: ST lets it run 29px off the screen, and its pencil sat in the strip.
+   Now: name, token count, then detach and pencil before the strip, the switch past it. ---------- */
+body.ts-on.ts-skin-one.ts-skin-one #top-settings-holder #left-nav-panel :is(#completion_prompt_manager, #completion_prompt_manager_list) { box-sizing: border-box; width: 100% !important; max-width: 100%; min-width: 0; }
+body.ts-on.ts-skin-one.ts-skin-one #top-settings-holder #completion_prompt_manager_list li { grid-template-columns: minmax(0, 1fr) 40px 124px; }
+body.ts-on.ts-skin-one.ts-skin-one #top-settings-holder #completion_prompt_manager_list li > .completion_prompt_manager_prompt_name { grid-column: 1; grid-row: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.ts-on.ts-skin-one.ts-skin-one #top-settings-holder #completion_prompt_manager_list li > .prompt_manager_prompt_tokens { grid-column: 2; grid-row: 1; text-align: right; }
+body.ts-on.ts-skin-one.ts-skin-one #top-settings-holder #completion_prompt_manager_list li > span:nth-last-child(2) { grid-column: 3; grid-row: 1; justify-content: flex-end; gap: 4px; }
+body.ts-on.ts-skin-one.ts-skin-one #top-settings-holder #completion_prompt_manager_list .prompt-manager-toggle-action { margin-left: 14vw; }
+body.ts-on.ts-skin-one.ts-skin-one #top-settings-holder #completion_prompt_manager_list li > .completion_prompt_manager_prompt_name { white-space: normal; line-height: 1.25; }
+body.ts-on.ts-skin-one #top-settings-holder .completion_prompt_manager_footer { flex-wrap: wrap; justify-content: flex-start; gap: 4px; }
+body.ts-on.ts-skin-one.ts-skin-one #top-settings-holder #completion_prompt_manager_footer_append_prompt { flex: 1 1 100%; width: 100%; margin: 0; }
+body.ts-on.ts-skin-one.ts-skin-one #top-settings-holder .completion_prompt_manager_footer > a { margin: 0; }
+body.ts-on.ts-skin-one.ts-skin-one #top-settings-holder #completion_prompt_manager .completion_prompt_manager_footer > a.fa-plus-square { margin-left: auto !important; }
+/* A slider inside a card is not a card again (and its + would slide into the strip). */
+body.ts-on.ts-skin-one.ts-skin-one.ts-skin-one #top-settings-holder #left-nav-panel :is(#openai_settings, #kobold_api-settings, #novel_api-settings, .ts-steps-wrap) > div:not(.ts-steps) .ts-steps.ts-steps,
+body.ts-on.ts-skin-one.ts-skin-one.ts-skin-one #top-settings-holder #left-nav-panel #range_block_openai > .range-block:not(.ts-steps) .ts-steps.ts-steps {
+    margin: 0 !important; padding: 4px 0 !important; border: 0; border-radius: 0; box-shadow: none; background: none;
+}
+/* Logit bias presets: the list on its own line, so Export doesn't land in the strip. */
+body.ts-on.ts-skin-one #top-settings-holder .openai_logit_bias_preset_form { flex-wrap: wrap; justify-content: flex-start; gap: 4px; }
+body.ts-on.ts-skin-one.ts-skin-one #top-settings-holder #openai_logit_bias_preset { flex: 1 1 100%; width: 100%; }
+body.ts-on.ts-skin-one.ts-skin-one #top-settings-holder #openai_logit_bias_delete_preset { margin-left: auto; }
+/* Small "?" and text links that sat on the strip: their touch area reaches to the left, out of it. */
+body.ts-on.ts-skin-one #top-settings-holder #textgenerationwebui_api-settings a:is([href*="grammars"], [href*="pull/6335"]),
+body.ts-on.ts-skin-one #top-settings-holder #rm_api_block a.notes-link,
+body.ts-on.ts-skin-one #top-settings-holder #left-nav-panel a[data-i18n="Tokenizer"] { display: inline-block; margin-left: -28px; padding: 8px 0 8px 28px; position: relative; }
+body.ts-on.ts-skin-one #top-settings-holder #rm_api_block .api_loading { min-width: 128px; }
+body.ts-on.ts-skin-one.ts-skin-one.ts-on #top-settings-holder #left-nav-panel .ts-steps input#smoothing_curve_counter_textgenerationwebui { min-width: 96px; }
+body.ts-on.ts-skin-one.ts-skin-one #top-settings-holder #AdvancedFormatting h4.standoutHeader > .ts-fc-cbl > *:not(#ts-x1) { border-top: 0; }
+/* Light moods: ST darkens switched-off blocks to half brightness, which turns their fields dark grey. Fade them instead. */
+html[data-ts-mode="light"] body.ts-on.ts-skin-one #top-settings-holder #AdvancedFormatting .disabled { filter: none; opacity: .5; }

@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """Chat preview: builds a page with two bot messages (thinking block closed + open) from ST's real
 message template, for the first 2 presets, and screenshots it at 390px.
-  python3 dev/ui-check/chat_preview.py   (ST sparse clone at /home/claude/st/public; edit ST below)
+  python3 dev/ui-check/chat_preview.py   (ST sparse clone at ~/st/public; edit ST below)
 Output: /tmp/ts-chat/*.png"""
 import os; os.makedirs("/tmp/ts-chat", exist_ok=True)
 import sys,os,re,html
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from _common import load_presets, module_order
 from build_pages import st_css_links
-st='/home/claude/st/public'
+st=os.path.expanduser('~/st/public')
 idx=open(st+'/index.html').read()
 m=re.search(r'<div id="message_template"[^>]*>(.*?)\n        </div>\n',idx,re.S)
 i=idx.index('<div class="mes"', idx.index('id="message_template"'))

@@ -7,18 +7,17 @@ const FILE = 'ts-boot.css';
 let api = null;
 let timer = 0;
 
-/** Current look, read from the live theme variables. */
-const FONTS = { candle: 'fraunces-latin-600-normal.woff2', neon: 'outfit-latin-700-normal.woff2', cine: 'inter-tight-latin-700-normal.woff2' };
+// These three moods have their own loader animation and heading font; the others use the ring of light and Sora.
+const OWN_FONT = { candle: 'fraunces-latin-600-normal.woff2', neon: 'outfit-latin-700-normal.woff2', cine: 'inter-tight-latin-700-normal.woff2' };
 
+/** Current look, read from the live theme variables. */
 export function currentLook(settings, base = '') {
     const v = (k) => getComputedStyle(document.documentElement).getPropertyValue(`--ts-${k}`).trim();
-    const studio = settings.skin === 'studio';
-    const halo = settings.skin === 'halo';
+    const own = OWN_FONT[settings.oneMood];
+    // 'studio' / 'halo' are the loader styles' names from the looks One merged; saved bootLook strings use them.
     return {
-        font: halo ? `${base}skins/halo/fonts/sora-latin-600-normal.woff2`
-            : studio && FONTS[settings.studioMood] ? `${base}skins/studio/fonts/${FONTS[settings.studioMood]}` : '',
-        skin: studio || halo ? settings.skin : 'original',
-        mood: halo ? settings.haloMood : settings.studioMood,
+        font: `${base}skins/one/fonts/${own || 'sora-latin-600-normal.woff2'}`,
+        skin: own ? 'studio' : 'halo', mood: own ? settings.oneMood : 'velvet',
         bg: v('bg'), ink: v('topbar-text'), ac: v('accent'), ac2: v('accent-to') || v('accent'),
     };
 }

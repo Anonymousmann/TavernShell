@@ -9,7 +9,7 @@ const MENU = [
     { id: 'storytools', icon: 'fa-wand-magic-sparkles', label: 'Story tools' },
     { id: 'search', icon: 'fa-magnifying-glass', label: 'Search chats' },
     { id: 'bookmarks', icon: 'fa-bookmark', label: 'Bookmarks' },
-    { id: 'look', icon: 'fa-swatchbook', label: 'Switch look' },
+    { id: 'look', icon: 'fa-swatchbook', label: 'Change mood' },
     { id: 'impersonate', icon: 'fa-user-secret', label: 'Impersonate' },
     { id: 'continue', icon: 'fa-forward', label: 'Continue' },
     { id: 'regenerate', icon: 'fa-rotate', label: 'Regenerate' },

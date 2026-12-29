@@ -35,6 +35,7 @@ export function init(api) {
     // ---- selection inside a message (a tap on the menu item can clear it, so keep the last one briefly) ----
     let sel = null;
     document.addEventListener('selectionchange', () => {
+        if (document.activeElement?.matches('textarea, input')) return; // typing also fires this, once per letter
         const s = window.getSelection();
         const t = s && !s.isCollapsed ? s.toString().trim() : '';
         const mes = t && s.anchorNode ? (s.anchorNode.nodeType === 1 ? s.anchorNode : s.anchorNode.parentElement)?.closest('#chat .mes .mes_text') : null;

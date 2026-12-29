@@ -1,10 +1,10 @@
 import os, sys, shutil
 # RPG card test: stats panel (ui/rpg-hud.js), speaker paragraphs (ui/speakers.js), Check card (ui/card-check.js),
 # no keyboard pop-up on opening a character. Usage: python3 rpg_hud.py [halo|studio|original]. Copies the test card in.
-shutil.copy(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'rpg-test-card.png'), os.environ.get('TS_ST', '/home/claude/sandbox-st') + '/data/default-user/characters/WildlandsRPG.png')
+shutil.copy(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'rpg-test-card.png'), os.environ.get('TS_ST', os.path.expanduser('~/sandbox-st')) + '/data/default-user/characters/WildlandsRPG.png')
 from playwright.sync_api import sync_playwright
 URL = os.environ.get('TS_URL', 'http://127.0.0.1:8000'); OUT = '/tmp/ts-rpg' + os.environ.get('TS_TAG', ''); os.makedirs(OUT, exist_ok=True)
-SKIN = sys.argv[1] if len(sys.argv) > 1 else 'halo'
+SKIN = 'one'  # the only look
 res = []
 def check(n, ok, info=''): res.append(bool(ok)); print(('PASS ' if ok else 'FAIL ') + n + (f'  ({info})' if info else ''))
 with sync_playwright() as pw:
@@ -14,8 +14,6 @@ with sync_playwright() as pw:
     p.on('pageerror', lambda e: errs.append(str(e)))
     p.goto(URL); p.wait_for_selector('body.ts-on', state='attached', timeout=60000); p.wait_for_timeout(3000)
     p.keyboard.press('Escape')
-    p.evaluate("document.dispatchEvent(new CustomEvent('ts:open-themes'))"); p.wait_for_timeout(700)
-    p.tap(f'.ts-lk-card[data-skin="{SKIN}"]'); p.wait_for_timeout(600); p.keyboard.press('Escape'); p.wait_for_timeout(600)
     idx = p.evaluate("SillyTavern.getContext().characters.findIndex(c=>c.name.startsWith('Wildlands'))")
     # Main prompt switch needs Chat Completion: switch the sandbox to it and give it a known "own" prompt
     p.evaluate("(()=>{const s=document.getElementById('main_api'); s.value='openai'; s.dispatchEvent(new Event('change',{bubbles:true}));})()"); p.wait_for_timeout(1500)
@@ -24,7 +22,7 @@ with sync_playwright() as pw:
     check('card imported', idx >= 0, str(idx))
     book = p.evaluate(f"(SillyTavern.getContext().characters[{idx}].data.character_book||{{}}).entries?.length||0")
     check('lorebook inside the card', book >= 10, str(book))
-    p.evaluate(f"SillyTavern.getContext().selectCharacterById({idx})"); p.wait_for_timeout(3000)
+    p.evaluate(f"SillyTavern.getContext().selectCharacterById({idx}); 0"); p.wait_for_timeout(3000)  # "; 0": do not wait for it, a new card opens a popup
     # ST may show "allow regex scripts" / "import lorebook" popups; close them
     for _ in range(3):
         if p.evaluate("!!document.querySelector('.popup[open], dialog[open]')"):

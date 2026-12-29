@@ -3,7 +3,7 @@ import os, sys, json
 # The AI is a STUB (generateRaw replaced), never a real model.
 from playwright.sync_api import sync_playwright
 URL = os.environ.get('TS_URL', 'http://127.0.0.1:8003'); OUT = '/tmp/ts-recap'; os.makedirs(OUT, exist_ok=True)
-SKIN = sys.argv[1] if len(sys.argv) > 1 else 'halo'
+SKIN = 'one'  # the only look
 res = []
 def check(n, ok, info=''): res.append(bool(ok)); print(('PASS ' if ok else 'FAIL ') + n + (f'  ({info})' if info else ''))
 NOTE = "(SillyTavern.getContext().extensionPrompts?.tavernshell_recap?.value||'')"
@@ -40,9 +40,6 @@ with sync_playwright() as pw:
     def shot(n): p.screenshot(path=f'{OUT}/{SKIN}-{n}.png')
 
     boot()
-    if SKIN in ('studio', 'halo'):
-        p.evaluate("document.dispatchEvent(new CustomEvent('ts:open-themes'))"); p.wait_for_timeout(700)
-        p.tap(f'.ts-lk-card[data-skin="{SKIN}"]'); p.wait_for_timeout(600); p.keyboard.press('Escape'); p.wait_for_timeout(600)
     p.evaluate("(()=>{const s=document.getElementById('main_api'); s.value='openai'; s.dispatchEvent(new Event('change',{bubbles:true}));})()"); p.wait_for_timeout(1500)
     open_char('Mira')
     p.evaluate("(()=>{const c=SillyTavern.getContext(); if(c.chat.length>1){c.chat.splice(1);} delete c.chatMetadata.ts_recap; c.saveChat?.(); c.setExtensionPrompt('tavernshell_recap','',1,4,false,0);})()"); p.wait_for_timeout(800)  # earlier runs left messages

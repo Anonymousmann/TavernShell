@@ -57,7 +57,7 @@ Paste this whole file into any AI, then describe the look you want.
 | `topbar-bg-to` | Optional. End colour of the top bar gradient (from `topbar-bg`) | — |
 | `accent-to` | Optional. End colour of accent gradients: filled switches, Edit pill, chosen pills (from `accent`) | — |
 | `bg-overlay` | Dark layer over the portrait background, use rgba, e.g. `"rgba(10,12,18,0.72)"` | — |
-| `avatar-shape` | Avatar shape. Either a preset word: `"circle"`, `"rounded"`, `"square"`, `"squircle"`, `"hexagon"`, `"octagon"`, `"diamond"`, `"star"`, `"heart"`, `"shield"`, `"blob"`. Or `"custom"` and fill `avatar-path`. Never affects the background | — |
+| `avatar-shape` | Avatar shape. Either a preset word: `"circle"`, `"rounded"`, `"square"`, `"squircle"`, `"leaf"`, `"hexagon"`, `"octagon"`, `"diamond"`, `"star"`, `"heart"`, `"shield"`, `"blob"`. Or `"custom"` and fill `avatar-path`. Never affects the background | — |
 | `avatar-path` | Only when `avatar-shape` is `"custom"`: SVG path data drawn in a 100×100 box, e.g. `"M50 0 L100 50 L50 100 L0 50 Z"`. Any shape works (cat ears, crest, flame). Allowed characters: path letters `MLHVCSQTAZ` (any case), numbers, spaces, commas, dots, minus | — |
 | `avatar-border` | Outline color drawn around the avatar shape (use `"#00000000"` for none) | — |
 | `composer-bg` | Band behind the + button and input bar (hidden when the user picks "see-through") | — |

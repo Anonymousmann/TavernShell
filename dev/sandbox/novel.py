@@ -2,7 +2,7 @@ import os, sys, json
 # Novel message style test (ui/novel.js, setting msgStyle). Usage: python3 novel.py [url]  ; SKIN=original|studio|halo|all (default all)
 from playwright.sync_api import sync_playwright
 URL = sys.argv[1] if len(sys.argv) > 1 else os.environ.get('TS_URL', 'http://127.0.0.1:8003'); OUT = '/tmp/ts-novel'; os.makedirs(OUT, exist_ok=True)
-SKINS = ['original', 'studio', 'halo'] if os.environ.get('SKIN', 'all') == 'all' else [os.environ['SKIN']]
+SKINS = ['one']  # the only look
 res = []
 def check(n, ok, info=''): res.append(bool(ok)); print(('PASS ' if ok else 'FAIL ') + n + (f'  ({info})' if info else ''))
 ADD = """(([name,mes,isUser])=>{const c=SillyTavern.getContext();const m={name,is_user:isUser,is_system:false,send_date:Date.now(),mes};c.chat.push(m);c.addOneMessage(m);
@@ -24,8 +24,6 @@ with sync_playwright() as pw:
         p.on('pageerror', lambda e: errs.append(str(e)))
         p.goto(URL); p.wait_for_selector('body.ts-on', state='attached', timeout=60000); p.wait_for_timeout(3000)
         p.keyboard.press('Escape')
-        p.evaluate("document.dispatchEvent(new CustomEvent('ts:open-themes'))"); p.wait_for_timeout(700)
-        p.tap(f'.ts-lk-card[data-skin="{SKIN}"]'); p.wait_for_timeout(600); p.keyboard.press('Escape'); p.wait_for_timeout(600)
         p.evaluate("SillyTavern.getContext().selectCharacterById(0)"); p.wait_for_timeout(2500)
         for _ in range(3):
             if p.evaluate("!!document.querySelector('.popup[open], dialog[open]')"): p.keyboard.press('Escape'); p.wait_for_timeout(400)

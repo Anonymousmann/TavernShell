@@ -15,65 +15,59 @@ body.ts-on #chat .mes_text p.ts-narr i { color: var(--ts-em); }
 body.ts-on #chat .mes_text p.ts-say:first-child,
 body.ts-on #chat .mes_text p.ts-narr:first-child { margin-top: .2em; }
 
-/* Speech colours (ui/speakers.js): paragraph gets .ts-sc + data-ts-sc="1..8"; its quotes take --ts-speech-N.
-   Selector doubles .ts-sc so it also beats the skins' own q rules (Halo's user-bubble one). */
-body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="1"] q,
-body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="1"] q em,
-body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="1"] q i,
-body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="1"] q b,
-body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="1"] q strong,
-body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="1"] q span,
-body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="1"] q a { color: var(--ts-speech-1); }
-body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="2"] q,
-body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="2"] q em,
-body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="2"] q i,
-body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="2"] q b,
-body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="2"] q strong,
-body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="2"] q span,
-body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="2"] q a { color: var(--ts-speech-2); }
-body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="3"] q,
-body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="3"] q em,
-body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="3"] q i,
-body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="3"] q b,
-body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="3"] q strong,
-body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="3"] q span,
-body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="3"] q a { color: var(--ts-speech-3); }
-body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="4"] q,
-body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="4"] q em,
-body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="4"] q i,
-body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="4"] q b,
-body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="4"] q strong,
-body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="4"] q span,
-body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="4"] q a { color: var(--ts-speech-4); }
-body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="5"] q,
-body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="5"] q em,
-body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="5"] q i,
-body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="5"] q b,
-body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="5"] q strong,
-body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="5"] q span,
-body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="5"] q a { color: var(--ts-speech-5); }
-body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="6"] q,
-body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="6"] q em,
-body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="6"] q i,
-body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="6"] q b,
-body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="6"] q strong,
-body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="6"] q span,
-body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="6"] q a { color: var(--ts-speech-6); }
-body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="7"] q,
-body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="7"] q em,
-body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="7"] q i,
-body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="7"] q b,
-body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="7"] q strong,
-body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="7"] q span,
-body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="7"] q a { color: var(--ts-speech-7); }
-body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="8"] q,
-body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="8"] q em,
-body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="8"] q i,
-body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="8"] q b,
-body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="8"] q strong,
-body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="8"] q span,
-body.ts-on #chat .mes .mes_text .ts-sc.ts-sc[data-ts-sc="8"] q a { color: var(--ts-speech-8); }
-body.ts-on #chat .mes .mes_text p.ts-say.ts-sc[data-ts-sc="1"] { border-left-color: color-mix(in srgb, var(--ts-speech-1) 60%, transparent); }
+/* Speech colours (ui/speakers.js, setting "Colour each speaker's quotes"): paragraph gets .ts-sc + data-ts-sc="1..8".
+   1 = the chat's main character: no rule, so it keeps the picked dialogue colour or the mood's own. 2..8 = other speakers in a
+   character's message. !important + the tripled .ts-sc beat One's speech colour and the picked colour (ui/text-colors.css).
+   Your own messages are never touched. */
+body.ts-on #chat .mes:not([is_user="true"]) .ts-sc.ts-sc.ts-sc[data-ts-sc="2"] q,
+body.ts-on #chat .mes:not([is_user="true"]) .ts-sc.ts-sc.ts-sc[data-ts-sc="2"] q em,
+body.ts-on #chat .mes:not([is_user="true"]) .ts-sc.ts-sc.ts-sc[data-ts-sc="2"] q i,
+body.ts-on #chat .mes:not([is_user="true"]) .ts-sc.ts-sc.ts-sc[data-ts-sc="2"] q b,
+body.ts-on #chat .mes:not([is_user="true"]) .ts-sc.ts-sc.ts-sc[data-ts-sc="2"] q strong,
+body.ts-on #chat .mes:not([is_user="true"]) .ts-sc.ts-sc.ts-sc[data-ts-sc="2"] q span,
+body.ts-on #chat .mes:not([is_user="true"]) .ts-sc.ts-sc.ts-sc[data-ts-sc="2"] q a { color: var(--ts-speech-2) !important; }
+body.ts-on #chat .mes:not([is_user="true"]) .ts-sc.ts-sc.ts-sc[data-ts-sc="3"] q,
+body.ts-on #chat .mes:not([is_user="true"]) .ts-sc.ts-sc.ts-sc[data-ts-sc="3"] q em,
+body.ts-on #chat .mes:not([is_user="true"]) .ts-sc.ts-sc.ts-sc[data-ts-sc="3"] q i,
+body.ts-on #chat .mes:not([is_user="true"]) .ts-sc.ts-sc.ts-sc[data-ts-sc="3"] q b,
+body.ts-on #chat .mes:not([is_user="true"]) .ts-sc.ts-sc.ts-sc[data-ts-sc="3"] q strong,
+body.ts-on #chat .mes:not([is_user="true"]) .ts-sc.ts-sc.ts-sc[data-ts-sc="3"] q span,
+body.ts-on #chat .mes:not([is_user="true"]) .ts-sc.ts-sc.ts-sc[data-ts-sc="3"] q a { color: var(--ts-speech-3) !important; }
+body.ts-on #chat .mes:not([is_user="true"]) .ts-sc.ts-sc.ts-sc[data-ts-sc="4"] q,
+body.ts-on #chat .mes:not([is_user="true"]) .ts-sc.ts-sc.ts-sc[data-ts-sc="4"] q em,
+body.ts-on #chat .mes:not([is_user="true"]) .ts-sc.ts-sc.ts-sc[data-ts-sc="4"] q i,
+body.ts-on #chat .mes:not([is_user="true"]) .ts-sc.ts-sc.ts-sc[data-ts-sc="4"] q b,
+body.ts-on #chat .mes:not([is_user="true"]) .ts-sc.ts-sc.ts-sc[data-ts-sc="4"] q strong,
+body.ts-on #chat .mes:not([is_user="true"]) .ts-sc.ts-sc.ts-sc[data-ts-sc="4"] q span,
+body.ts-on #chat .mes:not([is_user="true"]) .ts-sc.ts-sc.ts-sc[data-ts-sc="4"] q a { color: var(--ts-speech-4) !important; }
+body.ts-on #chat .mes:not([is_user="true"]) .ts-sc.ts-sc.ts-sc[data-ts-sc="5"] q,
+body.ts-on #chat .mes:not([is_user="true"]) .ts-sc.ts-sc.ts-sc[data-ts-sc="5"] q em,
+body.ts-on #chat .mes:not([is_user="true"]) .ts-sc.ts-sc.ts-sc[data-ts-sc="5"] q i,
+body.ts-on #chat .mes:not([is_user="true"]) .ts-sc.ts-sc.ts-sc[data-ts-sc="5"] q b,
+body.ts-on #chat .mes:not([is_user="true"]) .ts-sc.ts-sc.ts-sc[data-ts-sc="5"] q strong,
+body.ts-on #chat .mes:not([is_user="true"]) .ts-sc.ts-sc.ts-sc[data-ts-sc="5"] q span,
+body.ts-on #chat .mes:not([is_user="true"]) .ts-sc.ts-sc.ts-sc[data-ts-sc="5"] q a { color: var(--ts-speech-5) !important; }
+body.ts-on #chat .mes:not([is_user="true"]) .ts-sc.ts-sc.ts-sc[data-ts-sc="6"] q,
+body.ts-on #chat .mes:not([is_user="true"]) .ts-sc.ts-sc.ts-sc[data-ts-sc="6"] q em,
+body.ts-on #chat .mes:not([is_user="true"]) .ts-sc.ts-sc.ts-sc[data-ts-sc="6"] q i,
+body.ts-on #chat .mes:not([is_user="true"]) .ts-sc.ts-sc.ts-sc[data-ts-sc="6"] q b,
+body.ts-on #chat .mes:not([is_user="true"]) .ts-sc.ts-sc.ts-sc[data-ts-sc="6"] q strong,
+body.ts-on #chat .mes:not([is_user="true"]) .ts-sc.ts-sc.ts-sc[data-ts-sc="6"] q span,
+body.ts-on #chat .mes:not([is_user="true"]) .ts-sc.ts-sc.ts-sc[data-ts-sc="6"] q a { color: var(--ts-speech-6) !important; }
+body.ts-on #chat .mes:not([is_user="true"]) .ts-sc.ts-sc.ts-sc[data-ts-sc="7"] q,
+body.ts-on #chat .mes:not([is_user="true"]) .ts-sc.ts-sc.ts-sc[data-ts-sc="7"] q em,
+body.ts-on #chat .mes:not([is_user="true"]) .ts-sc.ts-sc.ts-sc[data-ts-sc="7"] q i,
+body.ts-on #chat .mes:not([is_user="true"]) .ts-sc.ts-sc.ts-sc[data-ts-sc="7"] q b,
+body.ts-on #chat .mes:not([is_user="true"]) .ts-sc.ts-sc.ts-sc[data-ts-sc="7"] q strong,
+body.ts-on #chat .mes:not([is_user="true"]) .ts-sc.ts-sc.ts-sc[data-ts-sc="7"] q span,
+body.ts-on #chat .mes:not([is_user="true"]) .ts-sc.ts-sc.ts-sc[data-ts-sc="7"] q a { color: var(--ts-speech-7) !important; }
+body.ts-on #chat .mes:not([is_user="true"]) .ts-sc.ts-sc.ts-sc[data-ts-sc="8"] q,
+body.ts-on #chat .mes:not([is_user="true"]) .ts-sc.ts-sc.ts-sc[data-ts-sc="8"] q em,
+body.ts-on #chat .mes:not([is_user="true"]) .ts-sc.ts-sc.ts-sc[data-ts-sc="8"] q i,
+body.ts-on #chat .mes:not([is_user="true"]) .ts-sc.ts-sc.ts-sc[data-ts-sc="8"] q b,
+body.ts-on #chat .mes:not([is_user="true"]) .ts-sc.ts-sc.ts-sc[data-ts-sc="8"] q strong,
+body.ts-on #chat .mes:not([is_user="true"]) .ts-sc.ts-sc.ts-sc[data-ts-sc="8"] q span,
+body.ts-on #chat .mes:not([is_user="true"]) .ts-sc.ts-sc.ts-sc[data-ts-sc="8"] q a { color: var(--ts-speech-8) !important; }
 body.ts-on #chat .mes .mes_text p.ts-say.ts-sc[data-ts-sc="2"] { border-left-color: color-mix(in srgb, var(--ts-speech-2) 60%, transparent); }
 body.ts-on #chat .mes .mes_text p.ts-say.ts-sc[data-ts-sc="3"] { border-left-color: color-mix(in srgb, var(--ts-speech-3) 60%, transparent); }
 body.ts-on #chat .mes .mes_text p.ts-say.ts-sc[data-ts-sc="4"] { border-left-color: color-mix(in srgb, var(--ts-speech-4) 60%, transparent); }

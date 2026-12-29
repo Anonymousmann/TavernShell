@@ -10,21 +10,20 @@ export const BOOT_VER = 5;
 const SAFE = /^(#[0-9a-f]{3,8}|rgba?\([0-9.,\s%]+\))$/i;
 const col = (v, d) => (typeof v === 'string' && SAFE.test(v.trim()) ? v.trim() : d);
 
-/** look = { skin: 'original'|'studio', mood: 'candle'|'neon'|'cine', bg, ink, mut, ac, ac2 } */
+/** look = { skin: 'studio'|'halo', mood: 'candle'|'neon'|'cine'|'velvet', bg, ink, mut, ac, ac2 } (ui/boot.js). */
 export function bootCss(look, sel = '#preloader') {
     const bg = col(look.bg, '#0f1115'), ink = col(look.ink, '#e8eaf0'), ac = col(look.ac, '#6d78ff');
     const ac2 = col(look.ac2, ac);
-    const mood = look.skin === 'studio' ? ({ candle: 1, neon: 1, cine: 1 }[look.mood] ? look.mood : 'candle')
-        : look.skin === 'halo' ? 'halo' : 'original';
+    // A look saved by an old version (skin 'original' or anything else) gets the ring of light until it is rewritten.
+    const mood = look.skin === 'studio' ? ({ candle: 1, neon: 1, cine: 1 }[look.mood] ? look.mood : 'candle') : 'halo';
     const S = sel;
     const font = {
-        original: '600 24px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif',
         candle: '600 30px/1 "TS Fraunces",Fraunces,"Noto Serif",Georgia,serif',
         neon: '700 30px/1 "TS Outfit",Outfit,system-ui,sans-serif',
         cine: '700 30px/1 "TS Inter Tight","Inter Tight",system-ui,sans-serif',
         halo: '600 28px/1 "TS Sora",Sora,system-ui,sans-serif',
     }[mood];
-    // Studio's bundled heading font (look.font = its URL inside the extension), so the loader matches the app.
+    // The bundled heading font (look.font = its URL inside the extension), so the loader matches the app.
     const fam = { candle: ['TS Fraunces', 600], neon: ['TS Outfit', 700], cine: ['TS Inter Tight', 700], halo: ['TS Sora', 600] }[mood];
     const face = fam && typeof look.font === 'string' && /^\/[\w\/.%-]+\.woff2$/.test(look.font)
         ? `@font-face{font-family:"${fam[0]}";src:url("${look.font}") format("woff2");font-weight:${fam[1]};font-display:block}` : '';
@@ -41,14 +40,6 @@ ${S}::after{content:"TavernShell";font:${font};letter-spacing:.02em;color:${ink}
 `;
     const d = `animation-delay:var(--tsb-d,0s)`;
     const looks = {
-        // Original: accent ring turning above the name; the name breathes.
-        original: `
-${S}::before{width:58px;height:58px;margin-top:-96px;border-radius:50%;
-  background:conic-gradient(from 0deg,transparent 0 30%,${ac2} 70%,${ac});
-  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));
-          mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));
-  filter:drop-shadow(0 0 10px ${ac});animation:tsb-spin 1.1s linear infinite;${d}}
-${S}::after{margin-top:40px;animation:tsb-breathe 1.6s ease-in-out infinite alternate;${d}}`,
         // Candlelit: a warm flame that flickers above a serif name.
         candle: `
 ${S}{background:radial-gradient(120% 70% at 50% 42%,color-mix(in srgb,${ac} 14%,${bg}),${bg} 62%)!important}

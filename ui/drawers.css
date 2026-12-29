@@ -252,8 +252,8 @@ body.ts-on #right-nav-panel #rm_button_selected_ch h2 {
     white-space: normal; overflow-wrap: anywhere;
 }
 /* The name row belongs only to a character's (or group's) own page: hidden on the list (owner v0.1.30). */
-body.ts-on.ts-charlist #right-nav-panel #rm_button_selected_ch,
-body.ts-on.ts-charlist #right-nav-panel #result_info { display: none !important; }
+body.ts-on[data-ts-charlist] #right-nav-panel #rm_button_selected_ch,
+body.ts-on[data-ts-charlist] #right-nav-panel #result_info { display: none !important; }
 body.ts-on #right-nav-panel #right-nav-panel-tabs #result_info { flex: 1 1 100%; justify-content: center; opacity: .7; font-size: 12.5px; }
 
 /* Creator's Notes header: same light icons as the toolbar. */
@@ -738,17 +738,17 @@ body.ts-on #top-settings-holder .drawer-content:not(#right-nav-panel) .inline-dr
    Uses the separate "translate" property because panels keep transform: none !important. JS (drawers.js) toggles the classes.
    The !important transitions beat the panel's own "transition: none !important" by specificity. */
 @media screen and (max-width: 1000px) {
-    body.ts-on #top-settings-holder .drawer-content.ts-slide-pre { translate: 24px 0; opacity: 0; }
-    body.ts-on #top-settings-holder .drawer-content.ts-slide-go { translate: 0 0; opacity: 1; transition: opacity 220ms cubic-bezier(.32, .72, 0, 1), translate 220ms cubic-bezier(.32, .72, 0, 1) !important; }
-    body.ts-on #top-settings-holder .drawer-content.ts-slide-out { translate: 24px 0; opacity: 0; transition: opacity 150ms cubic-bezier(.7, 0, .84, 0), translate 150ms cubic-bezier(.7, 0, .84, 0) !important; }
+    body.ts-on #top-settings-holder .drawer-content[data-ts-slide="pre"] { translate: 24px 0; opacity: 0; }
+    body.ts-on #top-settings-holder .drawer-content[data-ts-slide="go"] { translate: 0 0; opacity: 1; transition: opacity 220ms cubic-bezier(.32, .72, 0, 1), translate 220ms cubic-bezier(.32, .72, 0, 1) !important; }
+    body.ts-on #top-settings-holder .drawer-content[data-ts-slide="out"] { translate: 24px 0; opacity: 0; transition: opacity 150ms cubic-bezier(.7, 0, .84, 0), translate 150ms cubic-bezier(.7, 0, .84, 0) !important; }
 }
 @media (prefers-reduced-motion: reduce) {
     body.ts-on dialog.popup[open]:not([closing]) { transition: opacity 120ms linear; }
     @starting-style { body.ts-on dialog.popup[open]:not([closing]) { opacity: 0; transform: none; } }
     body.ts-on #ts-hub .ts-hub-row:active { transform: none; }
-    body.ts-on #top-settings-holder .drawer-content.ts-slide-pre,
-    body.ts-on #top-settings-holder .drawer-content.ts-slide-out { translate: none; }
-    body.ts-on #top-settings-holder .drawer-content.ts-slide-go { transition: opacity 120ms linear !important; }
+    body.ts-on #top-settings-holder .drawer-content[data-ts-slide="pre"],
+    body.ts-on #top-settings-holder .drawer-content[data-ts-slide="out"] { translate: none; }
+    body.ts-on #top-settings-holder .drawer-content[data-ts-slide="go"] { transition: opacity 120ms linear !important; }
 }
 /* Fold headers with a current-value line (e.g. "Character Names Behavior (Default)"): ST puts the value on
    its own full-width line, which spilled out of the 34px pill. Show it inline after the title, muted. */

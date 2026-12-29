@@ -9,6 +9,7 @@
 //    every reply with a ```rpg block it designs for that world (ui/rpg-hud.js then shows it as the panel).
 // Other modules ask rpgState() (prompt-mode: Auto picks the RPG prompt; rpg-hud: hides the panel when forced off).
 // Group chats: off unless forced on. Classic mode: nothing.
+import { setState } from '../core/state.js';
 
 const KEY = 'tavernshell_rpg_stats';
 const META = 'ts_rpg';      // chat metadata: 'on' | 'off' | absent (= auto)
@@ -85,7 +86,7 @@ export function init(api) {
         const s = rpgState(st);
         // set every time: ST empties all such notes when a chat opens (clearChat)
         st.setInjection(KEY, s.rpg && !s.native ? STATS_NOTE : '', 1);
-        document.body.classList.toggle('ts-rpg-chat', s.rpg);
+        setState('rpg-chat', s.rpg);
     }
     st.on('CHAT_CHANGED', () => setTimeout(apply, 0));
     // card edited (tags/description) while its chat is open

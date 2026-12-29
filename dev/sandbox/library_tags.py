@@ -6,7 +6,7 @@ from playwright.sync_api import sync_playwright
 
 URL = sys.argv[1] if len(sys.argv) > 1 else os.environ.get('TS_URL', 'http://127.0.0.1:8000')
 OUT = '/tmp/ts-sandbox'; os.makedirs(OUT, exist_ok=True)
-SKIN = os.environ.get('SKIN', '')
+SKIN = 'one'
 results = []
 def check(name, ok, info=''):
     ok = bool(ok); results.append((name, ok)); print(('PASS ' if ok else 'FAIL ') + name + (f'  ({info})' if info else ''))
@@ -21,13 +21,11 @@ with sync_playwright() as pw:
     p.goto(URL); p.wait_for_selector('body.ts-on', state='attached', timeout=60000); p.wait_for_timeout(3000)
     p.keyboard.press('Escape')
     sk = SKIN or 'original'
-    p.evaluate("document.dispatchEvent(new CustomEvent('ts:open-themes'))"); p.wait_for_timeout(700)
-    p.tap(f'.ts-lk-card[data-skin="{sk}"]'); p.wait_for_timeout(500); p.keyboard.press('Escape'); p.wait_for_timeout(500)
     # Start clean: no tags on characters, folders off (earlier runs / other tests).
     p.evaluate("""async()=>{const c=SillyTavern.getContext();for(const k of Object.keys(c.tagMap))delete c.tagMap[k];
       c.tags.splice(0,c.tags.length);document.getElementById('bogus_folders').checked=false;$('#bogus_folders').trigger('input');
       (await import('/scripts/tags.js')).printTagFilters();(await import('/script.js')).printCharacters(false);}""")
-    open_chars = lambda: p.tap('#ts-dock [data-go="chars"]' if SKIN == 'halo' else '#ts-tb-menu')
+    open_chars = lambda: p.tap('#ts-dock [data-go="chars"]' if SKIN == 'one' else '#ts-tb-menu')
     open_chars(); p.wait_for_timeout(1200)
     cards = lambda: p.locator('#rm_print_characters_block .character_select')
     n0 = cards().count()

@@ -1,0 +1,159 @@
+/* One: Characters (list + character page). Same parts as home: portraits with the name on them, raised surfaces, one accent button.
+   Dead strip: small buttons sit outside --t1-dead-l..--t1-dead-r; wide ones have room outside it. */
+
+/* ---------- title: a big heading on the list; on a character's page the top bar already shows the name ---------- */
+body.ts-on.ts-skin-one #right-nav-panel > .ts-backbar { height: auto; padding: 14px 8px 6px; border: 0; }
+body.ts-on.ts-skin-one #right-nav-panel .ts-backtitle { text-align: left; font: var(--t1-hw) 26px/1.1 var(--t1-head); letter-spacing: var(--t1-track); }
+body.ts-on.ts-skin-one:not([data-ts-charlist]) #right-nav-panel > .ts-backbar { display: none; }
+
+/* ---------- toolbar: New · search · sort · ⋯ (search left of the strip, ⋯ right of it) ---------- */
+body.ts-on.ts-skin-one #right-nav-panel #rm_button_bar { flex-wrap: wrap; gap: 8px 6px; margin: 2px 0 0; }
+body.ts-on.ts-skin-one #right-nav-panel #rm_button_bar::after { content: ""; flex: 0 0 100%; order: 9; height: 0; margin-top: -8px; }
+body.ts-on.ts-skin-one #right-nav-panel #rm_button_bar > #rm_button_create {
+    order: 0; width: auto !important; min-width: 88px !important; height: 44px !important; padding: 0 18px !important; gap: 8px; border: 0 !important;
+    border-radius: var(--t1-r-btn) !important; background: var(--t1-fill) !important; color: var(--ts-send-icon) !important; font-size: 14px; box-shadow: var(--t1-glow);
+}
+body.ts-on.ts-skin-one #right-nav-panel #rm_button_create::after { content: "New"; font: 650 14px/1 var(--ts-font); }
+body.ts-on.ts-skin-one #right-nav-panel #rm_button_bar > :is(#rm_button_search, #ts-h-tools, #character_import_button, #external_import_button, #rm_button_group_chats) {
+    flex: none; width: 44px; height: 44px; margin: 0; padding: 0; display: flex; align-items: center; justify-content: center; cursor: pointer;
+    border: 1px solid transparent !important; border-radius: var(--t1-r-btn) !important; background: var(--t1-face), var(--t1-edge) !important;
+    color: var(--ts-drawer-text) !important; font-size: 16px; box-shadow: var(--t1-drop); transition: transform 120ms var(--ts-ease);
+}
+body.ts-on.ts-skin-one #right-nav-panel #rm_button_bar > #rm_button_search { order: 1; }
+body.ts-on.ts-skin-one #right-nav-panel #rm_button_bar > #rm_button_search.active { color: var(--ts-accent) !important; }
+body.ts-on.ts-skin-one #right-nav-panel #rm_button_bar > :is(#character_sort_order, #character_sort_order + .select2-container) {
+    order: 2; flex: 1 1 0; min-width: 0; height: 44px; margin: 0; padding: 0 14px; border-radius: var(--t1-r-btn) !important; font-size: 13.5px;
+    border: 1px solid var(--t1-line) !important; background-color: transparent !important;
+}
+body.ts-on.ts-skin-one #right-nav-panel #rm_button_bar > #ts-h-tools { order: 3; }
+body.ts-on.ts-skin-one #ts-h-tools svg { width: 20px; height: 20px; fill: currentColor; }
+body.ts-on.ts-skin-one #right-nav-panel #rm_button_bar > #ts-h-tools[aria-expanded="true"] { background: var(--t1-fill) !important; color: var(--ts-send-icon) !important; }
+body.ts-on.ts-skin-one #right-nav-panel #rm_button_bar > :is(#rm_button_create, #rm_button_search, #ts-h-tools):active { transform: scale(.94); }
+/* Rare tools hide behind ⋯. ST gives them an inline display, so !important. */
+body.ts-on.ts-skin-one #right-nav-panel #rm_button_bar > :is(#character_import_button, #external_import_button, #rm_button_group_chats, #rm_buttons_container) { display: none !important; order: 10; }
+body.ts-on.ts-skin-one[data-ts-h-tools] #right-nav-panel #rm_button_bar > :is(#character_import_button, #external_import_button, #rm_button_group_chats) { display: flex !important; }
+body.ts-on.ts-skin-one[data-ts-h-tools] #right-nav-panel #rm_button_bar > #rm_buttons_container:not(:empty) { display: flex !important; gap: 6px; }
+
+/* ---------- search box, tag chips, paging ---------- */
+body.ts-on.ts-skin-one #right-nav-panel #character_search_bar {
+    height: 44px; margin: 8px 0 0; padding: 0 18px; box-sizing: border-box; border-radius: var(--t1-r-btn) !important; font-size: 14px;
+    background-color: var(--ts-field-bg) !important; border: 1px solid var(--t1-line) !important;
+}
+body.ts-on.ts-skin-one #rm_characters_block .rm_tag_controls { margin-top: 10px; }
+/* Paging row: tools and arrows on the left, the count after them, so nothing lands in the strip. */
+body.ts-on.ts-skin-one #right-nav-panel #rm_print_characters_pagination { gap: 4px; margin: 6px 0 4px; }
+body.ts-on.ts-skin-one #right-nav-panel #rm_print_characters_pagination > .menu_button {
+    order: -1; width: 40px; height: 40px; margin: 0; border: 0 !important; border-radius: 50% !important; background: transparent !important;
+    box-shadow: none; color: var(--t1-mut); font-size: 15px;
+}
+body.ts-on.ts-skin-one #right-nav-panel #rm_print_characters_pagination .paginationjs { flex: 1; flex-wrap: nowrap; justify-content: flex-start; gap: 4px; min-width: 0; }
+body.ts-on.ts-skin-one #right-nav-panel #rm_print_characters_pagination .paginationjs-nav { order: 2; width: auto; white-space: nowrap; font-size: 11.5px; color: var(--t1-mut); }
+
+/* ---------- cards: the whole card is the portrait, the name lies on it (as in Favourites on home) ---------- */
+body.ts-on.ts-skin-one:not(.charListGrid) #rm_print_characters_block { gap: 12px; padding: 4px 4px 90px; }
+body.ts-on.ts-skin-one:not(.charListGrid) #rm_print_characters_block :is(.character_select, .group_select) {
+    display: grid !important; grid-template-columns: minmax(0, 1fr); position: relative; border: 0; border-radius: var(--t1-r); background: var(--ts-bot-bubble); box-shadow: 0 16px 22px -16px #000;
+}
+body.ts-on.ts-skin-one:not(.charListGrid) #rm_print_characters_block :is(.character_select, .group_select) .avatar { grid-area: 1 / 1; border-radius: var(--t1-r) !important; }
+/* name shade + lit edge, drawn over the picture */
+body.ts-on.ts-skin-one:not(.charListGrid) #rm_print_characters_block :is(.character_select, .group_select) .avatar::after {
+    content: ""; position: absolute; inset: 0; height: auto; pointer-events: none; border-radius: var(--t1-r);
+    background: linear-gradient(transparent 46%, rgba(0, 0, 0, .55) 68%, rgba(0, 0, 0, .9));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .34), inset 0 0 0 1px rgba(255, 255, 255, .1);
+}
+body.ts-on.ts-skin-one:not(.charListGrid) #rm_print_characters_block .character_select.is_fav { box-shadow: 0 14px 28px -14px var(--ts-accent); }
+body.ts-on.ts-skin-one:not(.charListGrid) #rm_print_characters_block .character_select.is_fav .avatar::after { box-shadow: inset 0 0 0 1.5px var(--ts-accent); }
+body.ts-on.ts-skin-one:not(.charListGrid) #rm_print_characters_block :is(.character_select, .group_select) :is(.character_select_container, .group_select_container) {
+    grid-area: 1 / 1; align-self: end; min-width: 0; z-index: 1; padding: 0 12px 11px !important; pointer-events: none; color: #fff;
+}
+body.ts-on.ts-skin-one:not(.charListGrid) #rm_print_characters_block .ch_name {
+    color: #fff !important; font: var(--t1-hw) 15.5px/1.25 var(--t1-head); letter-spacing: var(--t1-track);
+}
+body.ts-on.ts-skin-one:not(.charListGrid) #rm_print_characters_block .ch_description { margin: 2px 0 0; min-height: 0; font-size: 11.5px; color: #fff; opacity: .78; }
+body.ts-on.ts-skin-one:not(.charListGrid) #rm_print_characters_block .tags_inline { display: none; }
+body.ts-on.ts-skin-one:not(.charListGrid) #rm_print_characters_block .character_select .ch_fav_icon {
+    pointer-events: auto; /* it lives inside the name layer, which lets taps through to the card */
+    z-index: 2; top: 8px; right: 8px; background: rgba(0, 0, 0, .45); color: transparent; -webkit-text-stroke: 1.4px #fff; text-shadow: none;
+}
+body.ts-on.ts-skin-one:not(.charListGrid) #rm_print_characters_block .character_select.is_fav .ch_fav_icon { color: var(--ts-accent); -webkit-text-stroke: 0; }
+
+/* ---------- character page ---------- */
+body.ts-on.ts-skin-one #right-nav-panel #rm_button_selected_ch { display: none !important; }
+body.ts-on.ts-skin-one:not([data-ts-charlist]) #right-nav-panel #right-nav-panel-tabs #result_info {
+    display: flex !important; flex-direction: row !important; flex-wrap: nowrap !important; justify-content: flex-start; align-items: center; gap: 4px; margin: 4px 4px 6px; font-size: 11.5px; color: var(--t1-mut);
+}
+body.ts-on.ts-skin-one #right-nav-panel #result_info #result_info_text { order: 2; flex: 1; text-align: right; }
+body.ts-on.ts-skin-one #right-nav-panel #result_info > :is(.rm_stats_button, #hideCharPanelAvatarButton) {
+    flex: none; width: 40px; height: 32px; margin: 0; display: flex; align-items: center; justify-content: center;
+}
+body.ts-on.ts-skin-one #right-nav-panel #avatar-and-name-block { padding: 0; margin: 0 0 12px; gap: 12px; border: 0; border-radius: 0; background: none; box-shadow: none; }
+/* #avatar_div is flattened so Start chat can sit under the portrait */
+body.ts-on.ts-skin-one #right-nav-panel #avatar-and-name-block #avatar_div { display: contents !important; }
+body.ts-on.ts-skin-one #right-nav-panel #avatar-and-name-block #avatar_div_div {
+    order: 1; position: relative; align-self: stretch !important; width: auto !important; height: auto !important; max-height: 47dvh; margin: 0 !important;
+    aspect-ratio: 3 / 4; border-radius: var(--t1-r-big) !important; overflow: hidden; box-shadow: 0 22px 30px -22px #000;
+}
+body.ts-on.ts-skin-one #right-nav-panel #avatar_div_div img#avatar_load_preview {
+    width: 100% !important; height: 100% !important; object-fit: cover; object-position: center 20%; border-radius: 0 !important; border: 0 !important; box-shadow: none !important;
+}
+body.ts-on.ts-skin-one #right-nav-panel #avatar_div_div::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: var(--t1-r-big);
+    background: linear-gradient(transparent 68%, color-mix(in srgb, var(--ts-bg) 70%, transparent));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), inset 0 0 0 1px rgba(255, 255, 255, .1);
+}
+body.ts-on.ts-skin-one #right-nav-panel #avatar-and-name-block #ts-h-start {
+    order: 2; position: relative; z-index: 1; width: auto; height: 50px; margin: -40px 16px 22px; cursor: pointer; border: 0; border-radius: var(--t1-r-btn);
+    background: var(--t1-fill); color: var(--ts-send-icon); font: 650 15.5px/1 var(--ts-font);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), var(--t1-glow); transition: transform 120ms var(--ts-ease);
+}
+body.ts-on.ts-skin-one #right-nav-panel #ts-h-start:active { transform: scale(.97); }
+body.ts-on.ts-skin-one #right-nav-panel #avatar-and-name-block #avatar_controls { order: 3; width: 100%; gap: 18px; }
+body.ts-on.ts-skin-one #right-nav-panel #avatar-and-name-block #tags_div { order: 4; margin-top: 6px; }
+
+/* Actions: two columns of labelled tiles. Wide, so both columns can be tapped. */
+body.ts-on.ts-skin-one #right-nav-panel #avatar-and-name-block #avatar_controls .form_create_bottom_buttons_block {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px !important; width: 100%; margin: 0; padding: 0;
+}
+body.ts-on.ts-skin-one #right-nav-panel #avatar-and-name-block #avatar_controls .form_create_bottom_buttons_block .menu_button {
+    position: relative; width: auto !important; min-width: 0; height: 48px !important; margin: 0; padding: 0 16px !important; display: flex; align-items: center; justify-content: flex-start !important; gap: 10px;
+    border: 1px solid transparent !important; border-radius: var(--p-fr) !important; background: var(--t1-face), var(--t1-edge) !important; box-shadow: var(--t1-drop) !important;
+    color: var(--ts-drawer-text); font-size: 15px; opacity: 1; transition: transform 120ms var(--ts-ease);
+}
+body.ts-on.ts-skin-one #right-nav-panel #avatar_controls .form_create_bottom_buttons_block .menu_button::before { width: 20px; flex: none; text-align: center; color: var(--ts-accent); }
+body.ts-on.ts-skin-one #right-nav-panel #avatar_controls .form_create_bottom_buttons_block .menu_button::after { font: 600 13.5px/1.2 var(--ts-font); white-space: nowrap; pointer-events: none; }
+body.ts-on.ts-skin-one #avatar_controls #favorite_button::after { content: "Favourite"; }
+body.ts-on.ts-skin-one #avatar_controls #favorite_button.fav_on { background: var(--t1-face), var(--t1-lit) !important; }
+body.ts-on.ts-skin-one #avatar_controls #advanced_div::after { content: "Details"; }
+body.ts-on.ts-skin-one #avatar_controls #world_button::after { content: "Lorebook"; }
+body.ts-on.ts-skin-one #avatar_controls .chat_lorebook_button::after { content: "Chat lore"; }
+body.ts-on.ts-skin-one #avatar_controls #char_connections_button::after { content: "Links"; }
+body.ts-on.ts-skin-one #avatar_controls #export_button::after { content: "Export"; }
+body.ts-on.ts-skin-one #avatar_controls #dupe_button::after { content: "Duplicate"; }
+body.ts-on.ts-skin-one #avatar_controls #create_button_label::after { content: "Save"; }
+body.ts-on.ts-skin-one #right-nav-panel #avatar_controls .form_create_bottom_buttons_block #delete_button { color: var(--ts-danger) !important; }
+body.ts-on.ts-skin-one #right-nav-panel #avatar_controls .form_create_bottom_buttons_block #delete_button::before { color: var(--ts-danger); }
+body.ts-on.ts-skin-one #avatar_controls #delete_button::after { content: "Delete"; }
+body.ts-on.ts-skin-one #right-nav-panel #avatar_controls .form_create_bottom_buttons_block .menu_button:active { transform: scale(.96); }
+body.ts-on.ts-skin-one #right-nav-panel #avatar-and-name-block #char-management-dropdown {
+    height: 46px !important; min-height: 46px; padding: 0 18px !important; border-radius: var(--p-fr) !important; text-align: start; text-align-last: start;
+    border: 1px solid var(--t1-line) !important; background-color: var(--ts-field-bg) !important;
+}
+body.ts-on.ts-skin-one #rm_ch_create_block #tagInput { height: 44px; border-radius: var(--t1-r-btn) !important; }
+
+/* Creator's notes: its two small buttons sit right after the title, left of the strip; the arrow stays at the far right. */
+body.ts-on.ts-skin-one #right-nav-panel #spoiler_free_desc #creators_notes_div > span.flex1 { flex: 0 0 auto; margin-right: 8px; }
+body.ts-on.ts-skin-one #right-nav-panel #spoiler_free_desc #creators_notes_div { justify-content: flex-start !important; }
+body.ts-on.ts-skin-one #right-nav-panel #spoiler_free_desc #creators_notes_div > .menu_button { width: 44px; height: 36px; }
+
+/* Text fields: each section is one raised surface. */
+body.ts-on.ts-skin-one #right-nav-panel #rm_ch_create_block :is(#descriptionWrapper, #firstMessageWrapper) {
+    margin: 0 0 12px; padding: 10px 12px 8px; border: 1px solid transparent; border-radius: var(--t1-r); background: var(--t1-face), var(--t1-edge); box-shadow: var(--t1-drop);
+}
+body.ts-on.ts-skin-one #right-nav-panel #rm_ch_create_block :is(.title_restorable .mdhotkey_location, #creators_notes_div span.flex1, #firstMessageWrapper .title_restorable > :first-child) {
+    font: var(--t1-hw) 15px/1.3 var(--t1-head); opacity: 1;
+}
+body.ts-on.ts-skin-one #right-nav-panel #rm_ch_create_block textarea { border-radius: var(--p-fr) !important; background-color: var(--ts-field-bg) !important; border: 1px solid var(--t1-line) !important; }
+
+@media (prefers-reduced-motion: reduce) {
+    body.ts-on.ts-skin-one #right-nav-panel :is(#rm_button_bar > *, #ts-h-start, .menu_button):active { transform: none; }
+}

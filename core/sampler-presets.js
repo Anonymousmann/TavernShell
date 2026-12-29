@@ -1,5 +1,5 @@
-// Reply styles (v0.3.5): one tap sets the AI response sliders. Used by ui/reply-styles.js (Original + Halo)
-// and ui/rings.js (Studio ring dial), so both sets of buttons give the same values ("two stars one job").
+// Reply styles (v0.3.5): one tap sets the AI response sliders. Used by ui/reply-styles.js
+// so every place that offers a style gives the same values.
 // Keys are the adapter's sampler keys (core/adapter.js SAMPLERS). A key whose slider this AI service
 // doesn't show is skipped. Values suit OpenRouter / modern chat models; Top K, Top A, Typical P and TFS are
 // put back to "off" so old leftovers can't fight the style.

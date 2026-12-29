@@ -1,15 +1,13 @@
 import os, sys
 # Style/layout cost of a 100-message chat, bubbles vs novel (CPU slowed 4x). Usage: SKIN=halo python3 novel_cost.py [url] ; 3 runs each.
 from playwright.sync_api import sync_playwright
-URL = sys.argv[1] if len(sys.argv) > 1 else os.environ.get('TS_URL', 'http://127.0.0.1:8003'); SKIN = os.environ.get('SKIN', 'original')
+URL = sys.argv[1] if len(sys.argv) > 1 else os.environ.get('TS_URL', 'http://127.0.0.1:8003'); SKIN = 'one'
 ADD = """(([name,mes,isUser])=>{const c=SillyTavern.getContext();const m={name,is_user:isUser,is_system:false,send_date:Date.now(),mes};c.chat.push(m);c.addOneMessage(m);})"""
 TXT = '*The corridor smells of rain.* The lamp flickers once, twice, and settles into a steady glow.\n\n"You came back," she says. "I wasn\'t sure you would."\n\nRachel Yu: "Help me!" she cries.'
 with sync_playwright() as pw:
     b = pw.chromium.launch(executable_path=os.environ.get('CHROME', '/usr/bin/google-chrome'))
     ctx = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2.75, is_mobile=True, has_touch=True)
     p = ctx.new_page(); p.goto(URL); p.wait_for_selector('body.ts-on', state='attached', timeout=60000); p.wait_for_timeout(5000); p.keyboard.press('Escape')
-    p.evaluate("document.dispatchEvent(new CustomEvent('ts:open-themes'))"); p.wait_for_timeout(700)
-    p.tap(f'.ts-lk-card[data-skin="{SKIN}"]'); p.wait_for_timeout(600); p.keyboard.press('Escape'); p.wait_for_timeout(600)
     p.evaluate("SillyTavern.getContext().selectCharacterById(0)"); p.wait_for_timeout(2500)
     for _ in range(3):
         if p.evaluate("!!document.querySelector('.popup[open], dialog[open]')"): p.keyboard.press('Escape'); p.wait_for_timeout(400)

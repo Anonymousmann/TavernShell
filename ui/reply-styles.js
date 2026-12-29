@@ -1,6 +1,5 @@
 // Reply styles (v0.3.5, owner 2026-12-08): Creative / Balanced / Precise / Roleplay buttons at the top of
 // AI response settings. One tap moves SillyTavern's own sliders (so ST saves them and presets keep working).
-// Original + Halo skins; Studio has the same buttons under its ring dial (ui/rings.js, same values).
 // Also fades the sliders ST shows but never sends to the current AI service (adapter samplersNotSent).
 import { PRESETS, ORDER, currentPreset, applyPreset } from '../core/sampler-presets.js';
 
@@ -60,13 +59,11 @@ function mount() {
     if (!root.isConnected) inner.prepend(root);
     refresh();
 }
-const sync = () => { if (api.skin?.get() === 'studio') { root?.remove(); refresh(); } else mount(); };
-
 export function init(a) {
     if (!a.active) return;
     api = a;
-    sync();
-    document.addEventListener('ts:skin-changed', sync);
+    mount();
+    document.addEventListener('ts:skin-changed', mount);
     a.st.onAiSettingsChange(later);
-    a.st.onAiPanelOpen(() => { if (!root?.isConnected && api.skin?.get() !== 'studio') mount(); else refresh(); });
+    a.st.onAiPanelOpen(() => { if (!root?.isConnected) mount(); else refresh(); });
 }

@@ -1,0 +1,197 @@
+/* One, part 3: the shared parts of every settings page: page title, section title, row, switch, text field, dropdown, slider,
+   buttons, fold. Every ST panel except Characters (#right-nav-panel) gets them from here, and so does Appearance (.ts-th-*),
+   so all pages match. A page's own css only arranges these parts; it never restyles them.
+   Sizes and surfaces for a new part: the --p-* values below. Names in brackets = the class or element that gets the part. */
+body.ts-on.ts-skin-one {
+    --p-pad: 16px;            /* page side padding */
+    --p-row: 48px;            /* a settings row */
+    --p-field: 44px;          /* text field, dropdown */
+    --p-btn: 40px;            /* button with words; icon button = 40 x 40 */
+    --p-fr: 14px;             /* corner of a field (moods with leaf corners: below) */
+    --p-card: var(--t1-r-card);           /* corner of a card or an open fold */
+    --p-label: 15px;          /* row and field text */
+    --p-small: 13px;          /* hints */
+    --p-well: color-mix(in srgb, var(--ts-bg) 55%, var(--t1-low));                 /* field: sunk into the page */
+    --p-well-line: color-mix(in srgb, var(--ts-drawer-text) 13%, transparent);
+    --p-sink: inset 0 2px 5px -2px rgba(0, 0, 0, .5);
+    --p-raise: var(--t1-face), var(--t1-edge);                                      /* background of a raised thing; border: 1px solid transparent */
+    --p-ring: 0 0 0 3px color-mix(in srgb, var(--ts-accent) 26%, transparent);      /* focus */
+    --tsl-a: var(--ts-accent); --tsl-b: var(--ts-accent-to); --tsl-core: var(--ts-accent);   /* sliders (ui/sliders.css) */
+}
+body.ts-on.ts-skin-one[data-ts-mood="green"] { --p-fr: 16px 4px 16px 4px; --p-step-l: 16px 0 0 4px; --p-step-r: 0 4px 16px 0; --t1-r-item: 12px 3px 12px 3px; --t1-r-seg: 14px 3px 14px 3px; }
+html[data-ts-mode="light"] body.ts-on.ts-skin-one { --p-sink: inset 0 1px 3px -1px rgba(60, 20, 45, .3); --p-well: var(--ts-bot-bubble-to); }
+
+/* ---------- Page: same side padding everywhere, big title at the left ---------- */
+@media screen and (max-width: 1000px) {
+    body.ts-on.ts-skin-one #top-settings-holder .drawer-content:not(#right-nav-panel) {
+        padding: 0 var(--p-pad) calc(32px + env(safe-area-inset-bottom, 0px)) !important; border-top: 0 !important;
+        font-size: var(--p-label); color: var(--ts-drawer-text);
+    }
+    body.ts-on.ts-skin-one #top-settings-holder .drawer-content:not(#right-nav-panel) > .ts-backbar {
+        height: 56px; margin: 0 calc(-1 * var(--p-pad)) 4px; padding: 0 var(--p-pad); border-bottom: 0;
+        background: linear-gradient(var(--ts-drawer-bg) 78%, transparent);
+    }
+    body.ts-on.ts-skin-one #top-settings-holder .drawer-content:not(#right-nav-panel) > .ts-backbar .ts-backtitle {
+        text-align: left; font: var(--t1-hw) 26px/1.2 var(--t1-head); letter-spacing: var(--t1-track);
+    }
+    /* The AI response page has an inner scroller with its own padding: the page's is enough. */
+    body.ts-on.ts-skin-one #left-nav-panel .scrollableInner { padding: 0 0 32px !important; }
+    body.ts-on.ts-skin-one.ts-skin-one #top-settings-holder #left-nav-panel.drawer-content:not(#right-nav-panel) { padding-bottom: 0 !important; }
+}
+body.ts-on.ts-skin-one #top-settings-holder .drawer-content:not(#right-nav-panel) hr {
+    height: 1px; border: 0; margin: 14px 0; opacity: 1; background: var(--t1-line); background-image: none;
+}
+
+/* ---------- Section title  [h3, h4, .standoutHeader, .range-block-title in a banner, .ts-th-sec h3] ---------- */
+body.ts-on.ts-skin-one.ts-skin-one #top-settings-holder .drawer-content:not(#right-nav-panel) h3:not(.inline-drawer-header > h3),
+body.ts-on.ts-skin-one.ts-skin-one #top-settings-holder .drawer-content:not(#right-nav-panel) h4:not(.inline-drawer-header > h4),
+body.ts-on.ts-skin-one.ts-skin-one #top-settings-holder .drawer-content:not(#right-nav-panel) .standoutHeader:not(.inline-drawer-header),
+body.ts-on.ts-skin-one.ts-skin-one .ts-th-sec h3 {
+    margin: 22px 0 8px !important; font: var(--t1-hw) 17px/1.3 var(--t1-head) !important; letter-spacing: -.01em;
+    text-transform: none; text-align: left; color: var(--ts-drawer-text); opacity: 1;
+}
+body.ts-on.ts-skin-one.ts-skin-one #top-settings-holder .drawer-content:not(#right-nav-panel) h4.title_restorable > span { opacity: 1; }
+body.ts-on.ts-skin-one.ts-skin-one .ts-th-sec h3 { margin: 0 0 8px !important; }
+body.ts-on.ts-skin-one .ts-th-sec { padding: 20px 0; border-top-color: var(--t1-line); }
+
+/* ---------- Row with a switch at the far right  [.checkbox_label.ts-cb, .ts-th-row]. The whole row is tappable (a label). ---------- */
+body.ts-on.ts-skin-one #top-settings-holder .drawer-content:not(#right-nav-panel) .checkbox_label.ts-cb,
+body.ts-on.ts-skin-one .ts-th-row {
+    min-height: var(--p-row); padding: 4px 0; margin: 0; gap: 12px !important; font-size: var(--p-label); line-height: 1.35;
+    color: var(--ts-drawer-text); -webkit-tap-highlight-color: transparent;
+}
+body.ts-on.ts-skin-one #top-settings-holder .drawer-content:not(#right-nav-panel) .checkbox_label.ts-cb { flex: 1 1 100%; width: 100%; box-sizing: border-box; }
+body.ts-on.ts-skin-one #top-settings-holder .drawer-content:not(#right-nav-panel) .checkbox_label.ts-cb :is(small, span) { font-size: inherit; opacity: 1; }
+body.ts-on.ts-skin-one #top-settings-holder .drawer-content:not(#right-nav-panel) .checkbox_label.ts-cb + .checkbox_label.ts-cb,
+body.ts-on.ts-skin-one .ts-th-row + .ts-th-row { margin-top: 0; border-top: 1px solid var(--t1-line); }
+body.ts-on.ts-skin-one .ts-th-row-hl { flex-wrap: wrap; background: none; border-radius: 0; padding: 10px 0; }
+
+/* ---------- Switch: 46 x 28, stays at the far right, past the dead strip ---------- */
+body.ts-on.ts-skin-one #top-settings-holder .drawer-content:not(#right-nav-panel) .checkbox_label > input[type="checkbox"],
+body.ts-on.ts-skin-one .ts-th-switch {
+    width: 46px; height: 28px; border-radius: 14px; border: 1px solid var(--p-well-line); background: var(--p-well); box-shadow: var(--p-sink);
+}
+body.ts-on.ts-skin-one #top-settings-holder .drawer-content:not(#right-nav-panel) .checkbox_label > input[type="checkbox"]::before,
+body.ts-on.ts-skin-one .ts-th-switch::after {
+    top: 3px; left: 3px; width: 20px; height: 20px; background: var(--t1-mut); box-shadow: 0 2px 5px rgba(0, 0, 0, .35);
+}
+body.ts-on.ts-skin-one #top-settings-holder .drawer-content:not(#right-nav-panel) .checkbox_label > input[type="checkbox"]:checked,
+body.ts-on.ts-skin-one .ts-th-switch:checked { background: var(--t1-fill); border-color: transparent; box-shadow: 0 5px 14px -7px var(--ts-accent); }
+body.ts-on.ts-skin-one #top-settings-holder .drawer-content:not(#right-nav-panel) .checkbox_label > input[type="checkbox"]:checked::before,
+body.ts-on.ts-skin-one .ts-th-switch:checked::after { transform: translateX(18px); background: #fff; }
+body.ts-on.ts-skin-one #top-settings-holder .drawer-content:not(#right-nav-panel) .checkbox_label > input[type="checkbox"]:active::before { width: 20px; }
+body.ts-on.ts-skin-one #top-settings-holder .drawer-content:not(#right-nav-panel) .checkbox_label > input[type="checkbox"]:checked:active::before { transform: translateX(18px); }
+
+/* ---------- Text field, dropdown, long text  [input.text_pole / text / number / search / password, select, textarea, .ts-th-line, .ts-th-text] ---------- */
+body.ts-on.ts-skin-one.ts-skin-one #top-settings-holder .drawer-content:not(#right-nav-panel) :is(input.text_pole, input[type="text"], input[type="search"], input[type="password"], input[type="url"], input[type="number"], select):not([type="checkbox"], [type="range"]),
+body.ts-on.ts-skin-one #top-settings-holder .drawer-content:not(#right-nav-panel) .select2-container .select2-selection,
+body.ts-on.ts-skin-one .ts-th-line,
+body.ts-on.ts-skin-one .ts-th-select {
+    height: var(--p-field); min-height: var(--p-field); padding: 0 14px; margin-block: 4px; border: 1px solid var(--p-well-line) !important; border-radius: var(--p-fr) !important;
+    background-color: var(--p-well) !important; box-shadow: var(--p-sink); color: var(--ts-field-text) !important; font-size: var(--p-label);
+}
+body.ts-on.ts-skin-one.ts-skin-one #top-settings-holder .drawer-content:not(#right-nav-panel) select:not([multiple]) { padding-right: 34px; text-overflow: ellipsis; }
+body.ts-on.ts-skin-one #top-settings-holder .drawer-content:not(#right-nav-panel) textarea:not(#settingsSearch),
+body.ts-on.ts-skin-one .ts-th-text {
+    padding: 11px 14px; border: 1px solid var(--p-well-line) !important; border-radius: var(--p-fr) !important;
+    background-color: var(--p-well) !important; box-shadow: var(--p-sink); font-size: 14.5px; line-height: 1.5;
+}
+body.ts-on.ts-skin-one.ts-skin-one #top-settings-holder .drawer-content:not(#right-nav-panel) #settingsSearch { height: var(--p-field); min-height: var(--p-field); padding: 11px 14px; font-size: var(--p-label); border-radius: var(--p-fr) !important; }
+body.ts-on.ts-skin-one.ts-skin-one #top-settings-holder .drawer-content:not(#right-nav-panel) :is(input:not([type="checkbox"], [type="range"], [type="radio"]), select, textarea):focus,
+body.ts-on.ts-skin-one .ts-th-root :is(.ts-th-line, .ts-th-text, .ts-th-select):focus {
+    outline: 0; border-color: var(--ts-accent) !important; box-shadow: var(--p-ring);
+}
+/* ST's multi-pick boxes (select2). */
+body.ts-on.ts-skin-one #top-settings-holder .drawer-content:not(#right-nav-panel) .select2-container .select2-selection--multiple { height: auto; padding: 5px 8px; }
+body.ts-on.ts-skin-one #top-settings-holder .drawer-content:not(#right-nav-panel) .select2-container .select2-search__field:not(#ts-x1):not([type="range"]) {
+    height: 30px !important; min-height: 30px !important; margin: 0; padding: 0 6px !important; border: 0 !important; background: none !important; box-shadow: none !important;
+}
+body.ts-on.ts-skin-one #top-settings-holder .drawer-content:not(#right-nav-panel) .select2-container .select2-selection__rendered { line-height: 42px; color: inherit; }
+body.ts-on.ts-skin-one #top-settings-holder .drawer-content:not(#right-nav-panel) .select2-container .select2-selection--multiple .select2-selection__rendered { line-height: 1.5; }
+body.ts-on.ts-skin-one #top-settings-holder .drawer-content:not(#right-nav-panel) .select2-container .select2-selection__arrow { top: 9px; right: 9px; }
+body.ts-on.ts-skin-one .select2-dropdown { background: var(--t1-top) !important; border: 1px solid var(--p-well-line) !important; border-radius: var(--p-fr); overflow: hidden; color: var(--ts-drawer-text); }
+body.ts-on.ts-skin-one .select2-results__option { min-height: 40px; box-sizing: border-box; padding: 10px 14px; }
+body.ts-on.ts-skin-one .select2-container .select2-results__option--highlighted { background: color-mix(in srgb, var(--ts-accent) 18%, transparent) !important; color: var(--ts-drawer-text) !important; }
+
+/* ---------- Button with words  [.menu_button.ts-mb-label / .ts-mb-bare, .ts-th-btn]; the page's main one = accent fill ---------- */
+body.ts-on.ts-skin-one #top-settings-holder .drawer-content:not(#right-nav-panel) .menu_button:not(.fa-solid, .fa-regular, .fa-brands):is(.ts-mb-label, .ts-mb-bare),
+body.ts-on.ts-skin-one .ts-th-btn {
+    height: var(--p-btn); min-height: var(--p-btn) !important; padding: 0 18px !important; gap: 8px; border: 1px solid transparent !important; border-radius: var(--t1-r-btn) !important;
+    background: var(--p-raise) !important; box-shadow: var(--t1-drop); color: var(--ts-drawer-text) !important; font-size: 14px; font-weight: 600;
+    transition: transform 120ms var(--ts-ease);
+}
+body.ts-on.ts-skin-one #top-settings-holder .drawer-content:not(#right-nav-panel) .menu_button:not(.fa-solid, .fa-regular, .fa-brands):is(.ts-mb-label, .ts-mb-bare):active,
+body.ts-on.ts-skin-one .ts-th-btn:active { transform: scale(.96); }
+body.ts-on.ts-skin-one #top-settings-holder .drawer-content:not(#right-nav-panel) .menu_button.ts-mb-label > i { color: var(--ts-accent); opacity: 1; font-size: 14px; }
+body.ts-on.ts-skin-one #top-settings-holder .drawer-content:not(#right-nav-panel) .menu_button[id^="api_button"]:not(.fa-solid, .fa-regular, .fa-brands):is(.ts-mb-label, .ts-mb-bare),
+body.ts-on.ts-skin-one .ts-th-btn.ts-th-btn-primary { background: var(--t1-fill) !important; box-shadow: var(--t1-glow); color: var(--ts-send-icon) !important; }
+body.ts-on.ts-skin-one #top-settings-holder .drawer-content:not(#right-nav-panel) .menu_button:is(.red_button, .redWarningBG):not(.fa-solid, .fa-regular, .fa-brands):is(.ts-mb-label, .ts-mb-bare),
+body.ts-on.ts-skin-one .ts-th-btn.ts-th-btn-danger { color: var(--ts-danger) !important; }
+
+/* ---------- Icon button  [.menu_button.fa-*, .ts-mb-icon]: 40 x 40, no box; red ones = red icon ---------- */
+body.ts-on.ts-skin-one #top-settings-holder .drawer-content:not(#right-nav-panel) .menu_button:is(.fa-solid, .fa-regular, .fa-brands, .ts-mb-icon):not(.quick_context_size) {
+    width: 40px !important; height: 40px !important; min-width: 40px; min-height: 40px !important; font-size: 16px; opacity: 1;
+    color: var(--t1-mut) !important; box-shadow: none;
+}
+body.ts-on.ts-skin-one #top-settings-holder .drawer-content:not(#right-nav-panel) .menu_button:is(.fa-solid, .fa-regular, .fa-brands, .ts-mb-icon):is(.red_button, .redWarningBG) {
+    background: none !important; color: var(--ts-danger) !important;
+}
+body.ts-on.ts-skin-one #top-settings-holder .drawer-content:not(#right-nav-panel) .menu_button:is(.fa-solid, .fa-regular, .fa-brands, .ts-mb-icon):is(:active, .active, .toggleEnabled) {
+    background: color-mix(in srgb, var(--ts-accent) 16%, transparent) !important; color: var(--ts-accent) !important;
+}
+
+/* Preset rows (ui/preset-more.js): dropdown, save, then the ⌄ on the far side of the dead strip. */
+body.ts-on.ts-skin-one #top-settings-holder .ts-pm-btn { width: 40px; height: 40px; margin-left: 13vw; font-size: 15px; color: var(--t1-mut); opacity: 1; }
+body.ts-on.ts-skin-one #top-settings-holder .ts-pm-pill { height: 38px; padding: 0 14px; border-radius: var(--t1-r-btn); border: 1px solid transparent; background: var(--p-raise); }
+
+/* ---------- Pick one of a few  [.ts-th-seg > .ts-th-seg-btn]: one sunk track, the chosen one raised ---------- */
+body.ts-on.ts-skin-one .ts-th-seg { gap: 2px; padding: 3px; border-radius: var(--t1-r-btn); background: var(--p-well); box-shadow: var(--p-sink), inset 0 0 0 1px var(--p-well-line); }
+body.ts-on.ts-skin-one .ts-th-row-hl > .ts-th-seg { flex: 1 1 100%; box-sizing: border-box; }
+body.ts-on.ts-skin-one .ts-th-seg .ts-th-seg-btn { border-radius: var(--t1-r-seg, 999px); flex: 1 1 0; min-width: 0; height: 38px; padding: 0 6px; border: 0; background: none; color: var(--t1-mut); font-size: 13.5px; }
+body.ts-on.ts-skin-one .ts-th-seg .ts-th-seg-btn.is-on { background: var(--t1-fill); box-shadow: 0 6px 16px -8px var(--ts-accent); color: var(--ts-send-icon); }
+
+/* Mood chips (Appearance): as wide as their name. */
+body.ts-on.ts-skin-one .ts-lk-moods { display: flex; flex-wrap: wrap; gap: 8px; padding-right: calc(var(--t1-clear) - 20px); }
+body.ts-on.ts-skin-one .ts-lk-mood { width: auto; min-width: 0; height: 40px; min-height: 40px; padding: 0 16px 0 12px; border-radius: var(--t1-r-btn); }
+
+/* Avatar shapes: five of them, so the little picture sits above the word. */
+body.ts-on.ts-skin-one .ts-th-shape-seg .ts-th-seg-btn { flex-direction: column; gap: 5px; height: 50px; font-size: 12px; }
+body.ts-on.ts-skin-one .ts-th-shape-pv { width: 17px; height: 17px; flex: 0 0 17px; }
+
+/* ---------- Fold  [.inline-drawer]: raised pill, opens into a card; folds inside it stay plain ---------- */
+body.ts-on.ts-skin-one #top-settings-holder .drawer-content:not(#right-nav-panel) .inline-drawer:not(.inline-drawer .inline-drawer) {
+    min-height: 52px; margin: 0 0 8px; border: 1px solid transparent; border-radius: var(--p-card) !important; background: var(--p-raise); box-shadow: var(--t1-drop);
+}
+body.ts-on.ts-skin-one #top-settings-holder .drawer-content:not(#right-nav-panel) .inline-drawer:not(.inline-drawer .inline-drawer) > .inline-drawer-header {
+    height: 50px; min-height: 50px !important; padding: 0 16px !important; font-size: var(--p-label);
+}
+body.ts-on.ts-skin-one #top-settings-holder .drawer-content:not(#right-nav-panel) .inline-drawer:not(.inline-drawer .inline-drawer) > .inline-drawer-content { padding: 0 8px 14px 14px !important; }
+body.ts-on.ts-skin-one #top-settings-holder .drawer-content:not(#right-nav-panel) .inline-drawer-header .inline-drawer-icon { color: var(--t1-mut); opacity: 1 !important; }
+
+/* ---------- Slider  [.ts-range-row / -row2 / -blk]: name at the left; − number + at the right; rail below.
+   The number sits over the dead strip (its left half stays tappable), − and + sit on either side of it. ---------- */
+body.ts-on.ts-skin-one #top-settings-holder .drawer-content .ts-steps,
+body.ts-on.ts-skin-one #left-nav-panel .ts-steps { grid-template-columns: minmax(0, 1fr) auto auto auto; column-gap: 0 !important; margin: 6px 0 12px; }
+body.ts-on.ts-skin-one #top-settings-holder .drawer-content .ts-steps > .ts-rk1,
+body.ts-on.ts-skin-one #top-settings-holder .drawer-content .ts-steps > .range-block-title,
+body.ts-on.ts-skin-one #left-nav-panel .ts-steps > .ts-rk1,
+body.ts-on.ts-skin-one #left-nav-panel .ts-steps > .range-block-title { padding-right: 10px; font-size: var(--p-label); font-weight: 500; line-height: 1.3; }
+body.ts-on.ts-skin-one #top-settings-holder .drawer-content .ts-steps > .ts-step { grid-row: 1; }
+body.ts-on.ts-skin-one #top-settings-holder .drawer-content .ts-steps > .ts-step-down { grid-column: 2; }
+body.ts-on.ts-skin-one.ts-skin-one #top-settings-holder .drawer-content .ts-steps.ts-range-row > input.neo-range-input { grid-column: 3; }
+body.ts-on.ts-skin-one #top-settings-holder .drawer-content .ts-steps > .ts-step-up { grid-column: 4; }
+body.ts-on.ts-skin-one #top-settings-holder .drawer-content .ts-steps.ts-range-row2 > .ts-range-num,
+body.ts-on.ts-skin-one #top-settings-holder .drawer-content .ts-steps.ts-range-blk > .range-block-range-and-counter > .range-block-counter { grid-column: 2 / -1; display: flex; align-items: center; }
+body.ts-on.ts-skin-one #top-settings-holder .drawer-content .ts-step {
+    flex: none; box-sizing: border-box; width: 38px; height: 38px; margin: 0; padding: 0; border: 1px solid var(--p-well-line); background: var(--t1-top); color: var(--ts-accent);
+    font: 600 20px/1 var(--ts-font); cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+}
+body.ts-on.ts-skin-one #top-settings-holder .drawer-content .ts-step-down { border-radius: var(--p-step-l, 13px 0 0 13px); border-right: 0; }
+body.ts-on.ts-skin-one #top-settings-holder .drawer-content .ts-step-up { border-radius: var(--p-step-r, 0 13px 13px 0); border-left: 0; }
+body.ts-on.ts-skin-one #top-settings-holder .drawer-content .ts-step:active { background: color-mix(in srgb, var(--ts-accent) 24%, var(--t1-top)); }
+body.ts-on.ts-skin-one.ts-skin-one.ts-on #top-settings-holder .drawer-content:not(#ts-x1):not(#ts-x2) .ts-steps :is(.neo-range-input, .range-block-counter input) {
+    width: 24vw !important; max-width: 104px; height: 38px !important; min-height: 38px !important; border-radius: 0 !important; border: 1px solid var(--p-well-line) !important;
+    background-color: var(--p-well) !important; box-shadow: none; font-size: 14.5px; font-weight: 600;
+}
+body.ts-on.ts-skin-one #top-settings-holder .drawer-content input[type="range"] { background-color: color-mix(in srgb, var(--ts-drawer-text) 14%, transparent) !important; }
+body.ts-on.ts-skin-one #top-settings-holder .drawer-content .ts-steps-wrap { flex-wrap: wrap; }

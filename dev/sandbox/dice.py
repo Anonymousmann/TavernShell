@@ -2,7 +2,7 @@ import os, sys, json
 # Dice (ui/dice.js, v0.5.0). Usage: python3 dice.py [original|studio|halo]; env TS_URL
 from playwright.sync_api import sync_playwright
 URL = os.environ.get('TS_URL', 'http://127.0.0.1:8002'); OUT = '/tmp/ts-dice'; os.makedirs(OUT, exist_ok=True)
-SKIN = sys.argv[1] if len(sys.argv) > 1 else 'halo'
+SKIN = 'one'  # the only look
 res = []
 def check(n, ok, info=''): res.append(bool(ok)); print(('PASS ' if ok else 'FAIL ') + n + (f'  ({info})' if info else ''))
 TA = "document.getElementById('send_textarea')"
@@ -16,9 +16,6 @@ with sync_playwright() as pw:
     p.add_init_script("localStorage.setItem('ts_test','1'); if(!sessionStorage.getItem('d0')){localStorage.removeItem('tavernshell_dice');sessionStorage.setItem('d0','1')}")
     p.goto(URL); p.wait_for_selector('body.ts-on', state='attached', timeout=60000); p.wait_for_timeout(3000)
     p.keyboard.press('Escape')
-    if SKIN in ('studio', 'halo'):
-        p.evaluate("document.dispatchEvent(new CustomEvent('ts:open-themes'))"); p.wait_for_timeout(700)
-        p.tap(f'.ts-lk-card[data-skin="{SKIN}"]'); p.wait_for_timeout(600); p.keyboard.press('Escape'); p.wait_for_timeout(600)
     p.evaluate("(()=>{const s=document.getElementById('main_api'); s.value='openai'; s.dispatchEvent(new Event('change',{bubbles:true}));})()"); p.wait_for_timeout(1500)
     idx = p.evaluate("SillyTavern.getContext().characters.findIndex(c=>c.name==='Mira')")
     p.evaluate(f"SillyTavern.getContext().selectCharacterById({idx})"); p.wait_for_timeout(2500)

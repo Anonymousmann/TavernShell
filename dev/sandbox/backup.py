@@ -2,8 +2,8 @@ import os, sys, json, re
 # Backup and restore (ui/backup.js, v0.4.2). Usage: python3 backup.py [halo|studio|original]; env TS_URL
 from playwright.sync_api import sync_playwright
 URL = os.environ.get('TS_URL', 'http://127.0.0.1:8003'); OUT = '/tmp/ts-backup'; os.makedirs(OUT, exist_ok=True)
-SKIN = sys.argv[1] if len(sys.argv) > 1 else 'original'
-OTHER = 'studio' if SKIN == 'halo' else 'halo'
+SKIN = sys.argv[1] if len(sys.argv) > 1 else 'neon'   # a mood (one look since v0.7.11)
+OTHER = 'aurum' if SKIN != 'aurum' else 'iris'
 res = []
 def check(n, ok, info=''): res.append(bool(ok)); print(('PASS ' if ok else 'FAIL ') + n + (f'  ({info})' if info else ''))
 S = "SillyTavern.getContext().extensionSettings.TavernShell"
@@ -24,7 +24,7 @@ with sync_playwright() as pw:
         p.keyboard.press('Escape')
     def skin(name):
         p.evaluate("document.dispatchEvent(new CustomEvent('ts:open-themes'))"); p.wait_for_timeout(700)
-        p.tap(f'.ts-lk-card[data-skin="{name}"]'); p.wait_for_timeout(600); p.keyboard.press('Escape'); p.wait_for_timeout(600)
+        p.evaluate("m => document.querySelector(`.ts-lk-mood[data-mood=${m}]`).click()", name); p.wait_for_timeout(600); p.keyboard.press('Escape'); p.wait_for_timeout(600)
     def save_wait():
         p.evaluate("SillyTavern.getContext().saveSettingsDebounced()"); p.wait_for_timeout(2500)
     def open_sheet():
@@ -38,10 +38,9 @@ with sync_playwright() as pw:
         p.wait_for_selector('body.ts-on', state='attached', timeout=60000); p.wait_for_timeout(3000); p.keyboard.press('Escape')
 
     boot()
-    if SKIN != 'original': skin(SKIN)
-    else: skin('original')
+    skin(SKIN)
     # sane starting state
-    p.evaluate(f"""(()=>{{const s={S};s.skin={json.dumps(SKIN)};s.avatarShape='squircle';s.customThemes=[{json.dumps(THEME)}];s.bookmarks=[{json.dumps(MARK)}];s.lastBackup=0;}})()""")
+    p.evaluate(f"""(()=>{{const s={S};s.oneMood={json.dumps(SKIN)};s.avatarShape='squircle';s.customThemes=[{json.dumps(THEME)}];s.bookmarks=[{json.dumps(MARK)}];s.lastBackup=0;}})()""")
     save_wait(); localstorage_clear = p.evaluate("localStorage.removeItem('ts-backup-undo')")
 
     open_sheet()
@@ -65,7 +64,7 @@ with sync_playwright() as pw:
     manifest = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'manifest.json')))
     check('JSON shape', data['app'] == 'TavernShell' and data['format'] == 1 and data['version'] == manifest['version'] and re.match(r'\d{4}-\d\d-\d\dT', data['created']) and isinstance(data['settings'], dict), (data.get('version'), manifest['version']))
     check('no bootLook / bootVer in file', 'bootLook' not in data['settings'] and 'bootVer' not in data['settings'])
-    check('file holds skin, avatarShape, theme, bookmark', data['settings']['skin'] == SKIN and data['settings']['avatarShape'] == 'squircle' and data['settings']['customThemes'][0]['name'] == 'Backup Test' and len(data['settings']['bookmarks']) == 1)
+    check('file holds skin, avatarShape, theme, bookmark', data['settings']['oneMood'] == SKIN and data['settings']['avatarShape'] == 'squircle' and data['settings']['customThemes'][0]['name'] == 'Backup Test' and len(data['settings']['bookmarks']) == 1)
     check('toast "Backup saved to your Downloads"', p.evaluate("[...document.querySelectorAll('#toast-container *')].some(e=>e.textContent.trim()==='Backup saved to your Downloads')"))
     check('last backup: today', 'today' in p.evaluate("document.querySelector('.ts-bk .ts-rpg-when').textContent"))
     check('soft note gone after backup', not p.evaluate("!!document.querySelector('.ts-bk .ts-bk-soft')"))
@@ -80,7 +79,7 @@ with sync_playwright() as pw:
     # ---- change things ----
     p.evaluate(f"""(()=>{{const s={S};s.avatarShape='circle';s.customThemes=[];s.bookmarks=[];}})()""")
     p.keyboard.press('Escape'); skin(OTHER); save_wait()
-    check('changed: skin is the other one', p.evaluate(S + ".skin") == OTHER)
+    check('changed: skin is the other one', p.evaluate(S + ".oneMood") == OTHER)
 
     # ---- invalid files change nothing ----
     snap = p.evaluate("JSON.stringify(" + S + ")")
@@ -111,7 +110,7 @@ with sync_playwright() as pw:
     pick(open(path, 'rb').read())
     card = p.evaluate("document.querySelector('.ts-bk .ts-bk-card')?.textContent||''")
     check('summary: "Backup from <date>, TavernShell <ver>"', card.startswith('Backup from ') and f"TavernShell {manifest['version']}" in card, card[:70])
-    check('summary: counts', 'Custom themes: 1' in card and 'Bookmarks: 1' in card and ('Look: ' + SKIN.capitalize()) in card, card)
+    check('summary: counts', 'Custom themes: 1' in card and 'Bookmarks: 1' in card and 'Look: One' in card, card)
     check('summary: Restore + Cancel buttons', p.evaluate("[...document.querySelectorAll('.ts-bk .ts-bk-card .ts-bk-btn')].map(b=>b.textContent)") == ['Restore', 'Cancel'])
     p.screenshot(path=f'{OUT}/{SKIN}-4-summary.png')
     p.tap('.ts-bk .ts-bk-card .ts-bk-ghost'); p.wait_for_timeout(400)
@@ -121,16 +120,16 @@ with sync_playwright() as pw:
     pick(open(path, 'rb').read())
     reload_after(lambda: p.tap('.ts-bk .ts-bk-card .ts-bk-primary'))
     st = p.evaluate(S)
-    check('after reload: values are back', st['skin'] == SKIN and st['avatarShape'] == 'squircle' and st['customThemes'][0]['name'] == 'Backup Test' and len(st['bookmarks']) == 1, (st['skin'], st['avatarShape']))
-    check('skin class applied', p.evaluate(f"document.body.classList.contains('ts-skin-{SKIN}')") if SKIN != 'original' else not p.evaluate("document.body.classList.contains('ts-skin-halo')||document.body.classList.contains('ts-skin-studio')"))
+    check('after reload: values are back', st['oneMood'] == SKIN and st['avatarShape'] == 'squircle' and st['customThemes'][0]['name'] == 'Backup Test' and len(st['bookmarks']) == 1, (st['oneMood'], st['avatarShape']))
+    check('mood applied', p.evaluate('document.body.dataset.tsMood') == SKIN)
     sv = p.evaluate(SERVER)
-    check('server file has the restored values', sv['skin'] == SKIN and sv['avatarShape'] == 'squircle' and sv['customThemes'][0]['name'] == 'Backup Test' and len(sv['bookmarks']) == 1)
+    check('server file has the restored values', sv['oneMood'] == SKIN and sv['avatarShape'] == 'squircle' and sv['customThemes'][0]['name'] == 'Backup Test' and len(sv['bookmarks']) == 1)
     check('still enabled, bootLook untouched', st['enabled'] is True)
     # fresh browser context = what a fresh phone page sees
     ctx2 = b.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True); q = ctx2.new_page()
     q.goto(URL); q.wait_for_selector('body.ts-on', state='attached', timeout=60000); q.wait_for_timeout(2500)
     s2 = q.evaluate(S)
-    check('fresh page load: restored values persisted', s2['skin'] == SKIN and s2['avatarShape'] == 'squircle' and len(s2['bookmarks']) == 1 and s2['customThemes'][0]['name'] == 'Backup Test')
+    check('fresh page load: restored values persisted', s2['oneMood'] == SKIN and s2['avatarShape'] == 'squircle' and len(s2['bookmarks']) == 1 and s2['customThemes'][0]['name'] == 'Backup Test')
     ctx2.close()
 
     # ---- undo ----
@@ -140,10 +139,10 @@ with sync_playwright() as pw:
     p.screenshot(path=f'{OUT}/{SKIN}-5-undo.png')
     reload_after(lambda: p.tap('.ts-bk .ts-bk-undo'))
     st = p.evaluate(S)
-    check('after undo: previous values back (circle, no themes/bookmarks, other skin)', st['skin'] == OTHER and st['avatarShape'] == 'circle' and st['customThemes'] == [] and st['bookmarks'] == [], (st['skin'], st['avatarShape']))
+    check('after undo: previous values back (circle, no themes/bookmarks, other skin)', st['oneMood'] == OTHER and st['avatarShape'] == 'circle' and st['customThemes'] == [] and st['bookmarks'] == [], (st['oneMood'], st['avatarShape']))
     check('undo copy removed', p.evaluate("localStorage.getItem('ts-backup-undo')") is None)
     sv = p.evaluate(SERVER)
-    check('server has the undone values', sv['skin'] == OTHER and sv['avatarShape'] == 'circle' and sv['bookmarks'] == [])
+    check('server has the undone values', sv['oneMood'] == OTHER and sv['avatarShape'] == 'circle' and sv['bookmarks'] == [])
     open_sheet()
     check('no undo button any more', not p.evaluate("[...document.querySelectorAll('.ts-bk .ts-bk-btn')].some(b=>b.textContent==='Undo last restore')"))
     p.keyboard.press('Escape'); p.wait_for_timeout(400)
@@ -153,10 +152,10 @@ with sync_playwright() as pw:
     open_sheet(); pick(evil)
     card = p.evaluate("document.querySelector('.ts-bk .ts-bk-card')?.textContent||''")
     check('hostile: summary shows ignored items', 'will be ignored' in card, card[-140:])
-    check('hostile: nothing changed before Restore', p.evaluate(S + ".skin") == OTHER)
+    check('hostile: nothing changed before Restore', p.evaluate(S + ".oneMood") == OTHER)
     reload_after(lambda: p.tap('.ts-bk .ts-bk-card .ts-bk-primary'))
     st = p.evaluate(S)
-    check('hostile: skin + avatarShape applied', st['skin'] == 'halo' and st['avatarShape'] == 'rounded', (st['skin'], st['avatarShape']))
+    check('hostile: skin + avatarShape applied', st['skin'] == 'one' and st['avatarShape'] == 'rounded', (st['oneMood'], st['avatarShape']))
     check('hostile: enabled stays boolean true', st['enabled'] is True)
     check('hostile: nothing polluted', p.evaluate("({}).polluted===undefined && ({}).polluted2===undefined && Object.prototype.polluted===undefined"))
     check('hostile: unknown key dropped', 'nope' not in st and not p.evaluate(S + ".hasOwnProperty('__proto__')"))
@@ -166,11 +165,11 @@ with sync_playwright() as pw:
     check('hostile: page still styled (body visible)', p.evaluate("getComputedStyle(document.body).display") != 'none')
 
     # ---- clean up: sane sandbox ----
-    p.evaluate(f"""(()=>{{const s={S};s.skin='original';s.enabled=true;s.avatarShape='theme';s.customThemes=[];s.bookmarks=[];s.lastBackup=0;localStorage.removeItem('ts-backup-undo');}})()""")
+    p.evaluate(f"""(()=>{{const s={S};s.enabled=true;s.avatarShape='theme';s.customThemes=[];s.bookmarks=[];s.lastBackup=0;localStorage.removeItem('ts-backup-undo');}})()""")
     save_wait(); boot()
-    skin('original'); save_wait()
+    skin('velvet'); save_wait()
     sv = p.evaluate(SERVER)
-    check('sandbox restored: skin original, enabled', sv['skin'] == 'original' and sv['enabled'] is True)
+    check('sandbox restored: Velvet, enabled', sv['oneMood'] == 'velvet' and sv['enabled'] is True)
     check('no TavernShell errors in console', not errs, errs[:2])
     b.close()
 print(f'{sum(res)}/{len(res)} passed'); sys.exit(0 if all(res) else 1)

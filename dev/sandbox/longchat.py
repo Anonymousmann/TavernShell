@@ -5,8 +5,8 @@ Usage: SKIN=original|studio|halo TRUNC=100|0 python3 longchat.py [url]   (3 runs
 import os, sys, statistics, glob
 from playwright.sync_api import sync_playwright
 URL = sys.argv[1] if len(sys.argv) > 1 else os.environ.get('TS_URL', 'http://127.0.0.1:8000')
-SKIN = os.environ.get('SKIN', 'original'); TRUNC = int(os.environ.get('TRUNC', '100')); RUNS = int(os.environ.get('RUNS', '3')); WIN = os.environ.get('WIN'); CLASSIC = os.environ.get('CLASSIC') == '1'   # CLASSIC=1: plain SillyTavern, for comparison
-ST = os.environ.get('TS_ST', '/home/claude/sandbox-st')
+SKIN = 'one'; TRUNC = int(os.environ.get('TRUNC', '100')); RUNS = int(os.environ.get('RUNS', '3')); WIN = os.environ.get('WIN'); CLASSIC = os.environ.get('CLASSIC') == '1'   # CLASSIC=1: plain SillyTavern, for comparison
+ST = os.environ.get('TS_ST', os.path.expanduser('~/sandbox-st'))
 BIG = os.path.basename(max(glob.glob(ST + '/data/default-user/chats/*/*.jsonl'), key=os.path.getsize))[:-6]
 FRAMES = """(ms)=>new Promise(r=>{const t=[];let last=performance.now();const end=last+ms;
  function f(now){t.push(now-last);last=now;if(now<end)requestAnimationFrame(f);else r(t)}requestAnimationFrame(f)})"""
@@ -19,8 +19,6 @@ def one():
         p = ctx.new_page(); p.goto(URL + ('/?classic' if CLASSIC else '')); p.wait_for_timeout(5000)
         if not CLASSIC:
             p.wait_for_selector('body.ts-on', state='attached', timeout=60000); p.keyboard.press('Escape')
-            p.evaluate("document.dispatchEvent(new CustomEvent('ts:open-themes'))"); p.wait_for_timeout(700)
-            p.tap(f'.ts-lk-card[data-skin="{SKIN}"]'); p.wait_for_timeout(600); p.keyboard.press('Escape'); p.wait_for_timeout(800)
         if WIN is not None and not CLASSIC:   # WIN=0|20|40|70: TavernShell's "messages shown" setting
             p.evaluate("(w)=>{SillyTavern.getContext().extensionSettings.TavernShell.chatWindow=w;document.dispatchEvent(new CustomEvent('ts:settings-changed',{detail:{key:'chatWindow'}}))}", int(WIN))
         p.evaluate("(v)=>{const e=$('#chat_truncation');e.val(v).trigger('input')}", TRUNC); p.wait_for_timeout(300)

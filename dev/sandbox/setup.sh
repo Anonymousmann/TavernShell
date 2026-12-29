@@ -3,7 +3,7 @@
 # Usage: bash dev/sandbox/setup.sh   (from the repo root; needs node, git, python3 + Pillow, playwright + Chrome)
 set -e
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
-ST="${ST_DIR:-/home/claude/sandbox-st}"
+ST="${ST_DIR:-$HOME/sandbox-st}"
 VER="${ST_VERSION:-1.19.1}"
 if [ ! -d "$ST" ]; then git clone -q --depth 1 --branch "$VER" https://github.com/SillyTavern/SillyTavern "$ST"; fi
 cd "$ST" && npm ci --no-audit --no-fund --omit=dev >/dev/null

@@ -4,6 +4,7 @@
 // (CHAT_CHANGED / list<->page switch), capped at CAP ms, so nothing ever waits long.
 // Never touches touchstart/mousedown (ST's panel-closing trap); only listens to click in the capture phase.
 // Unsupported browser, a transition already running, or anything odd -> ST's click goes through untouched.
+import { hasState } from '../core/state.js';
 
 const CAP = 300;       // longest the page update may wait for ST (ms)
 const START_CAP = 450; // if the browser never calls the update callback, replay the click anyway (ms)
@@ -78,7 +79,7 @@ export function init(api) {
         return true;
     }
 
-    const panelOpen = () => body.classList.contains('ts-panel-open');
+    const panelOpen = () => hasState('panel-open');
 
     document.addEventListener('click', (e) => {
         if (running || !e.isTrusted || e.defaultPrevented) return;

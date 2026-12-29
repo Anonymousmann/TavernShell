@@ -1,0 +1,123 @@
+/* One: World Info, Persona and Backgrounds. Arranges the shared parts (parts.css); restyles nothing that parts.css owns.
+   The doubled .ts-on / .ts-skin-one are for weight: One wins by weight, not by file order. Dead strip = 73.4%-82.3% of the width. */
+
+/* ========== Backgrounds ========== */
+body.ts-on.ts-skin-one #Backgrounds .bg-header-row-1 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0 0 8px; }
+body.ts-on.ts-skin-one #Backgrounds .bg-header-row-1 > h3 { display: none; }   /* the page title already says Backgrounds */
+body.ts-on.ts-skin-one #Backgrounds .bg-header-row-1 > #background_fitting { grid-column: 1 / -1; width: 100%; max-width: none; min-width: 0; margin: 0; }
+body.ts-on.ts-skin-one.ts-skin-one #top-settings-holder #Backgrounds.drawer-content .bg-header-row-1 > .menu_button { width: 100% !important; margin: 0; justify-content: center; }
+body.ts-on.ts-skin-one #Backgrounds .bg-header-row-1 > #add_background_button_top { grid-column: 1 / -1; }
+/* ST hides these words on phones; there is room for them here. */
+body.ts-on.ts-skin-one #Backgrounds :is(#add_background_button_top, #auto_background, #bg_add_folder_button) > span { display: inline; }
+body.ts-on.ts-skin-one #Backgrounds .bg-header-row-2 { display: flex; flex-wrap: nowrap; gap: 8px; }
+body.ts-on.ts-skin-one #Backgrounds .bg-header-row-2 > #bg-filter { flex: 1 1 0; min-width: 0; width: auto; }
+body.ts-on.ts-skin-one #Backgrounds .bg-header-row-2 > #bg-sort { flex: 0 0 34%; min-width: 0; max-width: none; }
+
+/* Global | Chat: one sunk track across the page. Tools under it, at the left, clear of the strip. */
+body.ts-on.ts-skin-one #Backgrounds #bg_tabs.ui-widget-content { border: 0; background: none; padding: 0; }
+body.ts-on.ts-skin-one #Backgrounds #bg_tabs .bg_tabs_list {
+    flex-wrap: wrap; gap: 0 6px; margin: 12px 0 10px; padding: 0; height: auto; flex: 0 0 auto;
+}
+body.ts-on.ts-skin-one #Backgrounds #bg_tabs .bg_tabs_list .bg_tab_button {
+    flex: 1 1 40%; height: 44px; border: 1px solid var(--p-well-line); border-radius: var(--t1-r-btn); background: var(--p-well); box-shadow: var(--p-sink);
+    color: var(--t1-mut); opacity: 1; font-size: 14px; transform: none; top: 0;
+}
+body.ts-on.ts-skin-one #Backgrounds #bg_tabs .bg_tabs_list .bg_tab_button.ui-tabs-active { background: var(--t1-fill); border-color: transparent; box-shadow: var(--t1-glow); color: var(--ts-send-icon); }
+body.ts-on.ts-skin-one #Backgrounds #bg_tabs .bg_tabs_list .bg_tab_button a { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; padding: 0; color: inherit; }
+body.ts-on.ts-skin-one #Backgrounds #bg_tabs .heading-controls { position: static; display: flex; flex: 1 1 100%; justify-content: flex-start; gap: 8px; margin-top: 8px; transform: none; top: auto; right: auto; }
+
+/* Pictures: big rounded tiles, names on a soft fade, the chosen one ringed in the accent. The - / + zoom still sets the columns. */
+body.ts-on.ts-skin-one #Backgrounds :is(#bg_menu_content, #bg_custom_content, .bg_folder_grid) { gap: 10px; padding: 3px 3px 12px; box-sizing: border-box; }
+body.ts-on.ts-skin-one #Backgrounds .bg_example { aspect-ratio: 4 / 3; border-radius: var(--t1-r-card); outline: 1px solid var(--t1-line); outline-offset: 0; box-shadow: var(--t1-drop); transition: transform 120ms var(--ts-ease); }
+body.ts-on.ts-skin-one #Backgrounds .bg_example:active { transform: scale(.97); }
+body.ts-on.ts-skin-one #Backgrounds .bg_example.selected-background { outline: 3px solid var(--ts-accent); box-shadow: var(--t1-glow); }
+body.ts-on.ts-skin-one #Backgrounds .bg_example.locked-background { outline: 3px solid var(--golden); }
+body.ts-on.ts-skin-one #Backgrounds .bg_example .BGSampleTitle {
+    padding: 18px 9px 7px; border-radius: 0; text-align: left; font: 600 12px/1.3 var(--ts-font); color: #fff; text-shadow: 0 1px 3px #000;
+    background: linear-gradient(transparent, rgba(0, 0, 0, .82));
+}
+body.ts-on.ts-skin-one #Backgrounds .bg_example .mobile-only-menu-toggle { top: 4px; right: 3px; width: 36px; height: 36px; border-radius: 50%; background: rgba(0, 0, 0, .55); backdrop-filter: none; }
+/* The picture's menu: two columns over the whole tile, split 65/35 so both are tappable on a tile that sits over the dead strip. */
+body.ts-on.ts-skin-one #Backgrounds .bg_example .jg-menu { left: 0; right: 0; top: 0; bottom: 0; padding: 0; border: 0; border-radius: var(--t1-r-card); background: rgba(0, 0, 0, .82); backdrop-filter: none; }
+body.ts-on.ts-skin-one #Backgrounds .bg_example.mobile-menu-open .jg-menu { display: grid; grid-template-columns: 65% 35%; grid-auto-rows: minmax(0, 1fr); }
+body.ts-on.ts-skin-one #Backgrounds .bg_example .jg-menu > .jg-button { width: 100%; height: 100%; align-items: center; justify-content: center; }
+body.ts-on.ts-skin-one #Backgrounds .bg_folder_tile { border-radius: var(--t1-r-card); box-shadow: var(--t1-drop); }
+body.ts-on.ts-skin-one #Backgrounds #bg_chat_hint { padding: 16px; box-sizing: border-box; color: var(--t1-mut); font-size: var(--p-small); }
+body.ts-on.ts-skin-one #Backgrounds #bg-scroll-top { border-radius: var(--t1-r-btn); background: var(--t1-top); box-shadow: var(--t1-drop); }
+
+body.ts-on.ts-skin-one #Backgrounds :is(#bg_tabs, #bg_global_tab, #bg_chat_tab).ui-widget-content { box-shadow: none; }
+body.ts-on.ts-skin-one #Backgrounds #bg_tabs .bg_tab_panel { border: 0; box-shadow: none; padding: 0; }
+
+/* "Use character portrait" card (ui/portrait-bg.js). */
+body.ts-on.ts-skin-one #Backgrounds .ts-pbg-row { border: 1px solid transparent; border-radius: var(--p-card); background: var(--p-raise); box-shadow: var(--t1-drop); padding: 6px 14px 10px; margin: 10px 0 0; }
+
+/* ========== World Info ========== */
+body.ts-on.ts-skin-one #WorldInfo #wi-holder { margin: 0; }
+body.ts-on.ts-skin-one #WorldInfo :is(#wiTopBlock, #wiCheckboxes) { gap: 0; }
+body.ts-on.ts-skin-one #WorldInfo #wiTopBlock > .range-block { flex: 1 1 100%; width: 100%; max-width: none; flex-direction: column; margin: 0 0 8px; }
+body.ts-on.ts-skin-one #WorldInfo #wiActivationSettings :is(#wiSliders, #wiCheckboxes) { flex: 1 1 100%; }
+body.ts-on.ts-skin-one #WorldInfo #wiSliders > div { flex: 1 1 100%; }
+body.ts-on.ts-skin-one #WorldInfo .select2-selection__clear { position: absolute; top: 0; right: 30px; height: 42px; line-height: 42px; margin: 0; font-size: 18px; }
+body.ts-on.ts-skin-one #WorldInfo #wiTopBlock > .range-block > * { align-self: stretch; width: 100%; }
+body.ts-on.ts-skin-one #WorldInfo #wiTopBlock .range-block-title { text-align: left; color: var(--t1-mut); font-size: var(--p-small); }
+/* The book's toolbar rows. */
+body.ts-on.ts-skin-one #WorldInfo #world_popup > .flex-container { flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+body.ts-on.ts-skin-one #WorldInfo #world_info_search { flex: 1 1 100%; width: 100%; order: 2; }
+body.ts-on.ts-skin-one #WorldInfo #world_info_sort_order { flex: 1 1 0; min-width: 0; width: auto; max-width: none; order: 3; }
+body.ts-on.ts-skin-one #WorldInfo #world_refresh { order: 4; margin-left: 13vw; }
+body.ts-on.ts-skin-one #WorldInfo #world_info_pagination { flex: 1 1 100%; order: 5; }
+
+/* One card per entry. parts.css draws every outer fold as a 50 px pill; an entry's header is several rows, so it is free height here. */
+body.ts-on.ts-skin-one.ts-skin-one.ts-on.ts-on #top-settings-holder #WorldInfo .world_entry .inline-drawer:not(.inline-drawer .inline-drawer) { margin: 0 0 10px; border: 1px solid transparent; background: var(--p-raise); }
+body.ts-on.ts-skin-one.ts-skin-one.ts-on.ts-on #top-settings-holder #WorldInfo .world_entry .inline-drawer:not(.inline-drawer .inline-drawer) > .inline-drawer-header {
+    display: flex; flex-wrap: wrap; align-items: center; height: auto; min-height: 0 !important; padding: 10px !important; gap: 6px; cursor: default;
+}
+body.ts-on.ts-skin-one #WorldInfo .world_entry .wi-card-entry { padding: 0; margin: 0; border: 0; }
+body.ts-on.ts-skin-one #WorldInfo .world_entry { padding: 0; margin: 0; border: 0; background: none; }
+/* Row 1: open, on/off, name, state. Row 2: position, depth, order, trigger. Row 3: move, copy, delete. */
+body.ts-on.ts-skin-one #WorldInfo .world_entry .inline-drawer-header > .world_entry_thin_controls { display: grid; grid-template-columns: 34px 34px minmax(0, 1fr); gap: 8px 4px; align-items: center; flex: 1 1 100%; width: 100%; }
+body.ts-on.ts-skin-one #WorldInfo .world_entry .world_entry_thin_controls > .flex-container { display: contents; }
+body.ts-on.ts-skin-one #WorldInfo .world_entry .world_entry_thin_controls > :is(.inline-drawer-toggle, .killSwitch) { display: flex; align-items: center; justify-content: center; width: 34px; height: 40px; margin: 0; padding: 0; font-size: 20px; }
+body.ts-on.ts-skin-one #WorldInfo .world_entry .world_entry_thin_controls > .killSwitch.fa-toggle-on { color: var(--ts-accent); }
+body.ts-on.ts-skin-one #WorldInfo .world_entry .WIEntryTitleAndStatus { display: flex; grid-column: 3; flex-wrap: nowrap; gap: 6px; min-width: 0; width: auto; }
+body.ts-on.ts-skin-one #WorldInfo .world_entry .WIEntryTitleAndStatus > .flex-container { flex: 1 1 0; min-width: 0; }
+body.ts-on.ts-skin-one.ts-skin-one #top-settings-holder #WorldInfo.drawer-content .world_entry textarea[name="comment"] { width: 100%; min-height: 44px; height: auto !important; field-sizing: content; padding: 11px 10px; margin: 0; font-weight: 600; }
+body.ts-on.ts-skin-one.ts-skin-one #top-settings-holder #WorldInfo.drawer-content .world_entry select[name="entryStateSelector"] { flex: 0 0 60px; width: 60px; padding: 0 16px 0 8px; margin: 0; }
+body.ts-on.ts-skin-one #WorldInfo .world_entry .WIEnteryHeaderControls { display: grid; grid-column: 1 / -1; grid-template-columns: minmax(0, 1.45fr) minmax(0, .9fr) minmax(0, .9fr) minmax(0, 1.15fr); gap: 6px; width: 100%; align-items: end; }
+body.ts-on.ts-skin-one #WorldInfo .world_entry .WIEnteryHeaderControls > .world_entry_form_control { display: flex; flex-direction: column; align-items: stretch; gap: 2px; min-width: 0; margin: 0; }
+body.ts-on.ts-skin-one #WorldInfo .world_entry .WIEntryHeaderTitleMobile { margin: 0; font-size: 11.5px; font-weight: 500; color: var(--t1-mut); white-space: nowrap; }
+body.ts-on.ts-skin-one.ts-skin-one #top-settings-holder #WorldInfo.drawer-content .world_entry .WIEnteryHeaderControls :is(input, select) { width: 100%; max-width: none; min-width: 0; height: 40px; min-height: 40px; margin: 0; padding: 0 8px; font-size: 14px; }
+body.ts-on.ts-skin-one #WorldInfo .world_entry .inline-drawer-header > .menu_button { flex: 0 0 auto; margin: 0; }
+body.ts-on.ts-skin-one #WorldInfo .world_entry .inline-drawer-header > .drag-handle { align-self: center; color: var(--t1-mut); }
+
+/* Inside an open entry: one column of keywords, pairs of small settings. */
+body.ts-on.ts-skin-one #WorldInfo .world_entry .inline-drawer-outlet { padding: 0 12px 14px !important; }
+body.ts-on.ts-skin-one #WorldInfo .world_entry_edit { gap: 10px; }
+body.ts-on.ts-skin-one #WorldInfo [name="keywordsAndLogicBlock"] > .world_entry_form_control { flex: 1 1 100%; }
+body.ts-on.ts-skin-one #WorldInfo [name="perEntryOverridesBlock"] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 8px; align-items: end; }
+body.ts-on.ts-skin-one #WorldInfo [name="perEntryOverridesBlock"] > * { min-width: 0; }
+body.ts-on.ts-skin-one #WorldInfo .world_entry_edit :is(input.text_pole, select.text_pole, .select2-container) { width: 100% !important; max-width: none; }
+body.ts-on.ts-skin-one #WorldInfo .world_entry_form_control > small:not(.displayNone) { display: block; margin-bottom: 2px; color: var(--t1-mut); font-size: var(--p-small); text-align: left; }
+body.ts-on.ts-skin-one #WorldInfo [name="contentAndCharFilterBlock"] label > small > span { flex-wrap: wrap; justify-content: flex-start; gap: 6px 10px; }
+body.ts-on.ts-skin-one #WorldInfo [name="contentAndCharFilterBlock"] label > small > span > .flex-container:last-child { flex: 1 1 100%; flex-direction: column; flex-wrap: nowrap; gap: 0; color: var(--ts-drawer-text); }
+body.ts-on.ts-skin-one #WorldInfo .world_entry_edit label.checkbox { min-height: 36px; gap: 8px; margin: 0; }
+body.ts-on.ts-skin-one #WorldInfo .world_entry_edit > .flex-container.flexGap10:not([name]) > .flex-container,
+body.ts-on.ts-skin-one #WorldInfo .world_entry_edit > .flex-container.flexGap10:not([name]) > .flex4 { min-width: 40%; }
+body.ts-on.ts-skin-one #WorldInfo .world_entry_edit > .flex-container.flexGap10:not([name]) > .flex4 { flex: 1 1 100%; }
+body.ts-on.ts-skin-one #WorldInfo .wi-enter-footer-text { font-size: var(--p-label); }
+
+/* ========== Persona ========== */
+body.ts-on.ts-skin-one #PersonaManagement h3 { font-size: 17px; }
+body.ts-on.ts-skin-one #PersonaManagement #user_avatar_block .avatar-container {
+    padding: 12px; gap: 12px; margin: 0 0 8px; border: 1px solid transparent; border-radius: var(--p-card); background: var(--p-raise); box-shadow: var(--t1-drop);
+}
+body.ts-on.ts-skin-one #PersonaManagement #user_avatar_block .avatar-container.selected { border: 2px solid var(--ts-accent); box-shadow: var(--t1-glow); }
+body.ts-on.ts-skin-one #PersonaManagement #persona_controls {
+    padding: 10px 12px; box-sizing: border-box; border: 1px solid transparent; border-radius: var(--p-card); background: var(--p-raise); box-shadow: var(--t1-drop);
+}
+body.ts-on.ts-skin-one #PersonaManagement #your_name { font: var(--t1-hw) 20px/1.3 var(--t1-head); text-align: left; color: var(--ts-drawer-text); opacity: 1; }
+body.ts-on.ts-skin-one #PersonaManagement .persona_controls_buttons_block { display: flex; flex-wrap: wrap; gap: 2px; justify-content: flex-start; width: 100%; }
+body.ts-on.ts-skin-one.ts-skin-one.ts-on #top-settings-holder #PersonaManagement.drawer-content .persona_controls_buttons_block > #persona_delete_button.menu_button { margin-left: auto !important; }   /* past the dead strip */
+body.ts-on.ts-skin-one #PersonaManagement #persona_connections_buttons { gap: 8px; }
+body.ts-on.ts-skin-one #PersonaManagement #persona_connections_info_block { color: var(--t1-mut); font-size: var(--p-small); }
+body.ts-on.ts-skin-one #PersonaManagement .extension_token_counter { align-self: center; color: var(--t1-mut); font-size: var(--p-small); }

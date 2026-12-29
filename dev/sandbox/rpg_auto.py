@@ -5,7 +5,7 @@ import os, sys, json, base64, zlib, struct, io
 # generic block (Mana/Level/Gold/Inventory), the per-chat switch in Check card, and that the switch is saved.
 from PIL import Image
 from playwright.sync_api import sync_playwright
-CH = os.environ.get('TS_ST', '/home/claude/sandbox-st') + '/data/default-user/characters'
+CH = os.environ.get('TS_ST', os.path.expanduser('~/sandbox-st')) + '/data/default-user/characters'
 
 def card(name, desc, tags, first):
     img = Image.new('RGB', (400, 560), (40, 30, 60)); buf = io.BytesIO(); img.save(buf, 'PNG'); png = buf.getvalue()
@@ -21,7 +21,7 @@ card('Rust Wastes', 'Post-apocalyptic survival. Track the player\'s inventory an
 card('Quiet Cafe', 'Mina runs a quiet cafe and likes rainy days and old books.', ['Female', 'Wholesome'], '*Mina smiles.* "Welcome back."')
 
 URL = os.environ.get('TS_URL', 'http://127.0.0.1:8000'); OUT = '/tmp/ts-rpg-auto' + os.environ.get('TS_TAG', ''); os.makedirs(OUT, exist_ok=True)
-SKIN = sys.argv[1] if len(sys.argv) > 1 else 'halo'
+SKIN = 'one'  # the only look
 res = []
 def check(n, ok, info=''): res.append(bool(ok)); print(('PASS ' if ok else 'FAIL ') + n + (f'  ({info})' if info else ''))
 
@@ -59,8 +59,6 @@ with sync_playwright() as pw:
         p.evaluate("document.querySelector('.ts-chk .ts-rpg-close').click()"); p.wait_for_timeout(400)
 
     boot()
-    p.evaluate("document.dispatchEvent(new CustomEvent('ts:open-themes'))"); p.wait_for_timeout(700)
-    p.tap(f'.ts-lk-card[data-skin="{SKIN}"]'); p.wait_for_timeout(600); p.keyboard.press('Escape'); p.wait_for_timeout(600)
     p.evaluate("(()=>{const s=document.getElementById('main_api'); s.value='openai'; s.dispatchEvent(new Event('change',{bubbles:true}));})()"); p.wait_for_timeout(1500)
     p.evaluate("(async()=>{const pm=(await import('/scripts/openai.js')).promptManager; pm.getPromptById('main').content='MY OWN PROMPT'; pm.getPromptById('jailbreak').content='MY OWN POST'; const t=SillyTavern.getContext().extensionSettings.TavernShell; t.promptActive='mine'; t.promptSets={};})()")  # start from a known state (earlier runs leave 'rpg' active)
 

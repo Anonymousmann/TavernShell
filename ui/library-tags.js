@@ -4,6 +4,7 @@
 //  2. Tag button on every character card (top-left of the picture): a sheet to put tags / folders on that character.
 //  3. "Tags & folders" sheet (⋯ at the end of the bar): make a tag a folder, search tags, quick tidy.
 // Folder tiles in the list are slimmed down in library-tags.css.
+import { hasState, setState } from '../core/state.js';
 
 let api, st, bar, rowEl, hintEl, sheet, undoBuf = null;
 const MAX_CHIPS = 40;   // chips in the bar (the rest are in the sheet)
@@ -246,7 +247,7 @@ function enableCardButtons() {
     if (!list || list.dataset.tsLib) return;
     list.dataset.tsLib = '1';
     list.addEventListener('click', (e) => {
-        if (document.body.classList.contains('ts-lib-bulk') || document.body.classList.contains('charListGrid')) return;
+        if (hasState('lib-bulk') || document.body.classList.contains('charListGrid')) return;
         const card = e.target.closest?.('.character_select');
         if (!card) return;
         const r = card.getBoundingClientRect();
@@ -259,7 +260,7 @@ function enableCardButtons() {
     }, true);
 }
 /** ST's bulk-select mode puts its own checkbox on the card corner: leave that corner alone then. */
-const watchBulk = () => st.watchBulkEdit((on) => document.body.classList.toggle('ts-lib-bulk', on));
+const watchBulk = () => st.watchBulkEdit((on) => setState('lib-bulk', on));
 
 export function init(a) {
     api = a; st = a.st;

@@ -10,7 +10,7 @@ body.ts-on .ts-rpg-row {
     display: flex; align-items: center; gap: 8px; height: 30px; pointer-events: none;
 }
 body.ts-on .ts-rpg-row > * { pointer-events: auto; }
-body.ts-on .ts-rpg-row[hidden], body.ts-on:not(.ts-rpg-on) .ts-rpg-row { display: none; }
+body.ts-on .ts-rpg-row[hidden], body.ts-on:not([data-ts-rpg-on]) .ts-rpg-row { display: none; }
 body.ts-on .ts-rpg-row:not(.ts-has-scene) .ts-rpg-pill { margin-left: auto; }
 body.ts-on .ts-rpg-pill {
     position: relative; flex: none;
@@ -25,7 +25,7 @@ body.ts-on .ts-rpg-pill {
 body.ts-on .ts-rpg-pill::after { content: ""; position: absolute; inset: -7px -4px; } /* ~44px tap area */
 body.ts-on .ts-rpg-pill:active { transform: scale(.95); }
 body.ts-on .ts-rpg-pill[hidden],
-body.ts-on:not(.ts-rpg-on) .ts-rpg-pill { display: none; }
+body.ts-on:not([data-ts-rpg-on]) .ts-rpg-pill { display: none; }
 body.ts-on .ts-rpg-pv { display: inline-flex; align-items: center; gap: 4px; }
 body.ts-on .ts-rpg-pv i { font-size: 10px; }
 body.ts-on .ts-rpg-pv.ts-rpg-hp i { color: var(--ts-hud-hp); }

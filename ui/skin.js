@@ -1,97 +1,71 @@
-// Skin switch (owner, 2026-11-29): "Original" = the TavernShell look with its theme list,
-// "Studio" = the new design with its own moods. Same features underneath; only the look changes.
-// Studio's stylesheet is loaded only when Studio is chosen, so Original pays nothing for it.
-// Every Studio rule is scoped to body.ts-on.ts-skin-studio, so switching back needs no reload.
-import { MOODS } from '../skins/studio/moods.js';
-import { MOODS as HALO } from '../skins/halo/moods.js';
+// The look (owner, 2026-12-29): there is one, "One" (skins/one), with moods. Studio, Halo and Original were merged into it.
+// A saved choice of an old look opens in One with the matching mood (migrate below); all other settings stay.
+// Mood 'theme' = the owner's own chosen TavernShell theme colours (themes/theme-engine.js) in the One look.
+import { TOKENS } from '../core/tokens.js';
+import { MOODS as ONE } from '../skins/one/moods.js';
 
-// Halo (owner, 2026-12-03): third skin. Its CSS files load only when Halo is chosen.
-const HALO_CSS = ['skins/halo/base.css', 'skins/halo/chat.css', 'skins/halo/characters.css', 'skins/halo/panels.css'];
-const SKINS = ['original', 'studio', 'halo'];
+const ONE_CSS = ['skins/one/base.css', 'skins/one/chat.css', 'skins/one/parts.css', 'skins/one/pages-ai.css', 'skins/one/pages-user.css', 'skins/one/characters.css', 'skins/one/explore.css', 'skins/one/pages-world.css', 'skins/one/surfaces.css'];
+/** The look's own stylesheets, so index.js can fetch them at once while SillyTavern is still starting. */
+export const cssFor = () => ONE_CSS;
+const moodOk = (m) => m === 'theme' || Object.hasOwn(ONE, m);
 
 let api = null;
 let cssLoaded = false;
-let haloLoaded = false;
 
-function clean(settings) {
-    if (!SKINS.includes(settings.skin)) settings.skin = 'original';
-    if (!MOODS[settings.studioMood]) settings.studioMood = 'candle';
-    if (!HALO[settings.haloMood]) settings.haloMood = 'velvet';
+/** Old saved looks → One. Runs once: afterwards settings.skin is 'one'. studioMood / haloMood stay as they were. */
+function migrate(s) {
+    if (s.skin === 'studio') s.oneMood = moodOk(s.studioMood) ? s.studioMood : 'candle';
+    else if (s.skin === 'halo') s.oneMood = moodOk(s.haloMood) ? s.haloMood : 'velvet';
+    else if (s.skin === 'original') s.oneMood = 'theme';
+    const changed = s.skin !== 'one';
+    s.skin = 'one';
+    if (!moodOk(s.oneMood)) s.oneMood = 'velvet';
+    return changed;
 }
 
-const moodOf = (s) => (s.skin === 'halo' ? s.haloMood : s.studioMood);
+/** What the mood pickers show: the built-in moods, then the owner's chosen theme. */
+function moods() {
+    const t = api.themes.listThemes().find((x) => x.name === api.themes.activeThemeName());
+    const tokens = { accent: TOKENS.accent[1], ...t?.tokens };
+    return { ...ONE, theme: { label: 'My theme', tokens } };
+}
 
 function apply() {
     const s = api.settings;
-    const studio = s.skin === 'studio';
-    const halo = s.skin === 'halo';
     const body = document.body;
-    body.classList.toggle('ts-skin-studio', studio);
-    body.classList.toggle('ts-skin-halo', halo);
-    if (studio) {
-        if (!cssLoaded) { api.st.loadCss('skins/studio/studio.css'); cssLoaded = true; }
-        body.dataset.tsMood = s.studioMood;
-        api.themes.applyTheme(MOODS[s.studioMood]);
-    } else if (halo) {
-        if (!haloLoaded) { HALO_CSS.forEach((f) => api.st.loadCss(f)); haloLoaded = true; }
-        body.dataset.tsMood = s.haloMood;
-        api.themes.applyTheme(HALO[s.haloMood]);
-    } else {
-        delete body.dataset.tsMood;
-        api.themes.applyByName(api.themes.activeThemeName()); // back to the chosen Original theme
-    }
-    document.dispatchEvent(new CustomEvent('ts:skin-changed', { detail: { skin: s.skin, mood: moodOf(s) } }));
-}
-
-function setSkin(skin) {
-    if (skin === api.settings.skin) return;
-    api.settings.skin = SKINS.includes(skin) ? skin : 'original';
-    api.save();
-    apply();
+    body.classList.add('ts-skin-one');
+    if (!cssLoaded) { ONE_CSS.forEach((f) => api.st.loadCss(f)); cssLoaded = true; }
+    body.dataset.tsMood = s.oneMood;
+    if (s.oneMood === 'theme') api.themes.applyByName(api.themes.activeThemeName());
+    else api.themes.applyTheme(ONE[s.oneMood]);
+    document.dispatchEvent(new CustomEvent('ts:skin-changed', { detail: { skin: s.skin, mood: s.oneMood } }));
 }
 
 function setMood(mood) {
-    // Moods belong to the current skin (Studio or Halo).
-    const halo = api.settings.skin === 'halo';
-    if (halo ? !HALO[mood] : !MOODS[mood]) return;
-    if (halo) api.settings.haloMood = mood;
-    else { api.settings.studioMood = mood; api.settings.skin = 'studio'; }
+    if (!moodOk(mood)) return;
+    api.settings.oneMood = mood;
     api.save();
     apply();
 }
 
-/** Look switcher (ui/look-switcher.js): load Studio's and Halo's stylesheets ahead so a live preview switches at once. */
-function preload() {
-    if (!cssLoaded) { api.st.loadCss('skins/studio/studio.css'); cssLoaded = true; }
-    if (!haloLoaded) { HALO_CSS.forEach((f) => api.st.loadCss(f)); haloLoaded = true; }
-}
-/** ...and drop the ones the chosen skin does not use (Original pays nothing for them). */
-function trim() {
-    const s = api.settings.skin;
-    if (s !== 'studio' && cssLoaded) { document.querySelectorAll('link[data-ts^="skins/studio/"]').forEach((l) => l.remove()); cssLoaded = false; }
-    if (s !== 'halo' && haloLoaded) { document.querySelectorAll('link[data-ts^="skins/halo/"]').forEach((l) => l.remove()); haloLoaded = false; }
-}
-
-/** Called by index.js right after the theme engine starts, so Studio users never see an Original-coloured flash. */
+/** Called by index.js right after the theme engine starts, so there is never a flash of other colours. */
 export function applySkinEarly(a) {
     if (!a.active) return;
     api = a;
-    clean(a.settings);
-    if (a.settings.skin !== 'original') apply(); // Studio or Halo (v0.3.0: Halo was missed here, so it vanished on reload)
+    if (migrate(a.settings)) a.save();
+    apply();
 }
 
 export function init(a) {
     if (!a.active) return; // Classic mode: nothing
     api = a;
-    clean(a.settings);
+    if (migrate(a.settings)) a.save();
     a.skin = {
-        moods: MOODS,
-        moodsFor: (skin) => (skin === 'halo' ? HALO : skin === 'studio' ? MOODS : {}),
+        moods,
         get: () => api.settings.skin,
-        mood: () => moodOf(api.settings),
-        set: setSkin,
+        mood: () => api.settings.oneMood,
         setMood,
-        preload,
-        trim,
+        /** Paints the current mood again (after something else changed the colours). */
+        refresh: apply,
     };
 }

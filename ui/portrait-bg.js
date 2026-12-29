@@ -1,5 +1,6 @@
 // Character portrait background (ARCHITECTURE 5b).
 // Own layer behind ST's chat. Never gets a shape/mask: avatar shapes are for avatars only.
+import { setState } from '../core/state.js';
 export function init(api) {
     if (!api.active) return;
     const { st, settings } = api;
@@ -34,7 +35,7 @@ export function init(api) {
     function show(on) {
         layer.hidden = !on;
         layer.classList.toggle('ts-visible', on);
-        document.body.classList.toggle('ts-portrait-on', on);
+        setState('portrait-on', on);
     }
 
     function refresh() {

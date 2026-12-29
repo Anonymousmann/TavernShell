@@ -1,9 +1,11 @@
 // Drawers + settings hub: a bottom sheet that lists every ST panel, and a
 // "‹ Back" bar injected into each of ST's own panels. Nothing of ST is moved or cloned.
+import { setState } from '../core/state.js';
 const ROWS = [
     { id: 'explore', icon: 'fa-compass', label: 'Explore characters', sub: 'Browse your library on the laptop' },
+    { id: 'characters', icon: 'fa-address-book', label: 'Characters', sub: 'Browse and create characters' },
     { id: 'themes', icon: 'fa-palette', label: 'Themes and look', sub: 'Colors, bubbles, avatar shape' },
-    { id: 'look', ev: 'ts:open-look', icon: 'fa-swatchbook', label: 'Switch look (live)', sub: 'Original, Studio or Halo: tap to try' },
+    { id: 'look', ev: 'ts:open-look', icon: 'fa-swatchbook', label: 'Change mood (live)', sub: 'Colours: tap one to try it' },
     { id: 'sys-settings-button', icon: 'fa-plug', label: 'API connections', sub: 'Choose the AI service and key' },
     { id: 'ai-config-button', icon: 'fa-sliders', label: 'AI response settings', sub: 'Presets, temperature, length' },
     { id: 'advanced-formatting-button', icon: 'fa-font', label: 'Advanced formatting', sub: 'Prompt format and templates' },
@@ -15,7 +17,6 @@ const ROWS = [
     { id: 'search', ev: 'ts:search-chats', icon: 'fa-magnifying-glass', label: 'Search chats', sub: 'Find words in all your old chats' },
     { id: 'bookmarks', ev: 'ts:bookmarks', icon: 'fa-bookmark', label: 'Bookmarks', sub: 'Saved messages, tap to jump back' },
     { id: 'backup', ev: 'ts:backup', icon: 'fa-box-archive', label: 'Backup and restore', sub: 'Save TavernShell settings to one file' },
-    { id: 'characters', icon: 'fa-address-book', label: 'Characters', sub: 'Browse and create characters' },
     { id: 'classic', icon: 'fa-clock-rotate-left', label: 'Switch to Classic ST', sub: 'Normal SillyTavern look, one tap to return' },
 ];
 const PANEL_TITLES = { 'right-nav-panel': 'Characters', 'left-nav-panel': 'AI response settings' };
@@ -140,9 +141,9 @@ export function init(api) {
                 e.stopPropagation();
                 // Characters panel on a character's page: Back = back to the list (ST's own list button is hidden).
                 if (panel.id === 'right-nav-panel' && !st.charListShown()) { st.showCharacterList(); return; }
-                if (!phone.matches || panel.classList.contains('ts-slide-out')) { if (!phone.matches) st.closeAllDrawers(); return; }
-                panel.classList.add('ts-slide-out'); // leaves to the right, then ST closes it
-                setTimeout(() => { st.closeAllDrawers(); panel.classList.remove('ts-slide-out'); }, reduce.matches ? 100 : 150);
+                if (!phone.matches || panel.dataset.tsSlide === 'out') { if (!phone.matches) st.closeAllDrawers(); return; }
+                panel.dataset.tsSlide = 'out'; // leaves to the right, then ST closes it
+                setTimeout(() => { st.closeAllDrawers(); delete panel.dataset.tsSlide; }, reduce.matches ? 100 : 150);
             });
             const t = el('span', 'ts-backtitle');
             t.textContent = title;
@@ -153,9 +154,9 @@ export function init(api) {
     injectBars();
     setTimeout(injectBars, 1500);
     try { st.enableCardStars(); } catch (err) { console.warn('[TavernShell] card stars', err); }
-    // body.ts-charlist while the Characters panel shows its list (a class, not a content-based selector: ST animates
+    // body[data-ts-charlist] while the Characters panel shows its list (an attribute, not a content-based selector: ST animates
     // style attributes inside the panel every frame, and a content-based selector re-checked the whole panel each time).
-    try { st.watchCharList((shown) => doc.body.classList.toggle('ts-charlist', shown)); } catch { /* optional */ }
+    try { st.watchCharList((shown) => setState('charlist', shown)); } catch { /* optional */ }
     // The top bar's ‹ is the only Back button: it asks the open panel to go back (same steps as the old bar button).
     doc.addEventListener('ts:panel-back', () => {
         const btn = doc.querySelector('#top-settings-holder .drawer-content.openDrawer > .ts-backbar .ts-backbtn');
@@ -167,18 +168,18 @@ export function init(api) {
     const reduce = matchMedia('(prefers-reduced-motion: reduce)');
     const holder = st.settingsHolder();
     function slideIn(panel) {
-        panel.classList.remove('ts-slide-go', 'ts-slide-out');
-        panel.classList.add('ts-slide-pre');
+        panel.dataset.tsSlide = 'pre'; // an attribute, not a class: ST rescans the whole panel on a class change
         void panel.offsetWidth; // start from the shifted state
-        panel.classList.add('ts-slide-go');
-        panel.classList.remove('ts-slide-pre');
-        setTimeout(() => panel.classList.remove('ts-slide-go'), 260);
+        panel.dataset.tsSlide = 'go';
+        setTimeout(() => { if (panel.dataset.tsSlide === 'go') delete panel.dataset.tsSlide; }, 260);
     }
     if (holder) {
-        // body.ts-panel-open while any panel is open (top bar uses it; cheaper than a content-based body rule).
-        const markOpen = () => doc.body.classList.toggle('ts-panel-open', !!holder.querySelector('.drawer-content.openDrawer'));
+        // body[data-ts-panel-open] while any panel is open (top bar uses it; cheaper than a content-based body rule).
+        const panels = holder.getElementsByClassName('drawer-content'); // live list, a handful of panels
+        const markOpen = () => setState('panel-open', [...panels].some((p) => p.classList.contains('openDrawer')));
         markOpen();
         new MutationObserver((muts) => {
+            if (!muts.some((m) => m.target.classList.contains('drawer-content'))) return; // a button or card changed, not a panel
             markOpen();
             if (!phone.matches) return;
             for (const m of muts) {
@@ -202,13 +203,22 @@ export function init(api) {
     const NOT_LABEL = 'i, input, .displayNone, [style*="none"]';
     const NOT_VIS = ':not(.displayNone, [style*="none"])';
     const tog = (e, c, on) => { if (e.classList.contains(c) !== on) e.classList.toggle(c, on); };
+    // Several classes in one go: SillyTavern re-checks an element after every single class change (scripts/keyboard.js).
+    const togs = (e, map) => {
+        const add = [], del = [];
+        for (const c in map) if (e.classList.contains(c) !== !!map[c]) (map[c] ? add : del).push(c);
+        if (add.length) e.classList.add(...add);
+        if (del.length) e.classList.remove(...del);
+    };
     function markButton(b) {
         const kids = b.children;
         const label = [...kids].some((c) => !c.matches(NOT_LABEL));
-        tog(b, 'ts-mb-label', label);
-        tog(b, 'ts-mb-icon', !label && [...kids].some((c) => c.tagName === 'I'));
-        tog(b, 'ts-mb-bare', kids.length === 0);
-        tog(b, 'ts-mb-nospan', !b.querySelector('span, small, b'));
+        togs(b, {
+            'ts-mb-label': label,
+            'ts-mb-icon': !label && [...kids].some((c) => c.tagName === 'I'),
+            'ts-mb-bare': kids.length === 0,
+            'ts-mb-nospan': !b.querySelector('span, small, b'),
+        });
         const p = b.parentElement;
         if (p?.classList.contains('flex-container')) tog(p, 'ts-fc-btn', true);
     }
@@ -228,16 +238,14 @@ export function init(api) {
         if (own) markButton(own);
         hit('.checkbox_label').forEach((l) => {
             const cb = [...l.children].find((c) => c.matches('input[type="checkbox"]'));
-            tog(l, 'ts-cb', !!cb);
             const vis = !!cb && cb.matches(NOT_VIS);
-            tog(l, 'ts-cb-vis', vis);
+            togs(l, { 'ts-cb': !!cb, 'ts-cb-vis': vis });
             const p = l.parentElement;
-            if (p?.classList.contains('flex-container')) { tog(p, 'ts-fc-cbl', true); if (vis) tog(p, 'ts-fc-cbvis', true); }
+            if (p?.classList.contains('flex-container')) togs(p, vis ? { 'ts-fc-cbl': true, 'ts-fc-cbvis': true } : { 'ts-fc-cbl': true });
         });
         hit('.flex-container').forEach((f) => {
             const k = f.children;
-            tog(f, 'ts-fc-select', [...k].some((c) => c.tagName === 'SELECT'));
-            tog(f, 'ts-fc-small', [...k].some((c) => c.tagName === 'SMALL'));
+            togs(f, { 'ts-fc-select': [...k].some((c) => c.tagName === 'SELECT'), 'ts-fc-small': [...k].some((c) => c.tagName === 'SMALL') });
         });
         hit('label').forEach((l) => {
             const k = [...l.children];
@@ -246,13 +254,25 @@ export function init(api) {
         });
         hit('.inline-drawer').forEach(syncDrawer);
     }
-    function markAll() {
-        doc.querySelectorAll('.drawer-content').forEach(markIn); st.markDrawerHooks();
+    function markHooks() {
+        st.markDrawerHooks();
         // Children of the Extensions auto-connect row (a child selector "> *" would be tried on every element).
         doc.querySelectorAll('.flex-container.ts-ext-autoconn').forEach((r) => { for (const c of r.children) c.classList.add('ts-eak'); });
     }
-    markAll();
-    setTimeout(markAll, 1500);
+    markHooks();
+    setTimeout(markHooks, 1500);
+    // The panels are closed at start, so their ~1200 elements are marked one panel at a time when the phone is idle
+    // (all at once cost about half a second of the start at phone speed). A panel opened earlier is marked as it opens, below.
+    const toMark = [...doc.querySelectorAll('.drawer-content')];
+    const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 100));
+    const markNext = () => {
+        const p = toMark.shift();
+        if (!p) return;
+        markIn(p);
+        idle(markNext, { timeout: 3000 });
+    };
+    toMark.filter((p) => p.classList.contains('openDrawer')).forEach(markIn);
+    setTimeout(() => idle(markNext, { timeout: 3000 }), 600);
     // Folding sections: ST toggles the content's inline display (animated), the chevron flips at once.
     doc.addEventListener('click', (e) => {
         const d = e.target.closest?.('.inline-drawer-toggle')?.closest('.inline-drawer');

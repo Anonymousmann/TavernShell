@@ -7,7 +7,7 @@ Usage: [SKIN=original|studio|halo] python3 transitions.py [url]"""
 import os, sys
 from playwright.sync_api import sync_playwright
 URL = sys.argv[1] if len(sys.argv) > 1 else os.environ.get('TS_URL', 'http://127.0.0.1:8001')
-SKIN = os.environ.get('SKIN', 'original')
+SKIN = 'one'
 OUT = '/tmp/ts-trans'; os.makedirs(OUT, exist_ok=True)
 fails = []
 def check(name, ok, extra=''):
@@ -20,14 +20,11 @@ def setup(pw, reduced=False, classic=False):
     ctx = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=1, is_mobile=True, has_touch=True,
                         reduced_motion='reduce' if reduced else 'no-preference')
     p = ctx.new_page(); errs = []
-    p.on('pageerror', lambda e: errs.append(str(e)))
+    p.on('pageerror', lambda e: errs.append(str(e)) if 'Internal S' not in str(e) else None)  # ST's own server without internet
     p.add_init_script(HOOK)
     p.goto(URL + ('/?classic' if classic else '')); p.wait_for_selector('body.ts-on' if not classic else 'body', state='attached', timeout=60000); p.wait_for_timeout(6000)
     if not classic: p.evaluate("(()=>{const s=SillyTavern.getContext().extensionSettings.TavernShell; if(s) s.smoothScreens=true;})()")  # off by default since v0.4.0
     p.keyboard.press('Escape')
-    if not classic:
-        p.evaluate("document.dispatchEvent(new CustomEvent('ts:open-themes'))"); p.wait_for_timeout(700)
-        p.tap(f'.ts-lk-card[data-skin="{SKIN}"]'); p.wait_for_timeout(600); p.keyboard.press('Escape'); p.wait_for_timeout(1500)
     return b, p, errs
 inchat = lambda p: p.evaluate("SillyTavern.getContext().characterId!==undefined && SillyTavern.getContext().characterId!==null && SillyTavern.getContext().characterId!==''")
 def clean(p):
@@ -37,7 +34,7 @@ def clean(p):
 def settled(p, label):
     p.wait_for_timeout(900); c = clean(p)
     check(f'{label}: nothing named/stuck/hidden', c['named'] == 0 and not c['flag'] and c['anims'] == 0 and c['hid'] == 0, c)
-dock = '#ts-dock [data-go="chars"]' if SKIN == 'halo' else '#ts-tb-menu'
+dock = '#ts-dock [data-go="chars"]' if SKIN == 'one' else '#ts-tb-menu'
 def frames(p, name, action, times=(0, 70, 140, 210, 260)):
     """Tap, wait for the transition to be ready, freeze its animations at each time and screenshot."""
     p.evaluate("window.__fr=0")
@@ -62,15 +59,15 @@ with sync_playwright() as pw:
     p.wait_for_timeout(700)
     check('back arrow -> home (no chat)', not inchat(p)); settled(p, 'back home')
     p.tap(dock); p.wait_for_timeout(1200)
-    check('Characters list open', p.evaluate("document.body.classList.contains('ts-panel-open')"))
-    frames(p, 'card-page', lambda: p.locator('#rm_print_characters_block .character_select .ch_name').first.tap())
+    check('Characters list open', p.evaluate("document.body.hasAttribute('data-ts-panel-open')"))
+    frames(p, 'card-page', lambda: p.locator('#rm_print_characters_block .character_select').first.tap())
     p.wait_for_timeout(800)
     check('card tap -> character page shown', p.evaluate("(()=>{const l=document.getElementById('rm_characters_block');return l.style.display==='none'})()") and inchat(p))
     settled(p, 'card page')
     p.tap('#ts-tb-menu'); p.wait_for_timeout(900)
     check('Back -> list again (one Back)', p.evaluate("document.getElementById('rm_characters_block').style.display!=='none'"))
     p.tap('#ts-tb-menu'); p.wait_for_timeout(900)
-    check('Back -> panel closed', not p.evaluate("document.body.classList.contains('ts-panel-open')"))
+    check('Back -> panel closed', not p.evaluate("document.body.hasAttribute('data-ts-panel-open')"))
     p.tap('#ts-tb-menu'); p.wait_for_timeout(1200); check('Back -> home', not inchat(p))
     frames(p, 'open-fav', lambda: p.locator('.ts-fav').first.tap())
     p.wait_for_timeout(700); check('favourite tap -> chat open', inchat(p)); settled(p, 'favourite')

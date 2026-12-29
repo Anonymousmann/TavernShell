@@ -36,7 +36,3 @@ body.ts-on .ts-bk-note { margin: 2px 4px 0; font-size: 12px; line-height: 1.4; o
     body.ts-on .ts-bk-btn { transition: opacity 120ms; }
     body.ts-on .ts-bk-btn:active { transform: none; opacity: .7; }
 }
-/* Studio / Halo: softer, rounder blocks to match their sheets */
-body.ts-on.ts-skin-studio .ts-bk-block { background: color-mix(in srgb, var(--ts-hud-track) 32%, transparent); }
-body.ts-on.ts-skin-halo .ts-bk-block { border-radius: 18px; background: color-mix(in srgb, var(--ts-hud-track) 34%, transparent); }
-body.ts-on.ts-skin-halo .ts-bk-primary { box-shadow: 0 0 14px color-mix(in srgb, var(--ts-accent) 45%, transparent); }

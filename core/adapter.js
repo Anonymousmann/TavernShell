@@ -13,6 +13,10 @@ const click = (sel) => {
 /** Folder this extension is served from, e.g. /scripts/extensions/third-party/TavernShell/ */
 export const BASE = new URL('..', import.meta.url).pathname;
 
+const arriving = [];
+/** Resolves when every stylesheet asked for so far has arrived (or failed), at most `ms` later. */
+export const cssArrived = (ms = 8000) => Promise.race([Promise.all(arriving), new Promise((ok) => setTimeout(ok, ms))]);
+
 export function loadCss(relPath) {
     const href = BASE + relPath;
     if (document.querySelector(`link[data-ts="${relPath}"]`)) return;
@@ -20,7 +24,27 @@ export function loadCss(relPath) {
     link.rel = 'stylesheet';
     link.href = href;
     link.dataset.ts = relPath;
-    document.head.appendChild(link);
+    // A look's stylesheet always goes before the parts' stylesheets, whether it is loaded at start or switched to later.
+    arriving.push(new Promise((ok) => { link.onload = link.onerror = ok; }));
+    const parts = relPath.startsWith('skins/') && document.querySelector('link[data-ts^="ui/"]');
+    if (parts) parts.before(link); else document.head.appendChild(link);
+}
+/** Fetches several stylesheets at once and switches them all on together (one restyle). Order = cascade order.
+ *  Resolves when they are on; a missing or very slow file never holds the start back for more than 8 s. */
+export function preloadCss(relPaths) {
+    const frag = document.createDocumentFragment();
+    const links = relPaths.map((relPath) => {
+        const link = document.createElement('link');
+        link.rel = 'stylesheet';
+        link.media = 'not all';
+        link.dataset.ts = relPath;
+        link.href = BASE + relPath;
+        frag.append(link);
+        return link;
+    });
+    const all = Promise.all(links.map((l) => new Promise((ok) => { l.onload = l.onerror = ok; })));
+    document.head.append(frag);
+    return Promise.race([all, new Promise((ok) => setTimeout(ok, 8000))]).then(() => { for (const l of links) l.media = 'all'; });
 }
 
 /** Listen to an ST event by its key, e.g. on('CHAT_CHANGED', fn). */
@@ -43,8 +67,10 @@ export const continueReply = () => click('#option_continue');
 export const impersonate = () => click('#option_impersonate');
 export const attachFile = () => click('#attachFile') || click('#file_form_input');
 export function isGenerating() {
-    const s = $id('mes_stop');
-    return !!s && getComputedStyle(s).display !== 'none';
+    // ST shows its stop button with an inline display and hides it in its stylesheet otherwise.
+    // (Reading the computed style here forced a full style pass several times per chat open.)
+    const shown = $id('mes_stop')?.style.display;
+    return !!shown && shown !== 'none';
 }
 
 // ---------- Panels (ST's own drawers) ----------
@@ -353,7 +379,7 @@ export function getMessageTokens(mesId) {
     return Number.isFinite(n) && n > 0 ? n : 0;
 }
 
-// ---------- AI response sliders (Studio ring dial, ui/rings.js) ----------
+// ---------- AI response sliders (Reply style buttons) ----------
 // The same setting has a different slider per AI service; the one ST shows for the current service wins.
 const SAMPLERS = {
     temp: ['temp_openai', 'temp_textgenerationwebui', 'temp', 'temp_novel'],
@@ -866,7 +892,24 @@ export async function jumpToMessage(idx) {
     const chat = ctx().chat || [];
     if (idx < 0 || idx >= chat.length) return false;
     try { await ctx().executeSlashCommandsWithOptions(`/chat-jump ${idx}`, { handleParserErrors: false, handleExecutionErrors: false }); } catch { /* fall through */ }
-    return !!document.querySelector(`#chat .mes[mesid="${idx}"]`);
+    const mes = document.querySelector(`#chat .mes[mesid="${idx}"]`);
+    if (mes) await keepInView(mes);
+    return !!mes;
+}
+/** A long chat that just opened is still settling (messages above are drawn and change height), so ST's jump can land
+ *  off the message. Look again for a short while and put it back. A touch or wheel stops it: the person is scrolling. */
+async function keepInView(mes) {
+    const box = $id('chat');
+    let moved = false;
+    const stop = () => { moved = true; };
+    for (const t of ['touchstart', 'wheel']) box?.addEventListener(t, stop, { passive: true });
+    for (let i = 0; box && i < 4 && !moved && mes.isConnected; i++) {
+        await new Promise((r) => setTimeout(r, 300));
+        const r = mes.getBoundingClientRect(), b = box.getBoundingClientRect();
+        const seen = r.top >= b.top - 2 && (r.bottom <= b.bottom + 2 || r.top <= b.top + b.height / 3);
+        if (!seen && !moved) box.scrollTop += r.top - b.top - Math.max(0, (b.height - r.height) / 2);
+    }
+    for (const t of ['touchstart', 'wheel']) box?.removeEventListener(t, stop);
 }
 /** Download a text file from the page (a real save to the phone's Downloads). */
 export function downloadTextFile(name, text, mime = 'application/json') {
@@ -878,6 +921,8 @@ export function downloadTextFile(name, text, mime = 'application/json') {
 
 // Tags and folders (ui/library-tags.js)
 export * from "./adapter-tags.js";
+// Lighter copies of ST's heaviest CSS rules
+export * from "./adapter-speed.js";
 
 // ---------- Long chats (v0.5.0, ui/long-chat.js) ----------
 /** ST's own "Message limit" (how many messages a chat shows at first; 0 = all). */

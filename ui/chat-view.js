@@ -101,6 +101,9 @@ export function init(api) {
         const time = mes.querySelector('.timestamp');
         if (time) {
             const n = st.getMessageTokens(Number(mes.getAttribute('mesid')));
+            // Short clock ("1:45 PM") from ST's long date, for looks that show it with CSS (One). ST's text stays in the page.
+            const clock = /\d{1,2}:\d{2}(?:\s?[ap]\.?m\.?)?/i.exec(time.textContent);
+            if (clock) time.dataset.tsTime = clock[0]; else delete time.dataset.tsTime;
             if (n) time.dataset.tsTok = `${n}t`; else delete time.dataset.tsTok;
         }
     }

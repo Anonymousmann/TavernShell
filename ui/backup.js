@@ -22,10 +22,10 @@ const SKIP = new Set(['bootLook', 'bootVer', 'lastBackup', 'enabled', 'promptAct
 // Settings that only exist once the person has used the feature: accepted although a fresh install lacks them.
 const LATE = { promptSets: 'object', promptMineBackup: 'object', hiddenThemes: 'array' };
 const CHOICES = {
-    skin: ['original', 'studio', 'halo'],
+    skin: ['original', 'studio', 'halo', 'one'],
     studioMood: ['candle', 'neon', 'cine'],
     haloMood: ['velvet', 'iris', 'aurum'],
-    avatarShape: ['theme', 'circle', 'squircle', 'rounded'],
+    avatarShape: ['theme', 'circle', 'squircle', 'rounded', 'leaf'],
     msgStyle: ['bubbles', 'novel'],
     weather: ['off', 'rain', 'snow', 'auto'],
     promptMode: ['auto', 'mine', 'rpg'],

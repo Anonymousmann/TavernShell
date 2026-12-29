@@ -91,6 +91,8 @@ export function init(api) {
         });
     }
 
+    // SillyTavern moves the chat by however much our bars shrink it, so home could start a little scrolled down.
+    document.addEventListener('ts:ready', () => { if (chat.querySelector('.welcomePanel')) chat.scrollTop = 0; }, { once: true });
     new MutationObserver(addFavs).observe(chat, { childList: true });
     addFavs();
 }

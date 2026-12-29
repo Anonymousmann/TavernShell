@@ -4,7 +4,7 @@ import argparse, base64, html, json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from _common import REPO, find_st_public, load_presets, load_tokens
 import build_pages
-ap = argparse.ArgumentParser(); ap.add_argument('--st'); ap.add_argument('--out', default='/home/claude/out/v13-preview.html'); a = ap.parse_args()
+ap = argparse.ArgumentParser(); ap.add_argument('--st'); ap.add_argument('--out', default=os.path.expanduser('~/out/v13-preview.html')); a = ap.parse_args()
 st = find_st_public(a.st)
 build_pages.build(st, '/tmp/_prev', load_tokens())
 font = base64.b64encode(open(st + '/webfonts/fa-solid-900.woff2', 'rb').read()).decode()

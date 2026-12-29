@@ -11,9 +11,6 @@ with sync_playwright() as pw:
     ctx = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2.75, is_mobile=True, has_touch=True)
     p = ctx.new_page()
     p.goto(URL); p.wait_for_timeout(9000); p.keyboard.press('Escape')
-    if mode != 'classic':
-        p.evaluate("document.dispatchEvent(new CustomEvent('ts:open-themes'))"); p.wait_for_timeout(700)
-        p.tap(f'.ts-lk-card[data-skin="{mode}"]'); p.wait_for_timeout(600); p.keyboard.press('Escape'); p.wait_for_timeout(1500)
     if os.environ.get('TS_NOVEL'):  # TS_NOVEL=1: measure with the Novel message style
         p.evaluate("(()=>{SillyTavern.getContext().extensionSettings.TavernShell.msgStyle='novel';document.dispatchEvent(new CustomEvent('ts:settings-changed',{detail:{key:'msgStyle'}}))})()")
     cdp = ctx.new_cdp_session(p); cdp.send('Performance.enable'); cdp.send('Emulation.setCPUThrottlingRate', {'rate': 4})
@@ -32,8 +29,4 @@ with sync_playwright() as pw:
         p.wait_for_timeout(1500); z = m()
         style += z['RecalcStyleDuration'] - a['RecalcStyleDuration']; n += z['RecalcStyleCount'] - a['RecalcStyleCount']
     print(f'{mode}: style recalc {style * 500:.0f} ms per open+back ({n / 2:.0f} recalcs)')
-    if mode in ('studio', 'halo'):  # leave the sandbox in Original for the next test
-        cdp.send('Emulation.setCPUThrottlingRate', {'rate': 1}); p.tap('#ts-tb-menu'); p.wait_for_timeout(800)
-        p.evaluate("document.dispatchEvent(new CustomEvent('ts:open-themes'))"); p.wait_for_timeout(500)
-        p.tap('.ts-lk-card[data-skin="original"]'); p.wait_for_timeout(2500)
     b.close()

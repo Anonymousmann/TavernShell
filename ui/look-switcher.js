@@ -1,11 +1,9 @@
-// Look switcher (v0.5.0): one tap from the ✦/+ menu or Settings opens a slim strip at the bottom with the three looks
-// (Original, Studio, Halo) and the current look's moods. Each tap applies at once to the real screen behind it
-// (live preview). Done keeps it, Undo goes back to what you had when you opened it. Classic mode: nothing.
-const SKINS = [
-    { id: 'original', name: 'Original', sw: 'linear-gradient(135deg,#6f74f0,#3b3f9e)' },
-    { id: 'studio', name: 'Studio', sw: 'linear-gradient(135deg,#ffb454,#ff5ea8)' },
-    { id: 'halo', name: 'Halo', sw: 'linear-gradient(135deg,#ff4d8d,#9781ff)' },
-];
+// Mood picker (was the look switcher, v0.5.0; one look since 2026-12-29): one tap from the ✦/+ menu or Settings opens
+// a panel at the bottom with every mood. Each tap applies at once to the real screen behind it (live preview).
+// Done keeps it, Undo goes back to the mood you had when you opened it. Classic mode: nothing.
+// Owner's phone: taps between 73.4% and 82.3% of the width do nothing. The moods sit left of that strip and
+// Undo / Done right of it (ui/look-switcher.css).
+import { setState } from '../core/state.js';
 function el(tag, cls, text) {
     const e = document.createElement(tag);
     if (cls) e.className = cls;
@@ -15,7 +13,7 @@ function el(tag, cls, text) {
 
 export function init(api) {
     if (!api.active || !api.skin) return;
-    let root = null, skinsRow = null, moodRow = null, start = null, openNow = false, hideTimer = 0;
+    let root = null, moodRow = null, start = null, openNow = false, hideTimer = 0;
 
     const keepFromSt = (n) => { for (const t of ['touchstart', 'mousedown']) n.addEventListener(t, (e) => e.stopPropagation(), { passive: true }); };
 
@@ -24,96 +22,66 @@ export function init(api) {
         root.id = 'ts-look';
         root.hidden = true;
         root.setAttribute('role', 'dialog');
-        root.setAttribute('aria-label', 'Switch look');
-        const head = el('div', 'ts-look-head');
-        const title = el('span', 'ts-look-title', 'Look');
+        root.setAttribute('aria-label', 'Change mood');
+        const title = el('span', 'ts-look-title', 'Mood');
         const undo = el('button', 'ts-look-undo', 'Undo');
         undo.type = 'button';
         const done = el('button', 'ts-look-done', 'Done');
         done.type = 'button';
-        head.append(title, undo, done);
-        skinsRow = el('div', 'ts-look-skins');
-        skinsRow.setAttribute('role', 'radiogroup');
-        for (const k of SKINS) {
-            const b = el('button', 'ts-look-skin');
-            b.type = 'button';
-            b.dataset.skin = k.id;
-            b.setAttribute('role', 'radio');
-            const sw = el('span', 'ts-look-sw');
-            sw.style.background = k.sw;
-            b.append(sw, el('span', 'ts-look-name', k.name));
-            skinsRow.append(b);
-        }
         moodRow = el('div', 'ts-look-moods');
-        root.append(head, skinsRow, moodRow);
+        moodRow.setAttribute('role', 'radiogroup');
+        moodRow.setAttribute('aria-label', 'Mood');
+        root.append(title, moodRow, undo, done);
         document.body.append(root);
         keepFromSt(root);
 
-        skinsRow.addEventListener('click', (e) => {
-            const b = e.target.closest('.ts-look-skin');
-            if (b) api.skin.set(b.dataset.skin);
-        });
         moodRow.addEventListener('click', (e) => {
             const b = e.target.closest('.ts-look-mood');
             if (b) api.skin.setMood(b.dataset.mood);
-            else if (e.target.closest('.ts-look-themes')) { close(); document.dispatchEvent(new CustomEvent('ts:open-themes')); }
         });
         done.addEventListener('click', close);
         undo.addEventListener('click', () => {
-            if (start) {
-                api.skin.set(start.skin);
-                if (start.skin !== 'original') api.skin.setMood(start.mood);
-            }
+            if (start) api.skin.setMood(start);
             close();
         });
     }
 
     function sync() {
         if (!openNow || !root) return;
-        const skin = api.skin.get(), mood = api.skin.mood();
-        for (const b of skinsRow.children) b.setAttribute('aria-checked', String(b.dataset.skin === skin));
-        if (moodRow.dataset.skin !== skin) {
-            moodRow.dataset.skin = skin;
-            if (skin === 'original') {
-                const b = el('button', 'ts-look-themes', 'Pick a colour theme…');
+        const mood = api.skin.mood();
+        if (!moodRow.childElementCount) {
+            moodRow.replaceChildren(...Object.entries(api.skin.moods()).map(([id, m]) => {
+                const b = el('button', 'ts-look-mood');
                 b.type = 'button';
-                moodRow.replaceChildren(b);
-            } else {
-                moodRow.replaceChildren(...Object.entries(api.skin.moodsFor(skin)).map(([id, m]) => {
-                    const b = el('button', 'ts-look-mood');
-                    b.type = 'button';
-                    b.dataset.mood = id;
-                    b.setAttribute('role', 'radio');
-                    b.style.setProperty('--ts-lk-m', m.tokens.accent);
-                    b.style.setProperty('--ts-lk-m2', m.tokens['accent-to'] || m.tokens.accent);
-                    b.append(el('span', 'ts-look-dot'), el('span', null, m.label));
-                    return b;
-                }));
-            }
+                b.dataset.mood = id;
+                b.setAttribute('role', 'radio');
+                b.style.setProperty('--ts-lk-m', m.tokens.accent);
+                b.style.setProperty('--ts-lk-m2', m.tokens['accent-to'] || m.tokens.accent);
+                b.append(el('span', 'ts-look-dot'), el('span', null, m.label));
+                return b;
+            }));
         }
-        for (const b of moodRow.querySelectorAll('.ts-look-mood')) b.setAttribute('aria-checked', String(b.dataset.mood === mood));
+        for (const b of moodRow.children) b.setAttribute('aria-checked', String(b.dataset.mood === mood));
     }
 
     function open() {
         if (openNow) return;
         if (!root) build();
         openNow = true;
-        start = { skin: api.skin.get(), mood: api.skin.mood() };
-        api.skin.preload();
+        start = api.skin.mood();
         clearTimeout(hideTimer);
-        moodRow.dataset.skin = '';
+        moodRow.replaceChildren(); // "My theme" shows the colours of the theme chosen now
         root.hidden = false;
         sync();
         void root.offsetWidth;
         root.classList.add('ts-open');
-        document.body.classList.add('ts-look-open');
+        setState('look-open', true);
     }
     function close() {
         if (!openNow) return;
         openNow = false;
         root.classList.remove('ts-open');
-        document.body.classList.remove('ts-look-open');
-        api.skin.trim();  // Original does not keep Studio's / Halo's stylesheets
+        setState('look-open', false);
         hideTimer = setTimeout(() => { root.hidden = true; }, 220);
     }
 

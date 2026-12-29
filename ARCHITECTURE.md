@@ -45,20 +45,20 @@ TavernShell (ST extension)
 │   ├── adapter.js       the ONLY file that touches ST's ids and functions
 │   ├── boot-css.js      loading-screen CSS generator (first screen + #ts-boot overlay)
 │   ├── adapter-tags.js  tags + folders half of the adapter (re-exported by adapter.js)
-│   ├── sampler-presets.js  Reply style values (Creative/Balanced/Precise/Roleplay), shared by reply-styles.js and rings.js
+│   ├── adapter-speed.js lighter versions of three slow ST css rules, made in memory (re-exported by adapter.js)
+│   ├── state.js         body states as attributes (setState / hasState / watchState); why: IMPACT_MAP section 7
+│   ├── sampler-presets.js  Reply style values (Creative/Balanced/Precise/Roleplay), used by reply-styles.js
 │   └── tokens.js        every theme colour/size token and its default
 ├── boot/setup-loading-screen.sh  one-time Termux setup: adds the @import line to ST's data/_css/user.css
-├── skins/studio/       Studio skin: moods.js (3 mood themes), studio.css (loaded only when Studio is on), fonts/ (bundled woff2 + OFL licences)
-├── skins/halo/         Halo skin (v0.3.0): moods.js (Velvet, Iris, Aurum), base/chat/characters/panels.css (only when Halo is on), fonts/ (Sora)
+├── skins/one/          One (v0.7.0): the three old looks merged. moods.js (8 moods), base.css (shared values, top bar, dock, home), chat.css, parts.css (shared settings parts), explore.css, fonts/
 ├── themes/
 │   ├── theme-engine.js  applies, validates, imports, exports themes
 │   └── presets.js       the built-in themes
 ├── ui/                  one part per file; each X.js has an X.css
 │   ├── base.css         shared variables (ease, tap size, radius) + page basics
 │   ├── classic.js       Classic-mode switch (normal ST look)
-│   ├── skin.js          Original / Studio skin switch + Studio moods (skins/studio/)
-│   ├── halo.js          Halo-only parts: dock, ✦ chips button, chat portrait, Continue card, Start chat, ⋯ tools
-│   ├── rings.js         Studio ring dial on top of AI response settings (moves ST's own sliders)
+│   ├── skin.js          the One look: loads skins/one, applies the mood, moves old saved looks to it
+│   ├── look-parts.js    parts of the look that need DOM: dock, ✦ button, chat portrait, home cover / Continue card, Start chat, ⋯ tools
 │   ├── reply-styles.js  Reply style buttons (Creative/Balanced/Precise/Roleplay) on AI response settings; values in core/sampler-presets.js
 │   ├── boot.js          keeps the loading-screen file (user/files/ts-boot.css) in step with the look
 │   ├── topbar.js        ‹ / people button, avatar + name (opens profile), model, settings
@@ -74,7 +74,9 @@ TavernShell (ST extension)
 │   ├── drawers.js       settings hub sheet, "‹ Back" bars, ST panels restyled, Characters panel
 │   ├── portrait-bg.js   character portrait chat background
 │   ├── sliders.js       gradient fill on ST's range sliders
+│   ├── slider-steps.js  − / + beside every settings slider (One; the owner's phone has a dead strip)
 │   ├── preset-more.js   tidy preset rows (extra actions behind a chevron)
+│   ├── text-colors.js   Own dialogue / narration colours (+ .css)
 │   ├── theme-panel.js   Appearance sheet: presets, editor, import/export, chat options
 │   ├── library-tags.js  Library: tag/folder chips bar, card tag button, Tags & folders sheets, slim folder tiles
 │   ├── explore.js       Explore: the laptop character library, import into ST
@@ -154,4 +156,4 @@ Moved to THEME_GUIDE.md (one copy only, so the token table can't drift).
 - Custom background images in themes: blocked for now for speed and safety. Can be added later as a separate local-file setting.
 - Rebuilding ST's settings screens: they are moved into new sheets, not rewritten, so nothing gets lost.
 
-- `ui/long-chat.js`: smooth long chats (draws only the newest messages, loads older on scroll). `ui/look-switcher.js` (+ css): bottom strip to preview Original / Studio / Halo and their moods live.
+- `ui/long-chat.js`: smooth long chats (draws only the newest messages, loads older on scroll). `ui/look-switcher.js` (+ css): mood picker at the bottom, each tap shows at once.

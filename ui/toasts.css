@@ -60,15 +60,3 @@ body.ts-on #toast-container .toast-message a,
 body.ts-on #toast-container .toast-message label { color: var(--ts-accent); }
 body.ts-on #toast-container .toast-close-button { color: var(--ts-toast-text); text-shadow: none; opacity: .6; }
 body.ts-on #toast-container .toast-progress { background: var(--tst-kind); opacity: .5; height: 2px; }
-
-/* Halo: light on the edge (lit from top-left), no raised box. */
-body.ts-on.ts-skin-halo #toast-container > div {
-    border: 1px solid transparent;
-    background: linear-gradient(var(--ts-toast-bg), var(--ts-toast-bg)) padding-box,
-        linear-gradient(140deg, color-mix(in srgb, var(--tst-kind) 70%, transparent), rgba(255, 255, 255, .06) 38%, rgba(255, 255, 255, .04)) border-box !important;
-}
-/* Studio: raised part (1px light top edge + soft drop) like its sheets. */
-body.ts-on.ts-skin-studio #toast-container > div {
-    border-color: transparent;
-    box-shadow: inset 0 1px 0 var(--tss-edge, rgba(255, 255, 255, .08)), var(--tss-drop, 0 14px 32px -16px rgba(0, 0, 0, .9));
-}

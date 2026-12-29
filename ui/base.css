@@ -55,7 +55,7 @@ body.ts-on {
 @keyframes ts-fade-in { from { opacity: 0; } }
 
 /* Instant theme switch: colours change at once (class set/removed by themes/theme-engine.js applyTheme). */
-body.ts-on.ts-theme-switching, body.ts-on.ts-theme-switching * { transition: none !important; }
+body.ts-on[data-ts-theme-switching], body.ts-on[data-ts-theme-switching] * { transition: none !important; }
 
 /* Folding sections may animate height (owner exception, 2026-11-21; AGENTS rule 8). */
 body.ts-on { interpolate-size: allow-keywords; }

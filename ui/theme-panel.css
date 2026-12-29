@@ -514,38 +514,7 @@ body.ts-on .ts-th-shake { animation: ts-th-shake 300ms ease-in-out; }
     body.ts-on .ts-th-card:active, body.ts-on .ts-th-btn:active, body.ts-on .ts-th-seg-btn:active { transform: none; }
 }
 
-/* ---------- Look section: Original / Studio cards + Studio moods (owner 2026-11-29) ---------- */
-body.ts-on .ts-lk-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-body.ts-on .ts-lk-card {
-    position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
-    padding: 10px 10px 12px; min-height: 44px; text-align: start; cursor: pointer;
-    border: 2px solid var(--ts-drawer-border); border-radius: var(--ts-radius-control);
-    background: var(--ts-field-bg); color: var(--ts-drawer-text); font: inherit;
-    transition: border-color 150ms var(--ts-ease), transform 120ms ease-out;
-}
-body.ts-on .ts-lk-card:active { transform: scale(.97); }
-body.ts-on .ts-lk-card[aria-pressed="true"] { border-color: var(--ts-accent); }
-body.ts-on .ts-lk-card:focus-visible { outline: 2px solid var(--ts-accent); outline-offset: 2px; }
-body.ts-on .ts-lk-t { font-weight: 600; font-size: 15px; }
-body.ts-on .ts-lk-s { font-size: 12px; opacity: .7; line-height: 1.3; }
-/* Small drawings: Original = two chat bubbles; Studio = nested rings (its signature control). */
-body.ts-on .ts-lk-pv { position: relative; display: block; width: 100%; height: 54px; margin-bottom: 6px;
-    border-radius: calc(var(--ts-radius-control) - 4px); background: var(--ts-drawer-bg); overflow: hidden; }
-body.ts-on .ts-lk-pv i { position: absolute; display: block; }
-body.ts-on .ts-lk-pv-original i:nth-child(1) { left: 8px; top: 9px; width: 55%; height: 14px; border-radius: 7px; background: var(--ts-drawer-border); }
-body.ts-on .ts-lk-pv-original i:nth-child(2) { right: 8px; top: 29px; width: 45%; height: 14px; border-radius: 7px; background: var(--ts-accent); opacity: .75; }
-body.ts-on .ts-lk-pv-original i:nth-child(3) { display: none; }
-body.ts-on .ts-lk-pv-studio i { left: 50%; top: 50%; border-radius: 50%; border: 3px solid transparent; transform: translate(-50%, -50%) rotate(-135deg); }
-body.ts-on .ts-lk-pv-studio i:nth-child(1) { width: 46px; height: 46px; border-color: #f2a93b #f2a93b #f2a93b transparent; }
-body.ts-on .ts-lk-pv-studio i:nth-child(2) { width: 32px; height: 32px; border-color: #ff4fd8 #ff4fd8 transparent transparent; }
-/* Halo card: a dark tile with a corner-lit edge and one glowing pill (dock). */
-body.ts-on .ts-lk-pv-halo { background: rgb(11 8 13); border: 1px solid transparent;
-  background: linear-gradient(rgb(11 8 13), rgb(11 8 13)) padding-box, linear-gradient(140deg, rgb(255 77 141), rgb(255 255 255 / .06) 45%) border-box; }
-body.ts-on .ts-lk-pv-halo i:nth-child(1) { left: 50%; bottom: 7px; width: 54%; height: 12px; margin-left: -27%; border-radius: 6px; background: rgb(28 22 32); }
-body.ts-on .ts-lk-pv-halo i:nth-child(2) { left: 50%; bottom: 9px; width: 16%; height: 8px; margin-left: -20%; border-radius: 4px; background: rgb(255 77 141); box-shadow: 0 0 8px rgb(255 77 141); }
-body.ts-on .ts-lk-pv-halo i:nth-child(3) { left: 10px; top: 9px; width: 40%; height: 8px; border-radius: 4px; background: rgb(246 238 247); opacity: .8; }
-body.ts-on .ts-lk-pv-studio i:nth-child(3) { width: 18px; height: 18px; border-color: #22d3ee transparent transparent transparent; }
-body.ts-on .ts-lk-moodwrap { margin-top: 12px; }
+/* ---------- Mood section (one look, owner 2026-12-29) ---------- */
 body.ts-on .ts-lk-moods { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 6px; }
 body.ts-on .ts-lk-mood {
     display: flex; align-items: center; justify-content: center; gap: 6px; height: 44px; padding: 0 6px; cursor: pointer; white-space: nowrap;
@@ -557,12 +526,10 @@ body.ts-on .ts-lk-mood:active { transform: scale(.97); }
 body.ts-on .ts-lk-mood[aria-checked="true"] { border-color: var(--ts-lk-m); }
 body.ts-on .ts-lk-mood:focus-visible { outline: 2px solid var(--ts-accent); outline-offset: 2px; }
 body.ts-on .ts-lk-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: linear-gradient(135deg, var(--ts-lk-m), var(--ts-lk-m2)); }
-@media (prefers-reduced-motion: reduce) {
-    body.ts-on .ts-lk-card:active, body.ts-on .ts-lk-mood:active { transform: none; }
-}
+@media (prefers-reduced-motion: reduce) { body.ts-on .ts-lk-mood:active { transform: none; } }
 
 /* Avatar shape picker (v0.3.8): pills on their own line under the label, slim, with a shape preview. */
 body.ts-on .ts-th-shape-row { flex-direction: column; align-items: stretch; gap: 6px; }
 body.ts-on .ts-th-shape-row > .ts-th-shape-seg { display: flex; flex-wrap: nowrap; gap: 4px; width: 100%; }
-body.ts-on .ts-th-shape-seg > .ts-th-seg-btn { flex: 1 1 0; min-width: 0; height: 30px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 0 6px; font-size: 12px; white-space: nowrap; }
-body.ts-on .ts-th-shape-pv { width: 16px; height: 16px; flex: 0 0 16px; }
+body.ts-on .ts-th-shape-seg > .ts-th-seg-btn { flex: 1 1 0; min-width: 0; height: 30px; display: inline-flex; align-items: center; justify-content: center; gap: 4px; padding: 0 2px; font-size: 11.5px; white-space: nowrap; }
+body.ts-on .ts-th-shape-pv { width: 14px; height: 14px; flex: 0 0 14px; }

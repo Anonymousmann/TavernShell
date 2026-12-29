@@ -16,7 +16,7 @@ The owner is not a coder: they paste code and test on an Android phone (Termux +
 5. **One colour token = one kind of place.** Use only `var(--ts-<token>)` from `core/tokens.js`. Never reuse a token for a different part (e.g. never use `--ts-user-bubble` for a panel). New part that needs its own colour = add a new token to `core/tokens.js` AND to the token table in THEME_GUIDE.md.
 6. **Avatar shapes apply only to avatars** (`img.ts-avatar` inside `.ts-avatar-wrap`). Never mask/clip backgrounds or anything else.
 7. **Theme files are data only.** The theme engine accepts known token names with hex / rgb() / px / shape-word / safe SVG path values. Never let a theme inject CSS, URLs or scripts.
-8. **Phone first.** 390 px wide screen. Tap targets about 40-44 px. No heavy blur, no external fonts, images or CDNs (fonts bundled inside the extension are fine: skins/studio/fonts, owner 2026-11-29).
+8. **Phone first.** 390 px wide screen. Tap targets about 40-44 px. No heavy blur, no external fonts, images or CDNs (fonts bundled inside the extension are fine: skins/one/fonts, owner 2026-11-29).
    **Motion** follows the owner's ux-motion rules: animate only `transform`/`opacity`; press 100-150 ms, menus 150-250 ms, sheets 250-400 ms, never over 500 ms; closing 30-50% faster than opening; menus grow from their trigger; no `@keyframes` on anything the user can reverse; respect `prefers-reduced-motion` (fade only). Exception (owner, 2026-11-21): folding sections may animate height using interpolate-size / ::details-content, 200-300ms, never other layout properties.
 9. **ST quirk:** ST puts a transform on `<html>` with zero height, so `position: fixed` with `inset: 0` or `bottom: 0` collapses. Use explicit `top`, `width: 100vw`, `height: 100dvh` instead.
 10. **ST's select boxes** are often replaced by a "select2" box placed right after them. Style `#id + .select2-container`, not the hidden `<select>`.
@@ -24,7 +24,8 @@ The owner is not a coder: they paste code and test on an Android phone (Termux +
 ## Files
 - `index.js` loads every `ui/*.js` module and its matching `ui/*.css`. A module exports `init(api)`.
 - `api.st` = adapter, `api.settings` = saved settings, `api.save()`, `api.themes` = theme engine, `api.active`.
-- Modules talk through DOM events: `ts:open-hub`, `ts:open-themes`, `ts:open-explore`, `ts:settings-changed` ({key}), `ts:theme-applied`, `ts:gen-retry` / `ts:gen-ok` / `ts:gen-fail` (auto-retry → gen-status).
+- Body states that change during use: `setState()` from core/state.js (an attribute), never a class (IMPACT_MAP section 7, Speed).
+- Modules talk through DOM events: `ts:ready` (built and laid out), `ts:open-hub`, `ts:open-themes`, `ts:open-explore`, `ts:settings-changed` ({key}), `ts:theme-applied`, `ts:gen-retry` / `ts:gen-ok` / `ts:gen-fail` (auto-retry → gen-status).
 - CSS variables shared between modules: `--ts-topbar-h`, `--ts-composer-h`, `--ts-safe-top`.
 
 ## How to hand over a change

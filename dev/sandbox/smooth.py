@@ -16,14 +16,12 @@ with sync_playwright() as pw:
     p = ctx.new_page()
     p.goto(URL); p.wait_for_selector('body.ts-on', state='attached', timeout=60000); p.wait_for_timeout(6000)
     p.keyboard.press('Escape')
-    skin = os.environ.get('SKIN', 'original')  # SKIN=studio|halo python3 smooth.py → measure that skin
-    p.evaluate("document.dispatchEvent(new CustomEvent('ts:open-themes'))"); p.wait_for_timeout(700)
-    p.tap(f'.ts-lk-card[data-skin="{skin}"]'); p.wait_for_timeout(600); p.keyboard.press('Escape'); p.wait_for_timeout(1500)
+    skin = 'one'
     print('skin:', skin)
     cdp = ctx.new_cdp_session(p); cdp.send('Emulation.setCPUThrottlingRate', {'rate': 4})
     def run(name, action, ms=900):
         h = p.evaluate_handle(MEASURE, ms); action(); report(name, h.json_value())
-    run('open Characters', lambda: p.tap('#ts-dock [data-go="chars"]' if skin == 'halo' else '#ts-tb-menu'))  # Halo: the dock
+    run('open Characters', lambda: p.tap('#ts-dock [data-go="chars"]' if skin == 'one' else '#ts-tb-menu'))  # Halo: the dock
     run('scroll cards', lambda: p.evaluate("(()=>{const l=document.getElementById('rm_print_characters_block');let y=0;const i=setInterval(()=>{l.scrollTop=(y+=40);if(y>1200)clearInterval(i)},16)})()"), 1200)
     run('open a character', lambda: p.locator('#rm_print_characters_block .character_select .ch_name').first.tap(), 1500)
     run('back to the list', lambda: p.tap('#ts-tb-menu'))

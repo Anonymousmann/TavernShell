@@ -72,5 +72,5 @@ body.ts-on #ts-portrait-row select {
 }
 
 /* Let the portrait show through the chat area while it is active */
-body.ts-on.ts-portrait-on #chat,
-body.ts-on.ts-portrait-on #sheld { background: transparent !important; }
+body.ts-on[data-ts-portrait-on] #chat,
+body.ts-on[data-ts-portrait-on] #sheld { background: transparent !important; }

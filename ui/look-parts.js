@@ -1,16 +1,17 @@
-// Halo skin parts that need a little DOM (owner, 2026-12-03). Built only while Halo is the chosen skin,
-// removed when another skin is picked (like ui/rings.js). Styles: skins/halo/*.css (loaded only in Halo).
-//  - body.ts-h-home     : the home screen (ST's welcome panel) is showing
+// Parts of the One look that need a little DOM. Styles: skins/one/*.css. (Was ui/halo.js.)
+// The dock is a row at the TOP LEFT (owner's phone has a dead strip on the right, see skins/one/base.css), the Continue
+// card is a full-width cover at the top of home (body[data-ts-h-cover]), the chat portrait has a short line under the name.
+//  - body[data-ts-h-home]     : the home screen (ST's welcome panel) is showing
 //  - #ts-dock           : bottom dock Home · Characters · Explore · Settings (home screen only)
 //  - #ts-spark          : ✦ inside the message box; opens the composer's own action menu as a vertical list
 //  - #ts-hero           : the character's portrait at the top of a chat; CSS shrinks it as #chat scrolls
 //  - .ts-h-cont         : "Continue" card on home (opens the newest recent chat through ST's own item)
 //  - #ts-h-start        : "Start chat" on a character's page (closes the panel = shows that chat)
-//  - #ts-h-tools        : ⋯ in the Characters toolbar; shows / hides the rarely used tools (body.ts-h-tools)
+//  - #ts-h-tools        : ⋯ in the Characters toolbar; shows / hides the rarely used tools (body[data-ts-h-tools])
+import { setState, hasState, watchState } from '../core/state.js';
 let api = null;
-let on = false;
-let built = [];          // elements we added (removed when leaving Halo)
-let chatObs = null, bodyObs = null, homeTimer = 0;
+let on = false;         // built
+let homeTimer = 0;
 
 const $ = (id) => document.getElementById(id);
 function el(tag, attrs = {}, html = '') {
@@ -33,8 +34,8 @@ const ICON = {
 // ---------- Home state + dock ----------
 function syncHome() {
     const home = !!document.querySelector('#chat .welcomePanel');
-    document.body.classList.toggle('ts-h-home', home);
-    if (home) buildContinue();
+    setState('h-home', home);
+    if (home) { buildContinue(); plainPreviews(); }
     syncDock();
 }
 const syncHomeSoon = () => { clearTimeout(homeTimer); homeTimer = setTimeout(syncHome, 60); };
@@ -60,15 +61,20 @@ function buildDock() {
         setTimeout(syncDock, 80);
     });
     document.body.append(dock);
-    built.push(dock);
 }
 function syncDock() {
     const dock = $('ts-dock');
     if (!dock) return;
-    const b = document.body.classList;
     const chars = $('right-nav-panel')?.classList.contains('openDrawer');
-    const cur = chars ? 'chars' : b.contains('ts-panel-open') ? 'settings' : 'home';
+    const cur = chars ? 'chars' : hasState('panel-open') ? 'settings' : 'home';
     for (const x of dock.children) x.classList.toggle('on', x.dataset.go === cur);
+}
+
+/** Recent chats show "She looks up." instead of "*She looks up.*" (ST's full text stays in the tooltip). */
+function plainPreviews() {
+    document.querySelectorAll('#chat .recentChat .chatMessage').forEach((m) => {
+        if (/[*_`]/.test(m.textContent)) m.textContent = m.textContent.replace(/[*_`]+/g, '').trim();
+    });
 }
 
 // ---------- "Continue" card on home ----------
@@ -76,12 +82,13 @@ function buildContinue() {
     const panel = document.querySelector('#chat .welcomePanel');
     const first = panel?.querySelector('.recentChat:not(.group)');
     const old = panel?.querySelector('.ts-h-cont');
+    setState('h-cover', !!(panel && first));
     if (!panel || !first) { old?.remove(); return; }
     const key = first.dataset.file + '|' + first.dataset.avatar;
     if (old && old.dataset.key === key) return;
     old?.remove();
     const name = first.querySelector('.characterName')?.textContent.trim() || '';
-    const msg = first.querySelector('.chatMessage')?.textContent.trim() || '';
+    const msg = (first.querySelector('.chatMessage')?.textContent || '').replace(/[*_`]+/g, '').replace(/\s+/g, ' ').trim();
     const card = el('button', { type: 'button', class: 'ts-h-cont', 'data-key': key, 'aria-label': `Continue chat with ${name}` });
     const pic = el('span', { class: 'ts-h-cont-pic', 'aria-hidden': 'true' });
     const file = first.dataset.avatar;
@@ -94,8 +101,7 @@ function buildContinue() {
     tx.append(k, n, p, go);
     card.append(pic, tx);
     card.addEventListener('click', () => first.click()); // ST's own recent-chat item opens the chat
-    const anchor = panel.querySelector(':scope > .ts-favs') || panel.querySelector('.welcomeHeader');
-    if (anchor) anchor.before(card); else panel.prepend(card);
+    panel.prepend(card);
 }
 
 // ---------- Composer ✦ ----------
@@ -106,15 +112,13 @@ function buildSpark() {
     const b = el('button', { type: 'button', id: 'ts-spark', 'aria-label': 'Chat actions', 'aria-haspopup': 'true' }, ICON.spark);
     b.addEventListener('click', () => plus.click()); // the composer's own menu (ui/composer.js), shown as a slim list by CSS
     ta.before(b);
-    built.push(b);
 }
 
 // ---------- Chat portrait (shrinks on scroll, CSS scroll-driven) ----------
 function buildHero() {
     const hero = el('div', { id: 'ts-hero', 'aria-hidden': 'true' },
-        '<div class="ts-hero-img"></div><div class="ts-hero-tx"><div class="ts-hero-n"></div></div>');
+        '<div class="ts-hero-img"></div><div class="ts-hero-tx"><div class="ts-hero-n"></div><div class="ts-hero-s"></div></div>');
     document.body.append(hero);
-    built.push(hero);
     syncHero();
 }
 function syncHero() {
@@ -123,13 +127,24 @@ function syncHero() {
     let ch = null;
     try { ch = api.st.inChat() ? api.st.getCharacter() : null; } catch { /* ST not ready */ }
     const show = !!(ch && ch.fullUrl);
-    document.body.classList.toggle('ts-h-hero', show);
+    setState('h-hero', show);
     if (!show) return;
     const img = hero.firstElementChild;
     const url = `url("${ch.fullUrl}")`;
     if (img.style.backgroundImage !== url) img.style.backgroundImage = url;
     const n = hero.querySelector('.ts-hero-n');
     if (n.textContent !== ch.name) n.textContent = ch.name;
+    const line = heroLine();
+    const s = hero.querySelector('.ts-hero-s');
+    if (s.textContent !== line) s.textContent = line;
+}
+/** First sentence of the card's creator notes, only when it is short plain text (many cards hold links or HTML there). */
+function heroLine() {
+    let notes = '';
+    try { notes = String(api.st.characterCard()?.notes || ''); } catch { /* ST not ready */ }
+    if (/[<>{}]|https?:|www\./i.test(notes)) return '';
+    const first = notes.trim().split(/(?<=[.!?])\s|\n/)[0] || '';
+    return first.length <= 90 ? first : '';
 }
 
 // ---------- Character page + Characters toolbar ----------
@@ -140,21 +155,19 @@ function buildCharParts() {
         keepFromSt(s);
         s.addEventListener('click', () => api.st.closeAllDrawers());
         avatar.after(s);
-        built.push(s);
     }
     const bar = $('rm_button_bar');
     if (bar && !$('ts-h-tools')) {
         const t = el('button', { type: 'button', id: 'ts-h-tools', 'aria-label': 'More tools', 'aria-expanded': 'false' }, ICON.dots);
         t.addEventListener('click', () => {
-            const open = document.body.classList.toggle('ts-h-tools');
+            const open = setState('h-tools', !hasState('h-tools'));
             t.setAttribute('aria-expanded', String(open));
         });
         bar.append(t);
-        built.push(t);
     }
 }
 
-// ---------- Build / tear down ----------
+// ---------- Build ----------
 function build() {
     if (on) return;
     on = true;
@@ -164,30 +177,36 @@ function build() {
     buildCharParts();
     const chat = $('chat');
     // Only #chat's own children (never the whole subtree: streaming fires a change per word).
-    if (chat) { chatObs = new MutationObserver(syncHomeSoon); chatObs.observe(chat, { childList: true }); }
-    bodyObs = new MutationObserver(syncDock);
-    bodyObs.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    if (chat) {
+        new MutationObserver(() => {
+            // A chat opens from home: leave the home state NOW, before ST scrolls to the newest message. While it was still
+            // set, the messages were hidden, there was nothing to scroll, and the chat opened at the top (seen 2026-12-29).
+            if (hasState('h-home') && !chat.querySelector('.welcomePanel') && chat.querySelector('.mes')) { syncHome(); syncHero(); }
+            else syncHomeSoon();
+        }).observe(chat, { childList: true });
+    }
+    watchState('panel-open', syncDock);
     syncHome();
 }
-function teardown() {
-    if (!on) return;
-    on = false;
-    built.forEach((e) => e.remove());
-    built = [];
-    document.querySelectorAll('.ts-h-cont').forEach((e) => e.remove());
-    chatObs?.disconnect(); bodyObs?.disconnect();
-    document.body.classList.remove('ts-h-home', 'ts-h-hero', 'ts-h-tools');
-}
-const sync = () => (api.settings.skin === 'halo' ? build() : teardown());
-
 export function init(a) {
     if (!a.active) return;
     api = a;
-    sync();
-    document.addEventListener('ts:skin-changed', sync);
+    build();
     const onChat = () => { if (on) { syncHero(); syncHomeSoon(); } };
+    // Names, times and buttons are added to the messages just after ST scrolled to the newest one, so the chat opened
+    // ~60px short of the end. Only a small gap is closed: a chat opened at an older message (search, bookmark) stays there.
+    const toEnd = () => {
+        const c = $('chat');
+        const gap = c ? c.scrollHeight - c.clientHeight - c.scrollTop : 0;
+        if (on && gap > 1 && gap < 140 && !hasState('h-home')) c.scrollTop = c.scrollHeight;
+        return c ? c.scrollTop : 0;
+    };
+    const settle = () => requestAnimationFrame(() => requestAnimationFrame(() => {
+        const at = toEnd();
+        setTimeout(() => { if (Math.abs(($('chat')?.scrollTop ?? 0) - at) < 2) toEnd(); }, 450); // late growth; not if you scrolled meanwhile
+    }));
     try {
-        a.st.on('CHAT_CHANGED', onChat);
+        a.st.on('CHAT_CHANGED', () => { onChat(); settle(); });
         a.st.on('CHARACTER_EDITED', onChat);
     } catch { /* optional */ }
 }

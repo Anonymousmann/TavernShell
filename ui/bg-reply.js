@@ -31,7 +31,7 @@ export function init(api) {
     const skin = () => {
         // The banner lives on <html> (outside <body>), so copy the skin's colours and font onto it.
         const cs = getComputedStyle(document.body);
-        for (const v of ['--ts-accent', '--ts-bot-bubble', '--ts-bot-text', '--ts-font', '--ts-ease']) { const x = cs.getPropertyValue(v); if (x) box.style.setProperty(v, x); }
+        for (const v of ['--ts-accent', '--ts-bot-bubble', '--ts-bot-text', '--ts-font', '--ts-ease', '--t1-r-btn']) { const x = cs.getPropertyValue(v); if (x) box.style.setProperty(v, x); }
     };
     const reveal = (sticky) => {
         box.hidden = false;

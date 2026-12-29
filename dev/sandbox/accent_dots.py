@@ -4,7 +4,7 @@ import os, sys, json
 from playwright.sync_api import sync_playwright
 URL = sys.argv[1] if len(sys.argv) > 1 else 'http://127.0.0.1:8000'
 OUT = '/tmp/ts-accent'; os.makedirs(OUT, exist_ok=True)
-SKIN = os.environ.get('SKIN', 'original')
+SKIN = 'one'
 res = []
 def check(n, ok, info=''):
     res.append(bool(ok)); print(('PASS ' if ok else 'FAIL ') + n + (f'  ({info})' if info else ''))
@@ -14,8 +14,6 @@ with sync_playwright() as pw:
     p = ctx.new_page(); errs = []
     p.on('pageerror', lambda e: errs.append(str(e)))
     p.goto(URL); p.wait_for_selector('body.ts-on', state='attached', timeout=60000); p.wait_for_timeout(3000); p.keyboard.press('Escape')
-    p.evaluate("document.dispatchEvent(new CustomEvent('ts:open-themes'))"); p.wait_for_timeout(700)
-    p.tap(f'.ts-lk-card[data-skin="{SKIN}"]'); p.wait_for_timeout(500); p.keyboard.press('Escape'); p.wait_for_timeout(500)
     acc = lambda: p.evaluate("document.body.style.getPropertyValue('--ts-accent')")
     ev = lambda js: p.evaluate(js)
     pick = lambda name: ev(f"(()=>{{const c=SillyTavern.getContext();const i=c.characters.findIndex(x=>x.name.startsWith({json.dumps(name)}));c.selectCharacterById(i);return i}})()")

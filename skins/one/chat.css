@@ -1,0 +1,200 @@
+/* One, part 2: chat (portrait header, messages, thinking, swipes, message menu, reply status) and the message box.
+   EVERY rule starts with body.ts-on.ts-skin-one. Shared values (--t1-*) and the dead-strip rule: base.css. */
+
+/* ---------- Chat portrait (ui/look-parts.js #ts-hero): fills the top, leaves as you scroll (scroll-driven, no code) ---------- */
+body.ts-on.ts-skin-one #ts-hero {
+    position: fixed; top: 0; left: 0; width: 100vw; height: 430px; z-index: 1;
+    display: none; pointer-events: none; overflow: hidden; contain: strict;
+}
+body.ts-on.ts-skin-one[data-ts-h-hero]:not([data-ts-h-home]) #ts-hero { display: block; }
+body.ts-on.ts-skin-one #ts-hero .ts-hero-img { position: absolute; inset: 0; background: center 20% / cover no-repeat; }
+body.ts-on.ts-skin-one #ts-hero .ts-hero-img::after {
+    content: ""; position: absolute; inset: 0;
+    background:
+        linear-gradient(color-mix(in srgb, var(--ts-bg) var(--t1-veil), transparent), transparent 24%),
+        linear-gradient(transparent 40%, color-mix(in srgb, var(--ts-bg) var(--t1-veil2), transparent) 72%, var(--ts-bg) 97%),
+        radial-gradient(80% 50% at 0 100%, color-mix(in srgb, var(--ts-accent) 32%, transparent), transparent);
+}
+body.ts-on.ts-skin-one #ts-hero .ts-hero-tx { position: absolute; left: 16px; right: 16px; bottom: 24px; color: var(--ts-drawer-text); }
+body.ts-on.ts-skin-one #ts-hero .ts-hero-n { font-size: 38px; line-height: 1.04; text-wrap: balance; }
+body.ts-on.ts-skin-one #ts-hero .ts-hero-s { margin-top: 8px; max-width: 34ch; font-size: 14.5px; line-height: 1.45; color: color-mix(in srgb, var(--ts-drawer-text) 78%, transparent); }
+body.ts-on.ts-skin-one #ts-hero .ts-hero-s:empty { display: none; }
+body.ts-on.ts-skin-one[data-ts-h-hero]:not([data-ts-h-home]) #chat { padding-top: 424px !important; }
+/* The portrait is already the full-screen background (ui/portrait-bg.js): the header keeps only the words. */
+body.ts-on.ts-skin-one[data-ts-portrait-on] #ts-hero .ts-hero-img { display: none; }
+body.ts-on.ts-skin-one[data-ts-portrait-on] #ts-portrait-bg > .ts-portrait-overlay {
+    background: linear-gradient(color-mix(in srgb, var(--ts-bg) 55%, transparent), transparent 14% 28%, color-mix(in srgb, var(--ts-bg) 62%, transparent) 48%, color-mix(in srgb, var(--ts-bg) 86%, transparent) 72%, var(--ts-bg));
+}
+@supports (animation-timeline: scroll()) {
+    body.ts-on.ts-skin-one[data-ts-h-hero] #ts-hero .ts-hero-img { animation: t1-hero linear both; animation-timeline: --tsh; animation-range: 0 380px; }
+    body.ts-on.ts-skin-one[data-ts-h-hero] #ts-hero .ts-hero-tx { animation: t1-hero-tx linear both; animation-timeline: --tsh; animation-range: 0 260px; }
+    body.ts-on.ts-skin-one[data-ts-h-hero]:not([data-ts-h-home]):not([data-ts-panel-open]) #ts-topbar::before,
+    body.ts-on.ts-skin-one[data-ts-h-hero]:not([data-ts-h-home]):not([data-ts-panel-open]) #ts-topbar .ts-tb-who { animation: t1-show linear both; animation-timeline: --tsh; animation-range: 230px 330px; }
+    @keyframes t1-hero { to { transform: translateY(-110px) scale(1.05); opacity: 0; } }
+    @keyframes t1-hero-tx { to { transform: translateY(-260px); opacity: 0; } }
+}
+
+/* ---------- Messages ---------- */
+body.ts-on.ts-skin-one #chat .mes { position: relative; gap: 0; padding: 10px 14px 4px !important; }
+body.ts-on.ts-skin-one #chat .mes:not([is_user="true"]) .mesAvatarWrapper {
+    position: absolute; left: 14px; top: 10px; width: 44px; min-width: 44px; flex: none; margin: 0; z-index: 1;
+}
+body.ts-on.ts-skin-one #chat .mes:not([is_user="true"]) .mesAvatarWrapper .avatar,
+body.ts-on.ts-skin-one #chat .mes:not([is_user="true"]) .mesAvatarWrapper .avatar img { width: 44px; height: 44px; min-width: 44px; }
+body.ts-on.ts-skin-one #chat .mes:not([is_user="true"]) .mes_block { max-width: 100%; }
+body.ts-on.ts-skin-one #chat .mes:not([is_user="true"]) .ch_name > div:first-child { padding-left: 54px; min-height: 44px; align-items: center; }
+body.ts-on.ts-skin-one #chat .mes .name_text { padding: 0; font-family: var(--t1-head); font-weight: var(--t1-hw); font-size: 15px; }
+/* Time only ("1:45 PM"); chat-view.js reads it from ST's long date. */
+body.ts-on.ts-skin-one #chat .mes .timestamp { color: var(--t1-mut); opacity: 1; font-size: 12px; }
+body.ts-on.ts-skin-one #chat .mes .timestamp[data-ts-time] { font-size: 0; }
+body.ts-on.ts-skin-one #chat .mes .timestamp[data-ts-time]::before { content: attr(data-ts-time); font-size: 12px; }
+body.ts-on.ts-skin-one #chat .mes .timestamp[data-ts-tok]::after { font-size: 12px; }
+
+/* Character's bubble: a raised surface. The newest reply is the lit one. */
+body.ts-on.ts-skin-one #chat .mes .mes_text {
+    margin-top: 7px; padding: 14px 16px !important; line-height: 1.6;
+    border: 1px solid transparent; border-radius: var(--t1-r-bot);
+    background: var(--t1-face), var(--t1-edge); box-shadow: var(--t1-drop);
+}
+body.ts-on.ts-skin-one #chat .mes .mes_text p { margin-bottom: .75em; }
+body.ts-on.ts-skin-one #chat .mes.last_mes:not([is_user="true"]):not(.ts-sys) .mes_text {
+    background: var(--t1-face), var(--t1-lit); box-shadow: 0 22px 44px -30px var(--ts-accent);
+}
+/* You: a solid accent-tinted bubble, no name. */
+body.ts-on.ts-skin-one #chat .mes[is_user="true"] .name_text { display: none; }
+body.ts-on.ts-skin-one #chat .mes[is_user="true"] .mes_text {
+    border: 0; padding: 12px 16px !important; border-radius: var(--t1-r-me);
+    background: linear-gradient(135deg, var(--ts-user-bubble), var(--ts-user-bubble-to));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), var(--t1-drop);
+}
+/* System lines, note-only messages and messages being edited keep their own plain look. */
+body.ts-on.ts-skin-one #chat .mes.ts-sys .mes_text,
+body.ts-on.ts-skin-one #chat .mes.ts-ooc-only .mes_text,
+body.ts-on.ts-skin-one #chat .mes.ts-editing .mes_text { border: 0; background: transparent; box-shadow: none; padding: 0 !important; }
+/* Character speech (--t1-speech, base.css) = the character's name colour (owner, 2026-12-17: pink in Velvet). !important beats the per-speaker colours of ui/speakers.css. */
+body.ts-on.ts-skin-one #chat .mes:not([is_user="true"]) .mes_text q,
+body.ts-on.ts-skin-one #chat .mes:not([is_user="true"]) .mes_text q em,
+body.ts-on.ts-skin-one #chat .mes:not([is_user="true"]) .mes_text q i,
+body.ts-on.ts-skin-one #chat .mes:not([is_user="true"]) .mes_text q b,
+body.ts-on.ts-skin-one #chat .mes:not([is_user="true"]) .mes_text q strong,
+body.ts-on.ts-skin-one #chat .mes:not([is_user="true"]) .mes_text q span,
+body.ts-on.ts-skin-one #chat .mes:not([is_user="true"]) .mes_text q a { color: var(--t1-speech) !important; }
+body.ts-on.ts-skin-one #chat .mes[is_user="true"] .mes_text q,
+body.ts-on.ts-skin-one #chat .mes[is_user="true"] .mes_text q em,
+body.ts-on.ts-skin-one #chat .mes[is_user="true"] .mes_text q i,
+body.ts-on.ts-skin-one #chat .mes[is_user="true"] .mes_text q b,
+body.ts-on.ts-skin-one #chat .mes[is_user="true"] .mes_text q strong,
+body.ts-on.ts-skin-one #chat .mes[is_user="true"] .mes_text q span { color: var(--ts-user-text) !important; }
+body.ts-on.ts-skin-one #chat .mes[is_user="true"] .mes_text em,
+body.ts-on.ts-skin-one #chat .mes[is_user="true"] .mes_text i { color: color-mix(in srgb, var(--ts-user-text) 76%, transparent); }
+
+/* Buttons under a message. The character's sit on the left next to the swipes, yours stop before the dead strip. */
+body.ts-on.ts-skin-one { --ts-swipe-x: 14px; }
+body.ts-on.ts-skin-one #chat .mes .mes_buttons { margin-top: 4px; min-height: 34px; }
+body.ts-on.ts-skin-one #chat .mes[is_user="false"] .mes_buttons { justify-content: flex-start; }
+body.ts-on.ts-skin-one #chat .mes[is_user="true"] .mes_buttons { padding-right: calc(var(--t1-clear) - 14px) !important; }
+body.ts-on.ts-skin-one #chat .mes.last_mes[is_user="false"]:not(.ts-sys) .mes_buttons { padding-left: 128px !important; }
+body.ts-on.ts-skin-one #chat .mes .mes_buttons .mes_button { width: 38px; color: var(--t1-mut); opacity: 1; background: transparent; }
+body.ts-on.ts-skin-one #chat .mes .swipe_left,
+body.ts-on.ts-skin-one #chat .mes .swipe_right { width: 32px; height: 32px; bottom: 5px; background: transparent; border: 0; box-shadow: none; color: var(--ts-accent); font-size: 13px !important; }
+body.ts-on.ts-skin-one #chat .mes .swipe_right { bottom: auto; margin-left: 0; }
+body.ts-on.ts-skin-one #chat .mes .swipeRightBlock { left: calc(var(--ts-swipe-x) + 32px); bottom: 5px; height: 32px; }
+/* One slim pill under ‹ 2/3 ›, drawn by the counter so it disappears with it (as in Studio). */
+body.ts-on.ts-skin-one #chat .mes .swipes-counter {
+    position: relative; z-index: 0; min-width: 34px; height: 32px; padding: 0 2px; background: transparent; border: 0; box-shadow: none; font-size: 13px; color: var(--ts-drawer-text);
+}
+body.ts-on.ts-skin-one #chat .mes .swipes-counter::before {
+    content: ""; position: absolute; z-index: -1; inset: 0 -32px; border: 1px solid transparent; border-radius: var(--t1-r-btn);
+    background: var(--t1-face), var(--t1-edge); pointer-events: none;
+}
+body.ts-on.ts-skin-one #chat .mes.last_mes:not(.swipes_visible) .swipes-counter::before { left: 0; }
+/* "…" menu: the character's opens to the right of its button, yours to the left. */
+body.ts-on.ts-skin-one #chat .mes .extraMesButtons.visible {
+    border: 1px solid transparent; border-radius: var(--t1-r); background: var(--t1-face), var(--t1-edge); box-shadow: 0 24px 50px -16px #000;
+}
+body.ts-on.ts-skin-one #chat .mes[is_user="false"] .extraMesButtons.visible { left: 0; right: auto; transform-origin: 150px 100%; }
+
+/* Thinking: a quiet line with a lit dot; open = a raised card. */
+body.ts-on.ts-skin-one #chat .mes .mes_reasoning_header {
+    height: 28px; padding: 0 22px 0 0; margin: 2px 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; color: var(--t1-mut); font-size: 13px;
+}
+body.ts-on.ts-skin-one #chat .mes .mes_reasoning_header::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--t1-fill); }
+body.ts-on.ts-skin-one #chat .mes .mes_reasoning_details[open] {
+    margin-top: 6px; padding: 2px 14px 10px; border: 1px solid transparent; border-radius: var(--t1-r-card); background: var(--t1-face), var(--t1-edge);
+}
+body.ts-on.ts-skin-one #chat .mes .mes_reasoning_details[open] .mes_reasoning_header { background: transparent; color: var(--ts-drawer-text); }
+body.ts-on.ts-skin-one #chat .mes .mes_reasoning_details[open] .mes_reasoning_arrow { color: var(--ts-accent); }
+body.ts-on.ts-skin-one #chat .mes .mes_reasoning { border-left: 0; padding-left: 0 !important; color: var(--t1-mut); opacity: 1; line-height: 1.55; }
+
+/* Reply status pill */
+body.ts-on.ts-skin-one #chat .ts-gen-status {
+    --ts-gs-indent: 14px; border: 1px solid transparent; border-radius: var(--t1-r-btn); background: var(--t1-face), var(--t1-lit); box-shadow: 0 16px 30px -20px var(--ts-accent);
+}
+body.ts-on.ts-skin-one #chat .ts-gen-status[data-state="failed"] { border-radius: var(--t1-r-card); }
+
+/* ---------- Message box: one raised capsule [✦ | text | send] ---------- */
+body.ts-on.ts-skin-one #form_sheld { border-top: 0; background: var(--ts-bg); }
+body.ts-on.ts-skin-one #form_sheld::before {   /* messages fade out above the box instead of being cut off */
+    content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 30px; pointer-events: none; background: linear-gradient(transparent, var(--ts-bg));
+}
+body.ts-on.ts-skin-one.ts-composer-clear #form_sheld::before { display: none; }
+body.ts-on.ts-skin-one.ts-composer-clear #form_sheld { background: transparent; }
+body.ts-on.ts-skin-one #ts-plusrow { height: 0; padding: 0; }
+body.ts-on.ts-skin-one #ts-plus { display: none; }
+body.ts-on.ts-skin-one #send_form {
+    margin: 8px 10px 12px !important; padding: 5px !important; align-items: center;
+    border: 1px solid transparent !important; border-radius: var(--t1-r-send) !important;
+    background: var(--t1-face), var(--t1-edge) !important; box-shadow: 0 14px 34px -18px #000;
+}
+body.ts-on.ts-skin-one #send_form:focus-within { background: var(--t1-face), var(--t1-lit) !important; box-shadow: 0 12px 36px -20px var(--ts-accent); }
+body.ts-on.ts-skin-one #nonQRFormItems { align-items: center; gap: 4px; }
+body.ts-on.ts-skin-one #send_textarea { padding: 9px 2px !important; }
+body.ts-on.ts-skin-one #ts-spark {
+    order: 1; flex: none; position: relative; width: 42px; height: 42px; padding: 0; display: grid; place-items: center;
+    border: 0; border-radius: 50%; background: transparent; color: var(--ts-accent); cursor: pointer; -webkit-tap-highlight-color: transparent;
+    transition: transform 160ms var(--t1-in);
+}
+body.ts-on.ts-skin-one #ts-spark svg { width: 22px; height: 22px; fill: currentColor; }
+body.ts-on.ts-skin-one #ts-spark:active { transform: scale(.9); }
+body.ts-on.ts-skin-one #ts-plusrow.open ~ #send_form #ts-spark { transform: rotate(45deg); }
+/* Send: Halo's paper plane on Studio's accent gradient. Its tap area runs to the screen edge, past the dead strip. */
+body.ts-on.ts-skin-one #ts-send { position: relative; width: 42px; height: 42px; background: var(--t1-fill); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), var(--t1-glow); }
+body.ts-on.ts-skin-one #ts-send::after { content: ""; position: absolute; inset: -6px -16px -6px -4px; }
+body.ts-on.ts-skin-one #ts-send:not(.ts-stop) i { display: none; }
+body.ts-on.ts-skin-one #ts-send:not(.ts-stop)::before {
+    content: ""; width: 19px; height: 19px; background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 12 20 4l-4 16-4-6-8-2Zm8 2 2.5 3.8L17 7.6 7.6 11.8 12 14Z'/%3E%3C/svg%3E") center / contain no-repeat;
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 12 20 4l-4 16-4-6-8-2Zm8 2 2.5 3.8L17 7.6 7.6 11.8 12 14Z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+body.ts-on.ts-skin-one #ts-send.ts-stop { background: var(--ts-stop-bg); box-shadow: none; }
+
+/* ✦ actions: a slim list above the box. */
+body.ts-on.ts-skin-one #ts-menu {
+    left: 10px; bottom: 2px; min-width: 210px; max-width: min(270px, var(--t1-dead-l)); padding: 6px;
+    display: flex; flex-direction: column; gap: 0; border: 1px solid transparent; border-radius: var(--t1-r-big);
+    background: var(--t1-face), var(--t1-edge); box-shadow: 0 26px 60px -18px #000;
+    max-height: min(62dvh, 480px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none;
+    transform-origin: 26px calc(100% + 26px);
+}
+@starting-style { body.ts-on.ts-skin-one #ts-menu { opacity: 0; transform: translateY(8px) scale(.92); } }
+body.ts-on.ts-skin-one #ts-menu[hidden] { display: none; opacity: 0; transform: translateY(8px) scale(.92); }
+body.ts-on.ts-skin-one .ts-menu-item { height: 40px; flex: none; gap: 12px; padding: 0 14px; border-radius: var(--t1-r-item, 17px); font-size: 14.5px; }
+body.ts-on.ts-skin-one .ts-menu-item[hidden] { display: none; }
+body.ts-on.ts-skin-one .ts-menu-item i { width: 20px; font-size: 14px; color: var(--ts-accent); opacity: 1; }
+body.ts-on.ts-skin-one .ts-menu-item:hover,
+body.ts-on.ts-skin-one .ts-menu-item:focus-visible,
+body.ts-on.ts-skin-one .ts-menu-item:active { background: color-mix(in srgb, var(--ts-accent) 16%, transparent); }
+
+/* Notes above the box (OOC note, Direct strip). */
+body.ts-on.ts-skin-one #ts-ooc,
+body.ts-on.ts-skin-one #ts-dir { margin: 6px 10px 0; min-height: 42px; border-radius: var(--t1-r-btn); }
+
+/* RPG pill, scene chips, speaker paragraphs */
+body.ts-on.ts-skin-one .ts-rpg-pill,
+body.ts-on.ts-skin-one .ts-scene-chip { border: 1px solid transparent; background: var(--t1-face), var(--t1-edge); }
+body.ts-on.ts-skin-one #chat .mes_text p.ts-say .ts-spk-name { font-family: var(--t1-head); font-weight: var(--t1-hw); font-size: .86em; letter-spacing: 0; text-transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+    body.ts-on.ts-skin-one[data-ts-h-hero] #ts-hero .ts-hero-img,
+    body.ts-on.ts-skin-one[data-ts-h-hero] #ts-hero .ts-hero-tx { animation: none; }
+}

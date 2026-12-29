@@ -7,7 +7,7 @@ import json, os, sys
 from playwright.sync_api import sync_playwright
 
 URL = sys.argv[1] if len(sys.argv) > 1 else 'http://127.0.0.1:8000'
-ST = os.environ.get('TS_ST', '/home/claude/sandbox-st')
+ST = os.environ.get('TS_ST', os.path.expanduser('~/sandbox-st'))
 OUT = '/tmp/ts-sandbox'; os.makedirs(OUT, exist_ok=True)
 CARD = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'rpg-test-card.png'), 'rb').read()
 NAME = 'Explore Import Test'
@@ -33,9 +33,7 @@ with sync_playwright() as pw:
     p.route('http://lib.test:8765/**', lib)
     p.goto(URL); p.wait_for_selector('body.ts-on', state='attached', timeout=60000); p.wait_for_timeout(3000)
     p.keyboard.press('Escape')
-    SKIN = os.environ.get('SKIN', 'original')
-    p.evaluate("document.dispatchEvent(new CustomEvent('ts:open-themes'))"); p.wait_for_timeout(700)
-    p.tap(f'.ts-lk-card[data-skin="{SKIN}"]'); p.wait_for_timeout(500); p.keyboard.press('Escape'); p.wait_for_timeout(500)
+    SKIN = 'one'
     before = p.evaluate("SillyTavern.getContext().characters.length")
     p.evaluate("document.dispatchEvent(new CustomEvent('ts:open-explore'))"); p.wait_for_timeout(800)
     if p.locator('.ts-ex-setup .ts-ex-field').is_visible():

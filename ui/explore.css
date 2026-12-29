@@ -481,7 +481,7 @@ body.ts-on .ts-ex-wait-ico { opacity: .8; }
 
 /* ---------- "Imported" toast (v0.4.1): slides up from the bottom, picture + name + Chat ---------- */
 /* ST's own "Character Created" toast is hidden while ours shows (explore.js tags it ts-ex-hush). */
-body.ts-on.ts-ex-quiet #toast-container > .toast-success,
+body.ts-on[data-ts-ex-quiet] #toast-container > .toast-success,
 body.ts-on #toast-container > .ts-ex-hush { display: none !important; }
 body.ts-on .ts-ex-toast {
     position: absolute;
@@ -567,18 +567,6 @@ body.ts-on .ts-ex-tbar {
     background: var(--ts-accent);
     opacity: .55;
     transform-origin: left center;
-}
-/* Halo: light on the edge, lit from the top-left, like its toasts. */
-body.ts-on.ts-skin-halo .ts-ex-toast {
-    border: 1px solid transparent;
-    background: linear-gradient(var(--ts-toast-bg), var(--ts-toast-bg)) padding-box,
-        linear-gradient(140deg, color-mix(in srgb, var(--ts-accent) 75%, transparent), rgba(255, 255, 255, .06) 40%, rgba(255, 255, 255, .04)) border-box;
-}
-body.ts-on.ts-skin-halo .ts-ex-tname { font-family: var(--hl-sora); font-weight: 600; }
-/* Studio: raised sheet (light top edge + soft drop). */
-body.ts-on.ts-skin-studio .ts-ex-toast {
-    border-color: transparent;
-    box-shadow: inset 0 1px 0 var(--tss-edge, rgba(255, 255, 255, .08)), var(--tss-drop, 0 18px 40px -16px rgba(0, 0, 0, .9)), 0 0 24px -10px var(--ts-accent);
 }
 @media (prefers-reduced-motion: reduce) {
     body.ts-on .ts-ex-toast, body.ts-on .ts-ex-toast.is-open,

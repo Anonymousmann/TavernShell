@@ -72,11 +72,11 @@ export function init(api) {
         });
     }
 
-    // ---- Speech colours (setting speechColors, default on): quoted speech takes the speaker's colour ----
+    // ---- Speech colours (setting speakerColours, default off): quoted speech takes the speaker's colour ----
     // Only attributes change (class ts-sc + data-ts-sc="1..8" on each paragraph, CSS does the colouring), never the HTML
     // text, so turning it off restores the message exactly. Colour = chat's main character 1, the persona 2,
     // everyone else 3..8 by a stable hash of the lower-cased name.
-    const scOn = () => api.settings.speechColors !== false;
+    const scOn = () => api.settings.speakerColours === true;
     const norm = (n) => (n || '').trim().toLowerCase();
     const same = (a, b) => !!a && !!b && (a === b || a.startsWith(b + ' ') || b.startsWith(a + ' '));
     function colourOf(name) {
@@ -130,10 +130,10 @@ export function init(api) {
     st.on('STREAM_TOKEN_RECEIVED', stream);
     document.addEventListener('ts:settings-changed', (e) => {
         const k = e.detail?.key;
-        if (k !== 'speakerSplit' && k !== 'speechColors') return;
+        if (k !== 'speakerSplit' && k !== 'speakerColours') return;
         st.chatEl()?.querySelectorAll('.mes').forEach((m) => {
             if (k === 'speakerSplit') { if (on()) apply(m); else undo(m); }
-            if (scOn()) colourise(m); else if (k === 'speechColors') uncolour(m);
+            if (scOn()) colourise(m); else if (k === 'speakerColours') uncolour(m);
         });
     });
 }

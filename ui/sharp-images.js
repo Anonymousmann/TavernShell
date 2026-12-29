@@ -31,6 +31,10 @@ export function init(api) {
         return hit ? hit.blob() : null;
     }
 
+    // Which copies exist, by name only. (The idle job used to read every saved picture from storage just to see that it was there.)
+    const plain = (key) => { const u = new URL(key, location.origin); return u.pathname + u.search; };
+    async function savedKeys() { return new Set((await (await openCache()).keys()).map((r) => plain(r.url))); }
+
     // Image work runs in a worker (ui/sharp-worker.js) so the page never stutters; main thread only as a fallback.
     let worker = null, seq = 0;
     const waiting = new Map();
@@ -171,24 +175,30 @@ export function init(api) {
     // only while the phone has nothing else to do and the page is visible.
     const idle = window.requestIdleCallback || ((fn) => setTimeout(() => fn({ timeRemaining: () => 8 }), 200));
     const work = [];
-    const prewarm = () => {
-        let files = [];
-        try { files = st.allAvatarFiles(); } catch { return; }
+    let stepping = false; // one idle job at a time, however often a character is edited
+    const prewarm = async () => {
+        let files = [], saved;
+        try { files = st.allAvatarFiles(); saved = await savedKeys(); } catch { return; }
         work.length = 0;
-        for (const kind of ['card', 'page']) for (const f of files) work.push([f, kind]);
-        idle(step, { timeout: 4000 });
+        const wanted = new Set();
+        for (const kind of ['card', 'page']) for (const f of files) {
+            const key = plain(keyOf(f, kind, ''));
+            wanted.add(key);
+            if (!saved.has(key)) work.push([f, kind]);
+        }
+        // Copies of characters that were deleted only take up space.
+        if (files.length) for (const key of saved) if (!wanted.has(key.replace(/\?v=.*$/, '?v='))) (await openCache()).delete(key).catch(() => {});
+        if (work.length && !stepping) { stepping = true; idle(step, { timeout: 4000 }); }
     };
     let lastTouch = 0;
     for (const t of ['pointerdown', 'scroll', 'keydown']) addEventListener(t, () => { lastTouch = performance.now(); }, { capture: true, passive: true });
     async function step(deadline) {
         if (document.hidden || running || performance.now() - lastTouch < 2000) { setTimeout(() => idle(step, { timeout: 4000 }), 1500); return; }
-        while (work.length && deadline.timeRemaining() > 4) {
+        if (work.length && deadline.timeRemaining() > 4) {
             const [f, kind] = work.shift();
-            if (await cached(f, kind, '').catch(() => null)) continue;
-            await sharpBlob(f, kind, '');
-            break; // one new copy per idle slot keeps scrolling and typing smooth
+            await sharpBlob(f, kind, ''); // one new copy per idle slot keeps scrolling and typing smooth
         }
-        if (work.length) setTimeout(() => idle(step, { timeout: 4000 }), 250);
+        if (work.length) setTimeout(() => idle(step, { timeout: 4000 }), 250); else stepping = false;
     }
     setTimeout(prewarm, 5000);
     try { st.on('CHARACTER_EDITED', () => setTimeout(prewarm, 3000)); } catch { /* optional */ }

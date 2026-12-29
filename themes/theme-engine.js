@@ -1,16 +1,18 @@
+import { setState } from '../core/state.js';
 import { TOKENS, SHAPES, GRADIENT_ENDS, checkValue } from '../core/tokens.js';
 import { PRESETS } from './presets.js';
 
 let state = null; // the TavernShell settings object
 let save = () => {};
 
-export function initThemes(settings, saveFn) {
+/** `lookFollows`: the chosen look sets its own colours right after this, so don't paint the Original theme first. */
+export function initThemes(settings, saveFn, lookFollows = false) {
     state = settings;
     save = saveFn;
     state.customThemes ??= [];
     state.hiddenThemes ??= [];
     state.activeTheme ??= 'Midnight';
-    applyByName(state.activeTheme);
+    if (!lookFollows) applyByName(state.activeTheme);
 }
 
 export const listThemes = () => [
@@ -85,9 +87,12 @@ function maskUrl(path) {
     return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 }
 
+// Until the page is shown (index.js calls themesLive) nobody sees a colour change, so no forced repaint is needed.
+let live = false;
+export const themesLive = () => { live = true; };
 let switchGen = 0;
 // Avatar shape: the theme's own shape unless the person picked one in Appearance (settings.avatarShape, v0.3.8).
-const PICKED_SHAPES = ['circle', 'squircle', 'rounded'];
+const PICKED_SHAPES = ['circle', 'squircle', 'rounded', 'leaf'];
 let lastAvatar = { shape: 'circle', path: '' };
 /** Re-sets only the avatar mask (theme shape, or the person's pick). */
 export function reapplyAvatarShape() {
@@ -96,6 +101,7 @@ export function reapplyAvatarShape() {
     const pick = state?.avatarShape;
     if (PICKED_SHAPES.includes(pick)) path = SHAPES[pick];
     document.documentElement.style.setProperty('--ts-avatar-mask', maskUrl(path));
+    document.documentElement.dataset.tsAvatar = PICKED_SHAPES.includes(pick) ? pick : lastAvatar.shape; // One: tall pictures follow the leaf too
 }
 /** Writes all --ts-* variables onto <html>. */
 export function applyTheme(theme) {
@@ -107,7 +113,7 @@ export function applyTheme(theme) {
     for (const [to, base] of Object.entries(GRADIENT_ENDS)) merged[to] = theme?.tokens?.[to] || merged[base];
     // Colours change at once: transitions are off for this frame (class removed after two animation frames).
     const body = document.body;
-    if (body) body.classList.add('ts-theme-switching');
+    if (body && live) setState('theme-switching', true);
     for (const [k, v] of Object.entries(merged)) {
         if (TOKENS[k][0] === 'shape' || TOKENS[k][0] === 'path') continue;
         root.style.setProperty(`--ts-${k}`, v);
@@ -124,19 +130,20 @@ export function applyTheme(theme) {
     const ab = String(merged['avatar-border'] || '').trim().toLowerCase();
     const noOutline = !ab || /^#([0-9a-f]{3}0|[0-9a-f]{6}00)$/.test(ab) || /^rgba\(.*,\s*0(\.0+)?\s*\)$/.test(ab);
     root.toggleAttribute('data-ts-no-outline', noOutline);
-    if (body) {
+    if (body && live) {
         void body.offsetWidth; // force reflow so the new colours land with transitions off
         const gen = ++switchGen;
-        requestAnimationFrame(() => requestAnimationFrame(() => { if (gen === switchGen) body.classList.remove('ts-theme-switching'); }));
+        requestAnimationFrame(() => requestAnimationFrame(() => { if (gen === switchGen) setState('theme-switching', false); }));
     }
     document.dispatchEvent(new CustomEvent('ts:theme-applied', { detail: theme }));
 }
 
 export function applyByName(name) {
     const t = findTheme(name) || listThemes()[0] || PRESETS[0];
+    const same = state.activeTheme === t.name;
     state.activeTheme = t.name;
     applyTheme(t);
-    save();
+    if (!same || live) save(); // not on every start: ST would write its whole settings file each time
     return t;
 }
 

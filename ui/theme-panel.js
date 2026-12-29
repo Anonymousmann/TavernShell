@@ -3,6 +3,7 @@
 // "Import theme" and "AI theme guide" sections.
 // Opened by the `ts:open-themes` event. Does nothing in Classic mode.
 import { TOKENS, SHAPES } from '../core/tokens.js';
+import { buildTextColors } from './text-colors.js';
 import { reapplyAvatarShape } from '../themes/theme-engine.js';
 
 const MAX_FILE_BYTES = 200 * 1024;
@@ -133,10 +134,11 @@ async function removeTheme(theme) {
     }
     const question = theme.preset
         ? `Remove "${theme.name}"? You can bring it back with "Restore removed themes".`
-        : `Delete "${theme.name}"? Export it first if you want to keep it. Backups of the built-in themes are in Google Drive.`;
+        : `Delete "${theme.name}"? Export it first if you want to keep it.`;
     const ok = await api.st.ctx().callGenericPopup(question, 2);
     if (!ok) return;
     if (!api.themes.removeTheme(theme.name)) return;
+    api.skin?.refresh(); // removing the chosen theme repaints with another: put the current mood back
     setMsg(gridStatus, theme.preset ? `Removed "${theme.name}".` : `Deleted "${theme.name}".`);
     renderGrid();
 }
@@ -170,7 +172,7 @@ function themeCard(theme, selected) {
         actions,
     );
     card.title = theme.name;
-    card.addEventListener('click', () => { if (!editing) api.themes.applyByName(theme.name); });
+    card.addEventListener('click', () => { if (!editing) { api.themes.applyByName(theme.name); useTheme(); } });
     card.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); card.click(); }
     });
@@ -178,7 +180,8 @@ function themeCard(theme, selected) {
 }
 
 function renderGrid() {
-    const active = api.themes.activeThemeName();
+    // A card is marked only while its colours are the ones on screen (mood "My theme").
+    const active = !api.skin || api.skin.mood() === 'theme' ? api.themes.activeThemeName() : null;
     grid.replaceChildren(...api.themes.listThemes().map((t) => themeCard(t, t.name === active)));
     const n = api.themes.removedThemes().length;
     restoreBtn.hidden = !editing || !n;
@@ -202,6 +205,7 @@ function applyImport() {
         shake(importText, importError);
         return;
     }
+    useTheme();
     const warnings = res.warnings || [];
     importResult.replaceChildren(
         el('div', { class: 'ts-th-ok', text: `Applied: ${res.theme.name}` }),
@@ -285,7 +289,7 @@ function buildPortraitPos() {
 }
 
 function buildAvatarShape() {
-    // Theme / Circle / Squircle / Rounded pills with a small shape preview (owner 2026-12-08: no silly shapes).
+    // Theme / Circle / Squircle / Rounded / Leaf pills with a small shape preview (owner 2026-12-08: no silly shapes).
     const pick = (value) => {
         for (const btn of opt.avatarShape.children) {
             const on = btn.dataset.value === value;
@@ -312,7 +316,7 @@ function buildAvatarShape() {
         return btn;
     };
     opt.avatarShape = el('div', { class: 'ts-th-seg ts-th-shape-seg', role: 'radiogroup', 'aria-label': 'Avatar shape' },
-        pill('theme', 'Theme'), pill('circle', 'Circle'), pill('squircle', 'Squircle'), pill('rounded', 'Rounded'));
+        pill('theme', 'Theme'), pill('circle', 'Circle'), pill('squircle', 'Squircle'), pill('rounded', 'Rounded'), pill('leaf', 'Leaf'));
     opt.avatarShape.pick = pick;
     return el('div', { class: 'ts-th-row ts-th-row-hl ts-th-shape-row' }, el('span', { text: 'Avatar shape' }), opt.avatarShape);
 }
@@ -424,7 +428,7 @@ function syncOptions() {
     const s = api.settings;
     for (const key of ['portraitBg', 'keepOocNote', 'hideOocFromAi']) opt[key].checked = !!s[key];
     opt.speakerSplit.checked = s.speakerSplit !== false;
-    opt.speechColors.checked = s.speechColors !== false;
+    opt.speakerColours.checked = s.speakerColours === true;
     opt.portraitAccent.checked = s.portraitAccent !== false;
     opt.promptMode.pick(['auto', 'mine', 'rpg'].includes(s.promptMode) ? s.promptMode : 'auto');
     opt.composerSolid.checked = s.composerSolid !== false;
@@ -433,7 +437,7 @@ function syncOptions() {
     opt.smoothScreens.checked = s.smoothScreens === true;
     opt.chatWindow.pick([0, 20, 40, 70].includes(Number(s.chatWindow)) ? Number(s.chatWindow) : 40);
     opt.weather.pick(['off', 'rain', 'snow', 'auto'].includes(s.weather) ? s.weather : 'off');
-    opt.avatarShape.pick(['circle', 'squircle', 'rounded'].includes(s.avatarShape) ? s.avatarShape : 'theme');
+    opt.avatarShape.pick(['circle', 'squircle', 'rounded', 'leaf'].includes(s.avatarShape) ? s.avatarShape : 'theme');
     opt.autoRetry.checked = s.autoRetry !== false;
     opt.retryCount.pick([3, 5, 7, 10].includes(s.retryCount) ? s.retryCount : 7);
     opt.retryRow.hidden = !opt.autoRetry.checked;
@@ -467,52 +471,32 @@ async function copyGuide() {
     setTimeout(() => { guideLabel.textContent = 'Copy AI theme guide'; }, 2000);
 }
 
-// ---------- Look section (skin switch: Original / Studio, owner 2026-11-29) ----------
+// ---------- Mood section (one look, owner 2026-12-29) ----------
 
 const look = {};
-let originalOnly = []; // Original-only sections (theme list, import, AI guide), hidden while Studio is on
 
 function buildLook() {
     if (!api.skin) return null;
-    const card = (id, title, sub) => {
-        const btn = el('button', { type: 'button', class: 'ts-lk-card', 'data-skin': id, 'aria-pressed': 'false' },
-            el('span', { class: `ts-lk-pv ts-lk-pv-${id}`, 'aria-hidden': 'true' }, el('i'), el('i'), el('i')),
-            el('span', { class: 'ts-lk-t', text: title }),
-            el('span', { class: 'ts-lk-s', text: sub }));
-        btn.addEventListener('click', () => api.skin.set(id));
-        return btn;
-    };
-    look.cards = el('div', { class: 'ts-lk-cards' },
-        card('original', 'Original', 'Your current look and themes'),
-        card('studio', 'Studio', 'Raised, warm, with moods'),
-        card('halo', 'Halo', 'Newest: light on the edges'));
     look.moods = el('div', { class: 'ts-lk-moods', role: 'radiogroup', 'aria-label': 'Mood' });
-    look.moodWrap = el('div', { class: 'ts-lk-moodwrap', hidden: '' },
-        el('div', { class: 'ts-th-label', text: 'Mood' }), look.moods);
-    return el('section', { class: 'ts-th-sec' }, el('h3', { text: 'Look' }), look.cards, look.moodWrap);
+    return el('section', { class: 'ts-th-sec' }, el('h3', { text: 'Mood' }), look.moods,
+        el('div', { class: 'ts-th-msg ts-th-muted', text: '"My theme" uses the theme picked under Themes.' }));
 }
 
 function syncLook() {
-    if (!look.cards) return;
-    const skin = api.skin.get();
+    if (!look.moods) return;
     const mood = api.skin.mood();
-    for (const c of look.cards.children) c.setAttribute('aria-pressed', String(c.dataset.skin === skin));
-    // Mood buttons belong to the chosen skin (Studio or Halo): rebuild them when the skin changes.
-    if (look.moods.dataset.skin !== skin) {
-        look.moods.dataset.skin = skin;
-        look.moods.replaceChildren(...Object.entries(api.skin.moodsFor(skin)).map(([id, m]) => {
-            const btn = el('button', { type: 'button', class: 'ts-lk-mood', role: 'radio', 'data-mood': id, 'aria-checked': 'false' },
-                el('span', { class: 'ts-lk-dot', 'aria-hidden': 'true' }), document.createTextNode(m.label));
-            btn.style.setProperty('--ts-lk-m', m.tokens.accent);
-            btn.style.setProperty('--ts-lk-m2', m.tokens['accent-to'] || m.tokens.accent);
-            btn.addEventListener('click', () => api.skin.setMood(id));
-            return btn;
-        }));
-    }
-    for (const b of look.moods.children) b.setAttribute('aria-checked', String(b.dataset.mood === mood));
-    look.moodWrap.hidden = skin === 'original';
-    for (const n of originalOnly) n.hidden = skin !== 'original';
+    look.moods.replaceChildren(...Object.entries(api.skin.moods()).map(([id, m]) => {
+        const btn = el('button', { type: 'button', class: 'ts-lk-mood', role: 'radio', 'data-mood': id, 'aria-checked': String(id === mood) },
+            el('span', { class: 'ts-lk-dot', 'aria-hidden': 'true' }), document.createTextNode(m.label));
+        btn.style.setProperty('--ts-lk-m', m.tokens.accent);
+        btn.style.setProperty('--ts-lk-m2', m.tokens['accent-to'] || m.tokens.accent);
+        btn.addEventListener('click', () => api.skin.setMood(id));
+        return btn;
+    }));
 }
+
+/** A theme was picked or imported: show it, by switching to the "My theme" mood. */
+const useTheme = () => api.skin?.setMood('theme');
 
 // ---------- Sheet ----------
 
@@ -581,14 +565,15 @@ function build() {
             toggleRow('keepOocNote', 'Keep OOC note after sending'),
             toggleRow('hideOocFromAi', 'Hide OOC-only messages from the AI'),
             toggleRow('speakerSplit', 'Give each speaker their own paragraph'),
-            toggleRow('speechColors', "Colour each speaker's quotes"),
+            toggleRow('speakerColours', "Colour each speaker's quotes"),
             toggleRow('portraitAccent', 'Accent colour from the character picture'),
             buildPromptMode(),
             buildOocField(),
             toggleRow('autoRetry', 'Auto-retry when the AI is busy'),
             buildRetryCount(),
         ),
-        el('section', { class: 'ts-th-sec ts-th-orig' },
+        el('section', { class: 'ts-th-sec' }, el('h3', { text: 'Text colours' }), buildTextColors(api)),
+        el('section', { class: 'ts-th-sec' },
             el('div', { class: 'ts-th-sec-head' }, el('h3', { text: 'Themes' }), editBtn),
             grid,
             restoreBtn,
@@ -607,8 +592,6 @@ function build() {
             guideMsg,
         ),
     );
-
-    originalOnly = [...body.querySelectorAll('.ts-th-orig, .ts-th-fold')];
 
     sheet = el('section', {
         class: 'ts-th-sheet',

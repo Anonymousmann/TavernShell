@@ -1,9 +1,9 @@
 import os, sys, json, time, shutil
 # Search all chats (ui/chat-search.js, v0.4.2). Usage: python3 chat_search.py [original|studio|halo]; env TS_URL, TS_ST (sandbox dir)
 from playwright.sync_api import sync_playwright
-URL = os.environ.get('TS_URL', 'http://127.0.0.1:8001'); ST = os.environ.get('TS_ST', '/home/claude/sandbox-ct1')
+URL = os.environ.get('TS_URL', 'http://127.0.0.1:8001'); ST = os.environ.get('TS_ST', os.path.expanduser('~/sandbox-ct1'))
 OUT = '/tmp/ts-chat-search'; os.makedirs(OUT, exist_ok=True)
-SKIN = sys.argv[1] if len(sys.argv) > 1 else 'original'
+SKIN = 'one'  # the only look
 res = []
 def check(n, ok, info=''): res.append(bool(ok)); print(('PASS ' if ok else 'FAIL ') + n + (f'  ({info})' if info else ''))
 CHATS = f'{ST}/data/default-user/chats'
@@ -73,9 +73,6 @@ with sync_playwright() as pw:
     fb1, pb1, lb1 = write_chat('Mira', B['n'], '2026-12-02@09h00m00s', b1, 'b1')
     fb2, pb2, _ = write_chat('Mira', B['n'], '2026-12-03@09h00m00s', [('c', 'Just a quiet day.')], 'b2')
     p.wait_for_timeout(500); boot()
-    if SKIN in ('studio', 'halo'):
-        ev("document.dispatchEvent(new CustomEvent('ts:open-themes'))"); p.wait_for_timeout(700)
-        p.tap(f'.ts-lk-card[data-skin="{SKIN}"]'); p.wait_for_timeout(600); p.keyboard.press('Escape'); p.wait_for_timeout(600)
     ev("window.__sc=0; const of=window.fetch; window.fetch=function(u,o){ if(String(u).includes('/api/chats/search')){window.__sc++; const d=window.__delay||0; const f=window.__fail; if(f){ const body=JSON.parse((o&&o.body)||'{}'); if(f==='all'||(body.avatar_url||'')===f) return Promise.reject(new Error('boom')); } return d? new Promise(r=>setTimeout(r,d)).then(()=>of(u,o)) : of(u,o);} return of(u,o); }")
     ev("window.__loads=0; ")
 

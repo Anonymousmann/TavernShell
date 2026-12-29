@@ -1,6 +1,7 @@
 // Explore: browse the character library served by the laptop (library_server.py)
 // and import one into SillyTavern with ST's own import. Nothing is stored on the
 // phone until Import. Opened from the settings hub ("Explore characters").
+import { setState } from '../core/state.js';
 
 const PAGE = 40;
 const SORTS = [['mix', 'Mix'], ['name', 'A–Z'], ['new', 'Newest']];
@@ -480,7 +481,7 @@ async function doImport(c = detail.current, fromQueue = false) {
     if (detail.current === c) setImportState('busy');
     const before = new Set(st.allAvatarFiles());
     // ST shows its own "Character Created" toast; ours (with the picture) replaces it while Explore is open.
-    document.body.classList.add('ts-ex-quiet');
+    setState('ex-quiet', true);
     let added = '';
     try {
         const r = await fetch(`${base}/card/${encodeURIComponent(c.id)}`, { cache: 'no-store' });
@@ -494,14 +495,14 @@ async function doImport(c = detail.current, fromQueue = false) {
         added = await st.waitForNewCharacter(before, 1500);
         if (!added) throw new Error('import did not finish');
     } catch {
-        document.body.classList.remove('ts-ex-quiet');
+        setState('ex-quiet', false);
         if (detail.current === c) setImportState('ready');
         st.notify('error', "Import failed. Is the laptop still on?");
         return;
     }
     // (ST may have asked "Import tags?" on the way; we only get here once it was answered.)
     st.tagSuccessToasts('ts-ex-hush');
-    document.body.classList.remove('ts-ex-quiet');
+    setState('ex-quiet', false);
     const key = String(c.data.name).trim().toLowerCase();
     have.add(key);
     markCardImported(c.id);

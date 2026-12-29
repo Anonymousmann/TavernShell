@@ -1,6 +1,7 @@
 // Top bar: left button, current character, API status, settings button.
 // Left button: on the home screen = Characters (people icon); in a chat = ‹ back to recent chats (closes the chat, one tap).
 // Tap the avatar or name = open that character's profile.
+import { hasState, watchState } from '../core/state.js';
 export function init(api) {
     if (!api.active) return;
     const st = api.st;
@@ -31,7 +32,7 @@ export function init(api) {
     const menuBtn = bar.querySelector('#ts-tb-menu');
     const menuIcon = menuBtn.querySelector('i');
     let chatOpen = false;
-    const panelOpen = () => document.body.classList.contains('ts-panel-open');
+    const panelOpen = () => hasState('panel-open');
     // The ONE Back (owner, v0.1.28): panel open → back inside the panel (ui/drawers.js), in a chat → recent chats,
     // on home → people icon = Characters.
     menuBtn.addEventListener('click', () => {
@@ -95,10 +96,9 @@ export function init(api) {
     ['CHAT_CHANGED', 'CHARACTER_EDITED', 'ONLINE_STATUS_CHANGED', 'MAIN_API_CHANGED', 'CHATCOMPLETION_MODEL_CHANGED', 'CHATCOMPLETION_SOURCE_CHANGED'].forEach((k) => {
         try { st.on(k, update); } catch { /* event may not exist */ }
     });
-    // Panel opened/closed (drawers.js toggles body.ts-panel-open): swap the icon.
+    // Panel opened/closed (drawers.js toggles body[data-ts-panel-open]): swap the icon.
     let wasOpen = panelOpen();
-    new MutationObserver(() => { if (panelOpen() !== wasOpen) { wasOpen = panelOpen(); update(); } })
-        .observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    watchState('panel-open', () => { if (panelOpen() !== wasOpen) { wasOpen = panelOpen(); update(); } });
     setInterval(() => { if (!document.hidden) update(); }, 10000);  // events do the work; this is only a safety net
     update();
 }

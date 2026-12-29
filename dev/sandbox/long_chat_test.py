@@ -4,7 +4,7 @@ Usage: python3 long_chat_test.py [url]"""
 import os, sys, glob
 from playwright.sync_api import sync_playwright
 URL = sys.argv[1] if len(sys.argv) > 1 else os.environ.get('TS_URL', 'http://127.0.0.1:8000')
-ST = os.environ.get('TS_ST', '/home/claude/sandbox-st')
+ST = os.environ.get('TS_ST', os.path.expanduser('~/sandbox-st'))
 BIG = os.path.basename(max(glob.glob(ST + '/data/default-user/chats/*/*.jsonl'), key=os.path.getsize))[:-6]
 fails = []
 def check(name, ok, extra=''):

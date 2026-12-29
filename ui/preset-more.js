@@ -57,14 +57,14 @@ export function init(api) {
 
     setup();
     // ST builds some of this markup late and shows one preset block at a time: check when nodes are added.
-    const chat = api.st.chatEl();
     new MutationObserver((muts) => {
         for (const m of muts) {
-            if (chat && chat.contains(m.target)) continue;  // chat streaming: many mutations, never presets
+            if (!api.st.inSettingsPanels(m.target)) continue;  // character cards: many changes, never presets
             for (const n of m.addedNodes) {
                 if (n.nodeType === 1 && (n.matches('select,.drawer-content,.inline-drawer-content') || n.querySelector('select'))) { later(); return; }
             }
         }
-    }).observe(document.body, { childList: true, subtree: true });
-    document.addEventListener('click', later, true); // opening a panel
+    }).observe(api.st.settingsHolder() || document.body, { childList: true, subtree: true });
+    // Opening a panel or folding section. (It used to run after every tap anywhere and forced a style pass each time.)
+    document.addEventListener('click', (e) => { if (api.st.inSettingsPanels(e.target)) later(); }, true);
 }

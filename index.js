@@ -1,7 +1,7 @@
 import * as st from './core/adapter.js';
 import { initThemes } from './themes/theme-engine.js';
 import * as themes from './themes/theme-engine.js';
-import { applySkinEarly } from './ui/skin.js';
+import { applySkinEarly, cssFor } from './ui/skin.js';
 import { bootCss } from './core/boot-css.js';
 
 export const DEFAULTS = {
@@ -10,13 +10,15 @@ export const DEFAULTS = {
     keepOocNote: false,
     hideOocFromAi: false,
     portraitBg: false,
-    speechColors: true,    // ui/speakers.js: quoted speech in each speaker's own colour (tokens speech-1..8)
+    speakerColours: false, // ui/speakers.js: other speakers' quotes in their own colours (tokens speech-2..8). New key: the old speechColors was saved as true and did nothing in One
     portraitAccent: true,
+    textSay: '',           // ui/text-colors.js: your dialogue colour (#rrggbb, '' = the look's own)
+    textNarr: '',          // ui/text-colors.js: your narration colour
     weather: 'off',
     msgStyle: 'bubbles',   // ui/novel.js: 'bubbles' | 'novel' (book-page reading mode)
     smoothScreens: false,  // ui/transitions.js: View Transitions on chat open/back and card -> page (off until the owner has tried it)        // ui/weather.js: off | rain | snow | auto  // ui/portrait-accent.js: accent colour follows the character's picture
     portraitPos: 'top',
-    avatarShape: 'theme',  // Appearance pick: theme | circle | squircle | rounded (overrides the theme's shape)
+    avatarShape: 'theme',  // Appearance pick: theme | circle | squircle | rounded | leaf (overrides the theme's shape)
     composerSolid: true,
     messageMeta: true,
     libraryUrl: '',
@@ -28,9 +30,10 @@ export const DEFAULTS = {
     promptMode: 'auto',    // ui/prompt-mode.js: auto | mine | rpg (promptActive / promptSets / promptMineBackup kept there)
     speakerSplit: true,    // ui/speakers.js: "Name: line" paragraphs as speaker blocks, *italic* paragraphs as narration
     chatWindow: 40,        // ui/long-chat.js: messages drawn at once in a chat (0 = off, ST's own Message limit)
-    skin: 'original',      // 'original' | 'studio' | 'halo' (ui/skin.js)
-    studioMood: 'candle',  // Studio mood: candle | neon | cine
-    haloMood: 'velvet',    // Halo mood: velvet | iris | aurum
+    skin: 'one',           // the one look (ui/skin.js). Older saves hold 'original' | 'studio' | 'halo' and are moved to it.
+    studioMood: 'candle',  // old Studio / Halo moods: only read when an old save or backup is moved to One
+    haloMood: 'velvet',
+    oneMood: 'velvet',     // One mood: velvet | green | iris | aurum | candle | neon | cine | daylight | theme (= the chosen TavernShell theme)
     bootLook: '',          // last loading-screen look saved to user/files/ts-boot.css (ui/boot.js)
     bootVer: 0,
     bookmarks: [],         // ui/bookmarks.js: saved messages [{id, kind, avatar, groupId, file, chat, idx, d, who, text, at}]
@@ -49,6 +52,7 @@ const MODULES = [
     'ui/portrait-bg.js',
     'ui/portrait-accent.js',
     'ui/sliders.js',
+    'ui/slider-steps.js',
     'ui/preset-more.js',
     'ui/theme-panel.js',
     'ui/explore.js',
@@ -59,15 +63,14 @@ const MODULES = [
     'ui/bg-reply.js',
     'ui/sharp-images.js',
     'ui/boot.js',
-    'ui/rings.js',
-    'ui/studio-slider.js',
     'ui/reply-styles.js',
-    'ui/halo.js',
+    'ui/look-parts.js',
     'ui/personality.js',
     'ui/rpg-mode.js',
     'ui/rpg-hud.js',
     'ui/card-check.js',
     'ui/speakers.js',
+    'ui/text-colors.js',
     'ui/prompt-mode.js',
     'ui/toasts.js',
     'ui/weather.js',
@@ -87,8 +90,20 @@ const MODULES = [
     'ui/look-switcher.js',
 ];
 
-// Modules with no stylesheet of their own (their CSS is a skin's and loads only with that skin).
-const NO_CSS = new Set(['ui/long-chat.js', 'ui/halo.js', 'ui/studio-slider.js', 'ui/prompt-mode.js', 'ui/rpg-mode.js']);
+// Modules with no stylesheet of their own.
+const NO_CSS = new Set(['ui/skin.js', 'ui/slider-steps.js', 'ui/long-chat.js', 'ui/look-parts.js', 'ui/prompt-mode.js', 'ui/rpg-mode.js']);
+
+// ---------- Fetch everything at once, while SillyTavern is still starting (speed, v0.7.0) ----------
+// This file runs seconds before SillyTavern is ready. The parts used to be fetched one after another AFTER that
+// (about 90 requests in a row). Now they are all on their way at once, and start() only has to run them in order.
+// Nothing runs early: a module does nothing until its init(), and the stylesheets stay off (media="not all")
+// until every one has arrived, so the page restyles once instead of 45 times.
+const cssReady = st.preloadCss(MODULES.filter((p) => !NO_CSS.has(p)).map((p) => p.replace(/\.js$/, '.css')));
+const loading = new Map(MODULES.map((p) => {
+    const job = import(`./${p}`);
+    job.catch(() => {}); // reported by start(), where one failed part doesn't stop the others
+    return [p, job];
+}));
 
 // ---------- Loading screen overlay (#ts-boot) ----------
 // TavernShell's code arrives near the end of SillyTavern's loading. From here until TavernShell is built,
@@ -100,6 +115,8 @@ function showBoot() {
     try {
         const s = SillyTavern.getContext().extensionSettings?.TavernShell;
         if (!s || s.enabled === false || new URLSearchParams(location.search).has('classic')) return;
+        st.lightenStStyles();
+        cssFor().forEach(st.loadCss); // the chosen look's own files, fetched together with the rest
         const pre = document.getElementById('preloader');
         if (pre && getComputedStyle(pre).getPropertyValue('--tsb-on').trim() === '1') {
             // The first screen is already TavernShell's (user/files/ts-boot.css). Keep a copy of it on top:
@@ -149,22 +166,24 @@ async function start() {
     const classicByUrl = params.has('classic');
     const active = settings.enabled && !classicByUrl;
     document.body.classList.toggle('ts-on', active);
-    if (active) st.muteStCustomCss();
+    if (active) { st.muteStCustomCss(); st.lightenStStyles(); }
 
-    initThemes(settings, st.saveSettings);
+    initThemes(settings, st.saveSettings, active);
     const api = { st, settings, save: st.saveSettings, themes, active };
-    applySkinEarly(api); // Studio colours before anything paints
+    applySkinEarly(api); // the mood's colours before anything paints
+    await Promise.all([cssReady, st.cssArrived()]); // modules that measure the page must see the finished styles
 
     for (const path of MODULES) {
         try {
-            if (!NO_CSS.has(path)) st.loadCss(path.replace(/\.js$/, '.css'));
-            const mod = await import(`./${path}`);
+            const mod = await loading.get(path);
             await mod.init?.(api);
         } catch (err) {
             console.error(`[TavernShell] ${path} failed to load`, err);
         }
     }
-    requestAnimationFrame(() => requestAnimationFrame(hideBoot)); // fade into the finished app
+    themes.themesLive();
+    // Two frames later everything is laid out: last touch-ups (ui/home.js), then fade into the finished app.
+    requestAnimationFrame(() => requestAnimationFrame(() => { document.dispatchEvent(new CustomEvent('ts:ready')); hideBoot(); }));
     console.log(`[TavernShell] loaded (${active ? 'on' : 'classic mode'})`);
 }
 
