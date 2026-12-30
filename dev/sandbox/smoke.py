@@ -138,6 +138,21 @@ with sync_playwright() as pw:
     shot(p, '12-home')
     p.evaluate("SillyTavern.getContext().selectCharacterById(0)"); p.wait_for_timeout(2500)
     check('chat: dock hidden, message box shown, portrait on', not p.is_visible('#ts-dock') and p.is_visible('#send_form') and p.is_visible('#ts-hero'))
+    # 2026-12-30 owner: a tap outside an enlarged picture closes it, and presses nothing underneath.
+    zoomed = lambda: p.evaluate("document.querySelectorAll(':is(body, #movingDivs) > .zoomed_avatar').length")
+    pic = p.locator('#chat .mes .avatar').last
+    pic.tap(); p.wait_for_timeout(900); shot(p, '12b-zoomed')
+    check('tapping a message picture enlarges it', zoomed() == 1)
+    p.locator(':is(body, #movingDivs) > .zoomed_avatar img').tap(); p.wait_for_timeout(600)
+    check('tapping the enlarged picture keeps it open', zoomed() == 1)
+    p.evaluate("window.__under = 0; document.getElementById('send_textarea').addEventListener('click', () => window.__under++)")
+    p.tap('#send_textarea'); p.wait_for_timeout(900)
+    check('tapping outside closes it and presses nothing underneath', zoomed() == 0 and p.evaluate("window.__under") == 0)
+    p.tap('#send_textarea'); p.wait_for_timeout(300)
+    check('with no picture open, taps work as before', p.evaluate("window.__under") == 1)
+    pic.tap(); p.wait_for_timeout(900); p.tap('#closeZoom >> visible=true'); p.wait_for_timeout(900)
+    check('the small cross still closes it', zoomed() == 0)
+    p.evaluate("document.activeElement?.blur()"); p.wait_for_timeout(300)
     # 2026-12-08 owner bug: with the portrait as background, a second copy of the picture sat in the chat header.
     pbg = lambda on: p.evaluate("on => { const t = document.getElementById('ts-portrait-toggle'); t.checked = on; t.dispatchEvent(new Event('change', { bubbles: true })) }", on)
     p.evaluate("document.dispatchEvent(new CustomEvent('ts:open-themes'))"); p.wait_for_timeout(500); pbg(True); p.keyboard.press('Escape'); p.wait_for_timeout(1500)

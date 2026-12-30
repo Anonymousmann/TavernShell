@@ -3,6 +3,7 @@ export function init(api) {
     if (!api.active) return;
     const { st } = api;
     st.limitSwipeGesturesToLastMessage();  // swipe = new reply only on the last message, not on chips/composer
+    st.enableZoomOutsideClose();           // tap outside an enlarged picture = its ✕
 
     // ---- OOC helpers ----
     let oocCache;  // parsed once, cleared when settings change (this ran for every message on every streamed word)

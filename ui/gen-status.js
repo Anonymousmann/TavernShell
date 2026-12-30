@@ -1,5 +1,5 @@
 // Reply status pill at the bottom of the chat, instead of popups:
-//   Thinking… (spinner) → AI busy, retrying 2/7 in 4s (spinning arrows) → Reply failed + reason + [Try again] [×]
+//   Portrait of who is writing, with dots (owner, 2026-12-30; text if there is no picture) → AI busy, retrying 2/7 in 4s (spinning arrows) → Reply failed + reason + [Try again] [×]
 // It hides as soon as the reply starts appearing. Error popups that come while a reply is being made
 // are swallowed and their text is shown in the pill instead.
 // Events: ST's GENERATION_* / STREAM_TOKEN_RECEIVED / MESSAGE_RECEIVED / CHAT_CHANGED, and
@@ -17,6 +17,7 @@ export function init(api) {
     pill.setAttribute('aria-live', 'polite');
     pill.hidden = true;
     pill.innerHTML = `
+        <img class="ts-gs-face" alt="" draggable="false">
         <div class="ts-gs-row">
             <span class="ts-gs-ico"><i class="fa-solid fa-circle-notch fa-spin"></i></span>
             <span class="ts-gs-text"></span>
@@ -35,6 +36,34 @@ export function init(api) {
     let state = 'idle';       // idle | thinking | retrying | failed
     let failedAt = 0;
     let countdown = null;
+    let kind = '';            // ST's generation type
+    let drafted = null;       // group chats: the member ST picked to write
+    let slot = null;          // ST's empty reply bubble, hidden while the portrait stands in for it
+    const face = pill.querySelector('.ts-gs-face');
+    const slotWatch = new MutationObserver(cover);
+
+    const usingPortrait = () => pill.classList.contains('ts-gs-portrait');
+    function uncover() {
+        slotWatch.disconnect();
+        slot?.removeAttribute('data-ts-waiting');
+        slot = null;
+    }
+    // Keep ST's empty bubble hidden until real words arrive (the model may stream its thinking first).
+    function cover() {
+        if (slot?.isConnected && st.hasReplyText(slot)) { show('idle'); return; }
+        const next = st.emptyReplySlot();
+        if (next === slot) return;
+        slot?.removeAttribute('data-ts-waiting');
+        slot = next;
+        slot?.setAttribute('data-ts-waiting', '');
+    }
+    function textOnly() {
+        uncover();
+        pill.classList.remove('ts-gs-portrait');
+        pill.removeAttribute('aria-label');
+        pill.classList.toggle('ts-gs-typing', state === 'thinking');
+    }
+    face.addEventListener('error', textOnly);   // picture missing: fall back to "Name is writing"
 
     function keepLast() {
         if (!pill.hidden && chat.lastElementChild !== pill) chat.appendChild(pill);
@@ -47,14 +76,21 @@ export function init(api) {
         stopCountdown();
         state = next;
         pill.dataset.state = next;
+        const who = next === 'thinking' && !opts.label ? st.replyingPortrait(drafted) : null;
+        pill.classList.toggle('ts-gs-portrait', !!who);
         pill.classList.toggle('ts-gs-typing', next === 'thinking' && !opts.label);
+        if (!who) uncover();
+        if (who) {
+            pill.setAttribute('aria-label', `${who.name} is writing`);
+            if (face.getAttribute('src') !== who.url) face.src = who.url;
+        } else pill.removeAttribute('aria-label');
         if (next === 'idle') { pill.hidden = true; pill.remove(); return; }
         reasonEl.hidden = next !== 'failed';
         actions.hidden = next !== 'failed';
         if (next === 'thinking') {
             icon.className = 'fa-solid fa-circle-notch fa-spin';
-            const who = st.getCharacter()?.name;
-            textEl.textContent = opts.label || (who ? `${who} is writing` : 'Thinking…');
+            const name = st.getCharacter()?.name;
+            textEl.textContent = opts.label || (name ? `${name} is writing` : 'Thinking…');
         } else if (next === 'retrying') {
             icon.className = 'fa-solid fa-rotate fa-spin';
             let left = Math.max(1, Math.round(opts.sec || 1));
@@ -75,7 +111,11 @@ export function init(api) {
             void pill.offsetWidth;
             pill.classList.add('ts-gs-in');
             // Keep the pill in view if the user is at the bottom of the chat.
-            if (chat.scrollHeight - chat.scrollTop - chat.clientHeight < 160) chat.scrollTop = chat.scrollHeight;
+            if (chat.scrollHeight - chat.scrollTop - chat.clientHeight < (who ? 320 : 160)) chat.scrollTop = chat.scrollHeight;
+        }
+        if (who) {
+            slotWatch.observe(chat, { childList: true, subtree: true, characterData: true });
+            cover();
         }
     }
 
@@ -87,17 +127,23 @@ export function init(api) {
     const on = (k, fn) => { try { st.on(k, fn); } catch { /* event missing in this ST */ } };
     on('GENERATION_STARTED', (type, _opts, dryRun) => {
         if (dryRun || type === 'quiet') return;
+        kind = type;
         show('thinking', { label: type === 'impersonate' ? 'Writing as you…' : type === 'continue' ? 'Continuing…' : '' });
     });
     // Reply text is arriving: the message itself shows progress now.
-    on('STREAM_TOKEN_RECEIVED', () => { if (busy()) show('idle'); });
+    // With the portrait up, thinking tokens don't count: cover() waits for words. (`text` = the reply without thinking.)
+    on('STREAM_TOKEN_RECEIVED', (text) => { if (busy() && (!usingPortrait() || (!slot && String(text ?? '').trim()))) show('idle'); });
+    on('GROUP_MEMBER_DRAFTED', (chid) => { drafted = chid; });
     on('MESSAGE_RECEIVED', () => { if (busy()) show('idle'); });
     on('GENERATION_ENDED', () => { if (busy()) show('idle'); });
     on('GENERATION_STOPPED', () => { if (state !== 'failed') show('idle'); });
     on('CHAT_CHANGED', () => show('idle'));
 
     document.addEventListener('ts:gen-retry', (e) => { if (state !== 'idle') show('retrying', e.detail || {}); });
-    document.addEventListener('ts:gen-ok', () => { if (state === 'retrying') show('thinking', { label: 'Got through, thinking…' }); });
+    document.addEventListener('ts:gen-ok', () => {
+        if (state !== 'retrying') return;
+        show('thinking', { label: ['impersonate', 'continue'].includes(kind) ? 'Got through, thinking…' : '' });
+    });
     document.addEventListener('ts:gen-fail', (e) => show('failed', { reason: e.detail?.reason }));
 
     // Error / warning popups while a reply is being made (or just failed) go into the pill instead.

@@ -211,6 +211,27 @@ export function retryReply() {
     return regenerate();
 }
 
+/** Full picture of whoever is writing: the open character, or in a group the drafted member. Null if none. */
+export function replyingPortrait(draftedId) {
+    const c = ctx();
+    const ch = c.characters?.[c.groupId ? draftedId : c.characterId];
+    if (!ch?.avatar || ch.avatar === 'none') return null;
+    return { name: ch.name, url: `/characters/${encodeURIComponent(ch.avatar)}` };
+}
+/** The reply bubble ST adds before any words arrive (still empty or "..."), else null. */
+export function emptyReplySlot() {
+    const m = $id('chat')?.querySelector(':scope > .mes:nth-last-child(1 of .mes)');
+    if (!m || m.getAttribute('is_user') === 'true') return null;
+    return hasReplyText(m) ? null : m;
+}
+export function hasReplyText(mes) {
+    const t = mes.querySelector('.mes_text');
+    if (!t) return false;
+    // A half-arrived "<think>" shows as plain text for a moment before ST moves it into the thinking box.
+    const words = t.textContent.trim().replace(/^<[^>]{0,20}>?$/, '');
+    return !['', '...', '…'].includes(words) || !!t.querySelector('img, video, iframe');
+}
+
 export function openOptionsMenu() { return click('#options_button'); }
 export function openExtensionsMenu() { return click('#extensionsMenuButton'); }
 /** The element that holds ST's settings panels (watched for panels opening). */
@@ -971,4 +992,22 @@ export function dropOldDrawnMessages(keep) {
         chat.prepend(b);
     }
     return cut;
+}
+
+// ---------- The enlarged picture (ST's "zoomed avatar") ----------
+// A tap outside the picture closes it, like its ✕. The tap does nothing else, so it can't press
+// Stop, Send or a button that happens to be underneath. (The template copy of .zoomed_avatar is
+// skipped: it sits inside #zoomed_avatar_template, not directly in body / #movingDivs.)
+export function enableZoomOutsideClose() {
+    const open = () => [...document.querySelectorAll(':is(body, #movingDivs) > .zoomed_avatar:not([data-ts-closing])')];
+    let startedInside = false; // a drag that begins on the picture and ends outside it is not a tap outside
+    document.addEventListener('pointerdown', (e) => { startedInside = !!e.target.closest?.('.zoomed_avatar'); }, true);
+    document.addEventListener('click', (e) => {
+        const zoomed = open();
+        // A tap on a picture beside a message stays ST's: it switches to or closes that picture.
+        if (!zoomed.length || startedInside || e.target.closest?.('.zoomed_avatar, .mes .avatar')) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        zoomed.forEach((z) => { z.dataset.tsClosing = ''; z.querySelector('.dragClose')?.click(); });
+    }, true);
 }
