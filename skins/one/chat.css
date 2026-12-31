@@ -16,6 +16,10 @@ body.ts-on.ts-skin-one #ts-hero .ts-hero-img::after {
         radial-gradient(80% 50% at 0 100%, color-mix(in srgb, var(--ts-accent) 32%, transparent), transparent);
 }
 body.ts-on.ts-skin-one #ts-hero .ts-hero-tx { position: absolute; left: 16px; right: 16px; bottom: 24px; color: var(--ts-drawer-text); }
+/* Laptop: the title lines up with the message column (ST's chat width, --sheldWidth) instead of the screen edge. Phone unchanged. */
+@media (min-width: 900px) {
+    body.ts-on.ts-skin-one #ts-hero .ts-hero-tx { left: max(16px, calc((100vw - var(--sheldWidth, 100vw)) / 2 + 14px)); right: max(16px, calc((100vw - var(--sheldWidth, 100vw)) / 2 + 14px)); }
+}
 body.ts-on.ts-skin-one #ts-hero .ts-hero-n { font-size: 38px; line-height: 1.04; text-wrap: balance; }
 body.ts-on.ts-skin-one #ts-hero .ts-hero-s { margin-top: 8px; max-width: 34ch; font-size: 14.5px; line-height: 1.45; color: color-mix(in srgb, var(--ts-drawer-text) 78%, transparent); }
 body.ts-on.ts-skin-one #ts-hero .ts-hero-s:empty { display: none; }
@@ -95,6 +99,8 @@ body.ts-on.ts-skin-one #chat .mes[is_user="false"] .mes_buttons { justify-conten
 body.ts-on.ts-skin-one #chat .mes[is_user="true"] .mes_buttons { padding-right: calc(var(--t1-clear) - 14px) !important; }
 body.ts-on.ts-skin-one #chat .mes.last_mes[is_user="false"]:not(.ts-sys) .mes_buttons { padding-left: 128px !important; }
 body.ts-on.ts-skin-one #chat .mes .mes_buttons .mes_button { width: 38px; color: var(--t1-mut); opacity: 1; background: transparent; }
+/* The "…" menu rows are .mes_button too: the 38px rule above cut their labels off (owner's phone, 2026-12-31). Rows keep the menu's own size and colour. */
+body.ts-on.ts-skin-one #chat .mes .mes_buttons .extraMesButtons.visible > .mes_button { width: auto; color: var(--ts-menu-text); }
 body.ts-on.ts-skin-one #chat .mes .swipe_left,
 body.ts-on.ts-skin-one #chat .mes .swipe_right { width: 32px; height: 32px; bottom: 5px; background: transparent; border: 0; box-shadow: none; color: var(--ts-accent); font-size: 13px !important; }
 body.ts-on.ts-skin-one #chat .mes .swipe_right { bottom: auto; margin-left: 0; }
