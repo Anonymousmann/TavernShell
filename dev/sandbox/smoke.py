@@ -106,6 +106,8 @@ with sync_playwright() as pw:
     check('‹ in a chat goes home', p.evaluate("!!document.querySelector('#chat .welcomePanel, #chat .ts-hello')"))
     shot(p, '07-home-again')
     # v0.2.1 owner report: favourite pictures cut off by their scrolling row.
+    try: p.wait_for_selector('.ts-fav-pic', timeout=5000)   # Home fills its favourites just after ST reloads its list; still fails if none ever show
+    except Exception: pass
     cut = p.evaluate("(()=>{const r=document.querySelector('.ts-favs-row'),f=document.querySelector('.ts-fav-pic');if(!r||!f)return 'no favourite shown';const a=r.getBoundingClientRect(),b=f.getBoundingClientRect();return Math.min(b.top-a.top,a.bottom-b.bottom,b.left-a.left)})()")
     check('favourite picture is not cut off', isinstance(cut, (int, float)) and cut >= 0, cut)
 

@@ -360,3 +360,8 @@ body.ts-on.ts-skin-one[data-ts-calm] {
     .ts-w-glare { display: none !important; }
 }
 }
+
+/* Pictures in messages on a wide screen: ST's 40vh cap is small beside a 1000px column. Proportions stay (chat-view.css). */
+@media (min-width: 1001px) {
+body.ts-on.ts-skin-one #chat .mes .mes_media_wrapper img { max-height: min(62vh, 720px); }
+}

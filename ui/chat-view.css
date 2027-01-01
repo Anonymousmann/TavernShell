@@ -203,7 +203,7 @@ body.ts-on #chat .mes .mes_text :not(pre) > code {
     background: color-mix(in srgb, currentColor 12%, transparent);
     color: inherit;
 }
-body.ts-on #chat .mes .mes_text img:not(.mes_img) { max-width: 100%; height: auto; border-radius: 10px; }
+body.ts-on #chat .mes .mes_text img:not(.mes_img) { max-width: 100%; height: auto; border-radius: 10px; object-fit: contain; }   /* creators' own width+height can't stretch a picture */
 body.ts-on #chat .mes .mes_text table { display: block; max-width: 100%; overflow-x: auto; }
 body.ts-on #chat .mes .mes_text ul,
 body.ts-on #chat .mes .mes_text ol { margin: .3em 0; padding-left: 1.3em; }
@@ -212,7 +212,7 @@ body.ts-on #chat .mes .mes_text ol { margin: .3em 0; padding-left: 1.3em; }
 body.ts-on #chat .mes .mes_media_wrapper,
 body.ts-on #chat .mes .mes_file_wrapper { max-width: 100%; margin-top: 6px; }
 body.ts-on #chat .mes .mes_media_wrapper img,
-body.ts-on #chat .mes .mes_media_wrapper video { max-width: 100%; height: auto; border-radius: var(--ts-radius-control); }
+body.ts-on #chat .mes .mes_media_wrapper video { width: auto; max-width: 100%; height: auto; object-fit: contain; border-radius: var(--ts-radius-control); }   /* width:auto: a width attribute plus ST's max-height 40vh squashed the picture */
 body.ts-on #chat .mes .mes_bias { color: var(--ts-msg-actions); font-size: 11px; padding: 2px 4px 0; }
 body.ts-on #chat .mes .mes_bias:empty { display: none; }
 

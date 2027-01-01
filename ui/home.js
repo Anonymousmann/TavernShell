@@ -14,6 +14,7 @@ export function init(api) {
         return e;
     }
 
+    const favSig = (favs) => favs.map((f) => `${f.id}|${f.name}|${f.thumb}`).join('\n');
     function buildFavs() {
         const favs = st.favoriteCharacters();
         const box = el('section', 'ts-favs');
@@ -80,20 +81,31 @@ export function init(api) {
         });
     }
 
+    function buildFavsBox() {
+        const box = buildFavs();
+        box.dataset.sig = favSig(st.favoriteCharacters());
+        return box;
+    }
+
     function addFavs() {
         chat.querySelectorAll('.welcomePanel').forEach((panel) => {
             shortDates(panel);
             panel.querySelectorAll('.recentChat').forEach((c) => c.classList.toggle('ts-pinned', !!c.querySelector(':scope > .recentChatPinned')));  // CSS hook
-            if (panel.querySelector(':scope > .ts-favs')) return;
+            const have = panel.querySelector(':scope > .ts-favs');
+            // ST empties its character list for a moment while it reloads it (getCharacters). A Home built in that moment
+            // showed "No favourites yet" and kept it. The list is checked again whenever ST says it has reloaded.
+            if (have && have.dataset.sig === favSig(st.favoriteCharacters())) return;
+            if (have) { have.replaceWith(buildFavsBox()); return; }
             const title = panel.querySelector(':scope > .welcomeHeaderTitle');
             if (title && !title.querySelector('.ts-hello')) title.prepend(greeting());
             const before = panel.querySelector(':scope > .welcomeHeader');
-            panel.insertBefore(buildFavs(), before || null);
+            panel.insertBefore(buildFavsBox(), before || null);
         });
     }
 
     // SillyTavern moves the chat by however much our bars shrink it, so home could start a little scrolled down.
     document.addEventListener('ts:ready', () => { if (chat.querySelector('.welcomePanel')) chat.scrollTop = 0; }, { once: true });
     new MutationObserver(addFavs).observe(chat, { childList: true });
+    for (const ev of ['CHARACTER_PAGE_LOADED', 'CHARACTER_EDITED']) { try { st.on(ev, () => setTimeout(addFavs, 50)); } catch { /* optional */ } }
     addFavs();
 }

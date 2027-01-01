@@ -141,3 +141,4 @@ Owner's decisions about TavernShell, newest last. Any AI working on this project
 - 2027-01-01 (v0.8.1, owner): the home banner on a laptop shows the whole character picture in its own shape, never a zoomed strip of it.
 - 2027-01-01 (v0.8.2, owner): TavernShell updates itself. It restarts only on the home screen with nothing open or half-written; inside a chat it offers a note instead. Switch in Appearance (on).
 - 2027-01-01 (v0.8.2, owner): the character page on a laptop shows the whole picture too.
+- 2027-01-01 (v0.8.8, owner): character cards show the creator's notes as plain words only (no HTML tags, no CSS text); ui/plain-notes.js. The full notes on the character page stay ST's own: creators' styles are kept, limited to the notes block (ST asks before applying them to the whole app).

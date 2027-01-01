@@ -91,11 +91,12 @@ const MODULES = [
     'ui/long-chat.js',
     'ui/look-switcher.js',
     'ui/wide.js',
+    'ui/plain-notes.js',
     'ui/auto-update.js',
 ];
 
 // Modules with no stylesheet of their own.
-const NO_CSS = new Set(['ui/skin.js', 'ui/slider-steps.js', 'ui/long-chat.js', 'ui/look-parts.js', 'ui/prompt-mode.js', 'ui/rpg-mode.js', 'ui/wide.js', 'ui/auto-update.js']);
+const NO_CSS = new Set(['ui/skin.js', 'ui/slider-steps.js', 'ui/long-chat.js', 'ui/look-parts.js', 'ui/prompt-mode.js', 'ui/rpg-mode.js', 'ui/wide.js', 'ui/plain-notes.js', 'ui/auto-update.js']);
 
 // ---------- Fetch everything at once, while SillyTavern is still starting (speed, v0.7.0) ----------
 // This file runs seconds before SillyTavern is ready. The parts used to be fetched one after another AFTER that
