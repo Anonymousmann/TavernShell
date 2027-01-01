@@ -123,6 +123,7 @@ export function init(api) {
     }
 
     doc.addEventListener('ts:open-hub', openHub);
+    doc.addEventListener('ts:close-hub', () => closeHub());
     doc.addEventListener('keydown', (e) => {
         if (e.key === 'Escape' && hub && !hub.hidden) { e.preventDefault(); closeHub(); }
     });

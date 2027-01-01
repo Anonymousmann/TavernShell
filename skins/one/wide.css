@@ -1,0 +1,338 @@
+/* One on a WIDE screen (laptop, desktop; owner, 2026-12-31: "everything is stretched, make it professional", "cool moving uis").
+   Everything here sits in one media query that starts where the phone layout (ui/drawers.css, max-width 1000px) ends, so the
+   phone never sees any of it. Movement that needs the pointer: ui/wide.js.
+   The idea: a fixed rail on the left, the work in the middle at a readable width, the character standing on a stage at the right.
+     rail   --w-rail    main navigation, always there
+     stage  --w-stage   the character's portrait beside the chat; side panels dock over it
+   Motion: only transform / translate / scale / opacity. Ambient movement is slow and stops with prefers-reduced-motion. */
+@media (min-width: 1001px) {
+body.ts-on.ts-skin-one {
+    --w-rail: 88px;
+    --w-stage: clamp(340px, 34vw, 720px);
+    --w-gap: 16px;
+    --w-star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 0c.9 7.400 3.700 10.900 12 12-8.300 1.100-11.100 4.600-12 12-.9-7.400-3.700-10.900-12-12 8.300-1.100 11.100-4.600 12-12Z'/%3E%3C/svg%3E");
+    --w-col: 820px;                                     /* reading width of the chat */
+    --w-soft: cubic-bezier(.22, 1, .36, 1);
+    --w-float: 0 1px 0 var(--t1-hi) inset, 0 40px 80px -32px rgba(0, 0, 0, .75), 0 12px 28px -18px rgba(0, 0, 0, .6);
+    --t1-dead-l: 100vw; --t1-dead-r: 100vw; --t1-clear: 14px; --t1-end: 0px;   /* the dead strip is the phone's; a mouse has none */
+
+    /* ---------- Rail ---------- */
+    #ts-dock {
+        display: flex; flex-direction: column; gap: 6px; top: 0; left: 0; z-index: 3190; box-sizing: border-box;
+        width: var(--w-rail); height: 100dvh; padding: 84px 10px 20px; border: 0; border-radius: 0;
+        background: linear-gradient(180deg, color-mix(in srgb, var(--ts-accent) 5%, var(--t1-low)), var(--ts-bg)); box-shadow: inset -1px 0 0 var(--t1-line);
+    }
+    /* The mark at the top, and the lit tile that glides to the chosen item (--i is set by ui/wide.js). */
+    #ts-dock::before {
+        content: ""; position: absolute; left: 50%; top: 24px; width: 34px; height: 34px; margin-left: -17px; background: linear-gradient(135deg, var(--ts-accent), var(--ts-accent-to));
+        -webkit-mask: var(--w-star) center / contain no-repeat; mask: var(--w-star) center / contain no-repeat;
+    }
+    #ts-dock::after {
+        content: ""; position: absolute; z-index: 0; left: 10px; right: 10px; top: 84px; height: 64px; border-radius: 18px; border: 1px solid transparent; box-sizing: border-box;
+        background: linear-gradient(color-mix(in srgb, var(--ts-accent) 20%, var(--t1-low)), color-mix(in srgb, var(--ts-accent) 9%, var(--t1-low))) padding-box, var(--t1-lit);
+        transform: translateY(calc(var(--i, 0) * 70px)); transition: transform 320ms var(--w-soft), opacity 160ms;
+    }
+    #ts-dock[data-none]::after { opacity: 0; }
+    .ts-dock-btn {
+        z-index: 1; flex: none; flex-direction: column; gap: 6px; width: 100%; min-width: 0; height: 64px; padding: 0; border-radius: 18px;
+        font-size: 11px; font-weight: 600; letter-spacing: .005em; transition: color 160ms;
+    }
+    .ts-dock-btn::after { inset: -3px 0; }
+    .ts-dock-btn span { display: inline; }
+    .ts-dock-btn svg { width: 21px; height: 21px; transition: transform 220ms var(--w-soft); }
+    .ts-dock-btn.on { background: none; color: var(--ts-drawer-text); }
+    .ts-dock-btn.on svg { color: var(--ts-accent); }
+    .ts-dock-btn:hover { color: var(--ts-drawer-text); }
+    .ts-dock-btn:hover svg { transform: translateY(-2px) scale(1.08); }
+    .ts-dock-btn[data-go="settings"] { margin-top: 0; }
+
+    /* ---------- Living background (ui/wide.js #ts-amb): two slow lights behind everything ---------- */
+    #ts-amb { position: fixed; top: 0; left: 0; width: 100vw; height: 100dvh; z-index: 0; overflow: hidden; pointer-events: none; contain: strict; background: var(--ts-bg); }
+    #ts-amb i { position: absolute; width: 70vw; height: 70vw; border-radius: 50%; opacity: .2; will-change: transform; }
+    #ts-amb i:nth-child(1) { left: -12vw; top: 34dvh; background: radial-gradient(closest-side, var(--ts-accent), transparent); animation: w-drift-a 34s ease-in-out infinite alternate; }
+    #ts-amb i:nth-child(2) { right: -22vw; top: -36vw; background: radial-gradient(closest-side, var(--ts-accent-to), transparent); opacity: .13; animation: w-drift-b 43s ease-in-out infinite alternate; }
+    &:not([data-ts-h-home], [data-ts-grad-chat]) #ts-amb, &[data-ts-portrait-on]:not([data-ts-h-home]) #ts-amb { display: none; }   /* the person's own background stays visible */
+    &[data-ts-grad-chat] #chat, &[data-ts-h-home] #chat { background: transparent !important; }
+
+    .ts-scroll-thumb { display: none; }      /* a mouse gets real, slim scrollbars instead of the floating one */
+
+    /* ---------- Top bar ---------- */
+    #ts-topbar { left: var(--w-rail); right: 0; padding: 0 16px 0 14px; gap: 8px; }
+    #ts-topbar .ts-tb-btn:hover { background: color-mix(in srgb, var(--ts-drawer-text) 8%, transparent); }
+    #ts-topbar .ts-tb-who { flex: 0 1 auto; padding-right: 14px; }
+    #ts-topbar #ts-tb-settings { margin-left: auto; }
+    #ts-topbar #ts-tb-settings { display: none; }       /* Settings is in the rail */
+    &[data-ts-h-hero]:not([data-ts-h-home]) #ts-topbar { right: var(--w-stage); }
+    &[data-ts-h-home] #ts-topbar::before { animation: none !important; opacity: 0; }
+    &[data-ts-h-hero]:not([data-ts-h-home]) #ts-topbar::before,
+    &[data-ts-h-hero]:not([data-ts-h-home]) #ts-topbar .ts-tb-who { animation: none !important; opacity: 1; }
+    &[data-ts-panel-open] #ts-topbar::before { box-shadow: none; }
+
+    /* ---------- Chat column + stage ---------- */
+    #sheld { left: var(--w-rail) !important; right: 0 !important; width: auto !important; min-width: 0; margin: 0 !important; }
+    &[data-ts-h-hero]:not([data-ts-h-home]) #sheld { right: var(--w-stage) !important; }
+    #chat { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ts-drawer-text) 22%, transparent) transparent; }
+    --ts-swipe-x: 28px;
+    #chat .mes.last_mes[is_user="false"]:not(.ts-sys) .mes_buttons { padding-left: 116px !important; }
+    #chat .mes { max-width: var(--w-col); padding: 10px 28px 6px !important; }
+    #chat .mes:not([is_user="true"]) .mesAvatarWrapper { left: 28px; }
+    #chat .mes .mes_text { font-size: max(15.5px, 1em); line-height: 1.68; }
+    #chat .mes[is_user="true"] .mes_block { max-width: 74%; }
+    &[data-ts-h-hero]:not([data-ts-h-home]) #chat { padding-top: calc(var(--ts-topbar-h) + 26px) !important; }
+    #form_sheld { width: 100%; max-width: var(--w-col); margin: 0 auto !important; padding: 0 20px 18px; box-sizing: border-box; background: transparent; }
+    #send_form { transition: box-shadow 200ms; }
+    #send_form:focus-within { box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--ts-accent) 62%, transparent), 0 20px 44px -24px var(--ts-accent); }
+    #send_textarea { text-align: left; }
+    #send_textarea::placeholder { text-align: left; }
+    /* Message buttons wait quietly and light up with the message under the pointer; the newest message keeps its own lit. */
+    #chat .mes .mes_buttons .mes_button { opacity: .5; }
+    #chat .mes:hover .mes_buttons .mes_button, #chat .mes.last_mes .mes_buttons .mes_button,
+    #chat .mes .mes_buttons .mes_button:focus-visible, #chat .mes .extraMesButtons.visible > .mes_button { opacity: 1; }
+    #chat .mes .mes_buttons > .mes_button:hover { color: var(--ts-accent); background: color-mix(in srgb, var(--ts-accent) 14%, transparent); }
+    /* A new message rises into place. Only the newest one: opening a long chat stays instant. */
+    #chat .mes.last_mes .mes_block { transition: opacity 320ms var(--t1-in), translate 420ms var(--w-soft); }
+    @starting-style { #chat .mes.last_mes .mes_block { opacity: 0; translate: 0 18px; } }
+
+    /* The stage: the portrait at its real shape, full height, melting into the page on its left. */
+    #ts-hero { left: auto; right: 0; width: var(--w-stage); height: 100dvh; }
+    #ts-hero .ts-hero-img { inset: -14px; background-position: center 18%; animation: w-breathe 26s ease-in-out infinite alternate !important; transition: translate 700ms var(--w-soft); will-change: transform; }
+    #ts-hero .ts-hero-img::after { background: none; }
+    #ts-hero::before {
+        content: ""; position: absolute; inset: 0 -6px; z-index: 1;   /* wider than the stage: a half pixel at its edge must not show the picture */
+        background:
+            linear-gradient(90deg, var(--ts-bg) 10px, color-mix(in srgb, var(--ts-bg) 62%, transparent) 14%, transparent 40%),
+            linear-gradient(transparent 52%, color-mix(in srgb, var(--ts-bg) 66%, transparent) 78%, var(--ts-bg)),
+            radial-gradient(90% 46% at 60% 100%, color-mix(in srgb, var(--ts-accent) 30%, transparent), transparent);
+    }
+    #ts-hero .ts-hero-tx { z-index: 2; left: 48px; right: 32px; bottom: 44px; animation: none !important; }
+    #ts-hero .ts-hero-n { font-size: clamp(38px, 3.5vw, 60px); line-height: 1; }
+    #ts-hero .ts-hero-s { margin-top: 14px; font-size: 15px; }
+    /* "Portrait as background" on: the same picture stands on the stage instead of being blown up across the whole screen. */
+    &[data-ts-portrait-on] #ts-portrait-bg { background: var(--ts-bg); }
+    &[data-ts-portrait-on] #ts-portrait-bg > img { left: auto; right: 0; width: var(--w-stage); animation: w-breathe 26s ease-in-out infinite alternate; }
+    &[data-ts-portrait-on] #ts-portrait-bg > .ts-portrait-overlay { left: auto; right: -1px; width: calc(var(--w-stage) + 2px); background: none; }
+    .ts-rpg-row { left: calc(var(--w-rail) + 20px); right: 20px; }
+    &[data-ts-h-hero]:not([data-ts-h-home]) .ts-rpg-row { right: calc(var(--w-stage) + 12px); }
+
+    /* ---------- Home ---------- */
+    &[data-ts-h-home] #chat { padding: 0 0 56px !important; }
+    &[data-ts-h-home] .welcomePanel { max-width: 1360px; padding: calc(var(--ts-topbar-h) + 30px) clamp(24px, 3.2vw, 56px) 0 !important; }
+    &[data-ts-h-cover] .welcomePanel .welcomeHeaderTitle { left: clamp(24px, 3.2vw, 56px); right: auto; top: 18px; }
+    &[data-ts-h-cover] .welcomePanel .welcomeHeaderTitle .mes_button { display: none; }
+    &[data-ts-h-cover] .ts-hello-title { font-size: 24px; letter-spacing: var(--t1-track); color: var(--ts-drawer-text); text-shadow: none; }
+    html[data-ts-mode="light"] &[data-ts-h-cover] .ts-hello-title { color: var(--ts-drawer-text); text-shadow: none; }
+    .ts-h-cont {
+        height: clamp(300px, 46dvh, 470px); margin: 0; align-items: center; border: 1px solid transparent; border-radius: 32px; box-shadow: var(--w-float);
+        background: radial-gradient(60% 130% at 0 100%, color-mix(in srgb, var(--ts-accent) 34%, transparent), transparent) padding-box, var(--t1-face), var(--t1-edge);
+        transform: perspective(1400px) rotateX(calc(var(--ry, 0) * -1deg)) rotateY(calc(var(--rx, 0) * 1deg)); transition: transform 420ms var(--w-soft);
+    }
+    .ts-h-cont::before {
+        z-index: 1; border-radius: 31px;
+        background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--ts-accent) 20%, transparent), transparent);
+        opacity: 0; transition: opacity 260ms;
+    }
+    .ts-h-cont:hover::before { opacity: 1; }
+    .ts-h-cont-pic {
+        inset: -12px -12px -12px auto; width: 58%; background-position: center 20%; animation: w-breathe 26s ease-in-out infinite alternate;
+        -webkit-mask-image: linear-gradient(90deg, transparent 2%, #000 52%); mask-image: linear-gradient(90deg, transparent 2%, #000 52%);
+        translate: calc(var(--rx, 0) * -5px) calc(var(--ry, 0) * -5px); transition: translate 420ms var(--w-soft);
+    }
+    .ts-h-cont-tx { max-width: 56%; padding: 0 0 0 clamp(32px, 4vw, 64px); }
+    .ts-h-cont-k { display: block; margin-bottom: 14px; font-size: 13px; font-weight: 600; color: var(--ts-accent); }
+    .ts-h-cont-n { font-size: clamp(42px, 4.4vw, 72px); line-height: .98; }
+    .ts-h-cont-m { margin: 18px 0 28px; max-width: 42ch; font-size: 16px; line-height: 1.55; }
+    .ts-h-cont-go { position: relative; overflow: hidden; height: 50px; padding: 0 30px; transition: transform 200ms var(--w-soft); }
+    .ts-h-cont-go::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 32%, rgba(255, 255, 255, .5) 50%, transparent 68%); transform: translateX(-110%); }
+    .ts-h-cont:hover .ts-h-cont-go { transform: scale(1.04); }
+    .ts-h-cont:hover .ts-h-cont-go::after { transform: translateX(110%); transition: transform 620ms var(--w-soft); }
+
+    .ts-favs-head { margin: 34px 0 16px; }
+    .ts-favs-title, .welcomePanel .recentChatsTitle { font-size: 22px; }
+    .ts-favs-row { gap: 18px; padding: 10px 4px 30px; margin: -10px -4px 0; scrollbar-width: thin; scrollbar-color: transparent transparent; }
+    .ts-favs-row:hover { scrollbar-color: color-mix(in srgb, var(--ts-drawer-text) 22%, transparent) transparent; }
+    .ts-fav, .ts-fav-pic { width: 164px; height: 226px; }
+    .ts-fav { flex: none; }
+    .ts-fav-name { left: 16px; bottom: 15px; font-size: 16px; }
+
+    .welcomePanel .welcomeHeader { margin: 12px 0 16px; }
+    .welcomeRecent .recentChatList {
+        display: grid !important; grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr)); gap: 14px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; overflow: visible;
+    }
+    .welcomeRecent .recentChatList .recentChat, .welcomeRecent .recentChatList .recentChat:last-of-type {
+        position: relative; min-width: 0; padding: 14px 16px 10px 14px; border: 1px solid transparent; border-radius: var(--t1-r-big); background: var(--t1-face), var(--t1-edge); box-shadow: var(--t1-drop);
+        transition: translate 260ms var(--w-soft);
+    }
+    .welcomeRecent .recentChatList .recentChat:hover { translate: 0 -3px; background: var(--t1-face), var(--t1-lit); }
+    .welcomeRecent .recentChatList .showMoreChats { grid-column: 1 / -1; justify-self: center; }
+    .welcomeRecent .recentChat .recentChatPinned { left: 52px; top: 84px; }
+    .welcomeRecent .recentChat .chatActions { opacity: .45; transition: opacity 160ms; }
+    .welcomeRecent .recentChat:is(:hover, :focus-within) .chatActions { opacity: 1; }
+
+    /* ---------- Cards that turn towards the pointer (--rx / --ry / --mx / --my from ui/wide.js) ---------- */
+    :is(.ts-fav, .ts-ex-card, #rm_print_characters_block .character_select) {
+        transform: perspective(900px) rotateX(calc(var(--ry, 0) * -1deg)) rotateY(calc(var(--rx, 0) * 1deg)) scale(var(--s, 1)); transition: transform 380ms var(--w-soft), opacity 150ms;
+    }
+    :is(.ts-fav, .ts-ex-card, .ts-h-cont, #rm_print_characters_block .character_select)[data-tilt] { transition-duration: 90ms; }
+    :is(.ts-fav, .ts-ex-card, #rm_print_characters_block .character_select)[data-tilt] { --s: 1.035; z-index: 2; }
+    :is(.ts-fav, .ts-ex-card, #rm_print_characters_block .character_select):active { --s: .985; }
+    .ts-w-glare {
+        position: absolute; inset: 0; z-index: 4; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity 240ms;
+        background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, .26), transparent 70%);
+    }
+    [data-tilt] > .ts-w-glare { opacity: 1; }
+
+    /* ---------- ST's panels: floating sheets docked beside the rail ---------- */
+    #top-settings-holder .drawer-content:not(#right-nav-panel) {
+        position: fixed !important; top: var(--w-gap) !important; left: calc(var(--w-rail) + var(--w-gap)) !important; right: auto !important; bottom: auto !important;
+        width: min(820px, 100vw - var(--w-rail) - 2 * var(--w-gap)) !important; min-width: 0 !important; max-width: none !important;
+        height: calc(100dvh - 2 * var(--w-gap)) !important; max-height: none !important; margin: 0 !important; padding: 0 24px 28px !important; box-sizing: border-box;
+        border: 1px solid transparent !important; border-radius: 28px !important; background: linear-gradient(var(--ts-drawer-bg), var(--ts-drawer-bg)) padding-box, var(--t1-edge) !important; color: var(--ts-drawer-text) !important;
+        box-shadow: var(--w-float) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+        overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ts-drawer-text) 22%, transparent) transparent; z-index: 3005;
+    }
+    #top-settings-holder .drawer-content > .ts-backbar {
+        display: flex; align-items: center; position: sticky; top: 0; z-index: 6; height: auto; margin: 0 -24px 14px; padding: 22px 24px 12px;
+        border: 0; background: linear-gradient(var(--ts-drawer-bg) 82%, transparent); color: var(--ts-drawer-text);
+    }
+    #top-settings-holder .ts-backbar .ts-backtitle { order: -1; flex: 1; text-align: left; font: var(--t1-hw) 28px/1.15 var(--t1-head); letter-spacing: var(--t1-track); }
+    #top-settings-holder .ts-backbar .ts-backbtn {
+        width: 40px; height: 40px; min-width: 0; padding: 0; display: grid; place-items: center; border: 1px solid transparent; border-radius: 50%; cursor: pointer;
+        background: var(--t1-face), var(--t1-edge); color: var(--ts-drawer-text); font-size: 0; transition: transform 160ms var(--w-soft);
+    }
+    #top-settings-holder .ts-backbar .ts-backbtn > * { display: none; }
+    #top-settings-holder .ts-backbar .ts-backbtn::before { content: "\f00d"; font: 900 15px/1 "Font Awesome 6 Free"; }
+    #top-settings-holder .ts-backbar .ts-backbtn:hover { transform: rotate(90deg); }
+    #top-settings-holder :is(.drag-grabber, .panelControlBar) { display: none !important; }
+    #top-settings-holder .drawer-content:is(.openDrawer) { animation: w-dock 340ms var(--w-soft); }
+
+    #user-settings-block-content { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; }
+
+    /* Characters: a full-page gallery. */
+    #right-nav-panel {
+        position: fixed !important; top: 0 !important; bottom: auto !important; right: 0 !important; min-width: 0 !important; max-width: none !important; height: 100dvh !important; max-height: none !important;
+        margin: 0 !important; box-sizing: border-box; border: 0 !important; border-radius: 0 !important; color: var(--ts-drawer-text) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+        z-index: 3006 !important; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ts-drawer-text) 22%, transparent) transparent;
+    }
+    &[data-ts-charlist] #right-nav-panel {
+        left: var(--w-rail) !important; width: calc(100vw - var(--w-rail)) !important; padding: 0 clamp(24px, 3.2vw, 56px) !important; box-shadow: none !important;
+        background: radial-gradient(70% 420px at 0 0, color-mix(in srgb, var(--ts-accent) 15%, transparent), transparent) no-repeat, var(--ts-bg) !important;
+    }
+    #right-nav-panel.openDrawer { animation: w-stage-in 360ms var(--w-soft) !important; }
+    &[data-ts-charlist] #right-nav-panel.openDrawer { animation: w-page 360ms var(--w-soft) !important; }
+    &[data-ts-charlist] #right-nav-panel > .ts-backbar { position: static; margin: 0; padding: 30px 0 14px; background: none; }
+    &[data-ts-charlist] #right-nav-panel .ts-backtitle { font-size: 38px; }
+    /* One toolbar row: actions on the left, filters on the right (they were two stacked rows). */
+    &[data-ts-charlist] #charListFixedTop { display: grid; grid-template-columns: minmax(0, 620px) minmax(0, 1fr); align-items: center; column-gap: 24px; }
+    &[data-ts-charlist] #charListFixedTop > * { grid-column: 1 / -1; }
+    &[data-ts-charlist] #charListFixedTop > #rm_button_bar { grid-area: 1 / 1; }
+    &[data-ts-charlist] #charListFixedTop > .rm_tag_controls { grid-area: 1 / 2; justify-self: end; margin: 0; }
+    &[data-ts-charlist] #charListFixedTop .rm_tag_filter { justify-content: flex-end; gap: 8px; }
+    &[data-ts-charlist] #charListFixedTop .rm_tag_filter .tag.actionable:not(.selected, .excluded) {
+        width: 38px; height: 38px; box-sizing: border-box; border: 1px solid transparent !important; border-radius: 50%; background: var(--t1-face), var(--t1-edge) !important; color: var(--t1-mut) !important; opacity: 1; filter: none;
+    }
+    &[data-ts-charlist] #charListFixedTop .rm_tag_filter .tag.actionable:hover { color: var(--ts-accent) !important; }
+    &[data-ts-charlist] #right-nav-panel #rm_button_bar { max-width: 620px; gap: 10px; }
+    &[data-ts-charlist] #right-nav-panel #rm_button_bar > :is(#character_sort_order, #character_sort_order + .select2-container) { max-width: 200px; }
+    &[data-ts-charlist] #right-nav-panel #character_search_bar { max-width: 620px; }
+    &[data-ts-charlist]:not(.charListGrid) #rm_print_characters_block {
+        display: grid !important; grid-template-columns: repeat(auto-fill, minmax(186px, 1fr)); align-content: start; gap: 20px; padding: 14px 6px 90px;
+    }
+    &[data-ts-charlist]:not(.charListGrid) #rm_print_characters_block > :not(.character_select, .group_select, .bogus_folder_select) { grid-column: 1 / -1; }
+    #rm_print_characters_block .ch_name { font-size: 17px !important; }
+    #rm_print_characters_block .ch_description { font-size: 12.5px !important; }
+
+    /* One character: a panel over the stage, so the chat beside it keeps its place. */
+    &:not([data-ts-charlist]) #top-settings-holder #right-nav-panel > .ts-backbar { display: none; }
+    &:not([data-ts-charlist]) #right-nav-panel {
+        top: var(--w-gap) !important; right: var(--w-gap) !important; left: auto !important; width: clamp(400px, var(--w-stage) - 2 * var(--w-gap), 560px) !important; height: calc(100dvh - 2 * var(--w-gap)) !important;
+        padding: 14px 20px 20px !important; border: 1px solid transparent !important; border-radius: 28px !important; box-shadow: var(--w-float) !important;
+        background: linear-gradient(var(--ts-drawer-bg), var(--ts-drawer-bg)) padding-box, var(--t1-edge) !important;
+    }
+    #right-nav-panel #avatar_controls .form_create_bottom_buttons_block .menu_button:hover { background: var(--t1-face), var(--t1-lit) !important; transform: translateY(-2px); }
+
+    /* ---------- Settings menu: slides out of the rail ---------- */
+    #ts-hub { left: var(--w-rail); width: calc(100vw - var(--w-rail)); }
+    #ts-hub .ts-hub-sheet {
+        left: 0; right: auto; top: 0; bottom: 0; width: 400px; height: 100dvh; max-height: none; border-radius: 0 28px 28px 0; box-shadow: 40px 0 80px -30px rgba(0, 0, 0, .8), inset -1px 0 0 var(--t1-line);
+        transform: translateX(-104%); transition: transform 200ms var(--t1-out);
+    }
+    #ts-hub.ts-open .ts-hub-sheet { transform: none; transition: transform 380ms var(--w-soft); }
+    #ts-hub .ts-hub-handle { display: none; }
+    #ts-hub .ts-hub-head { padding: 26px 18px 16px 26px; }
+    #ts-hub .ts-hub-title { font-size: 28px; }
+    #ts-hub .ts-hub-list { padding: 0 18px 24px; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ts-drawer-text) 22%, transparent) transparent; }
+    #ts-hub .ts-hub-row { transition: background-color 140ms; }
+    #ts-hub .ts-hub-row:hover { background: color-mix(in srgb, var(--ts-accent) 11%, var(--t1-low)); }
+    #ts-hub .ts-hub-ico, #ts-hub .ts-hub-chev { transition: transform 220ms var(--w-soft); }
+    #ts-hub .ts-hub-row:hover .ts-hub-ico { transform: scale(1.08) rotate(-4deg); }
+    #ts-hub .ts-hub-row:hover .ts-hub-chev { transform: translateX(4px); }
+
+    /* ---------- Explore ---------- */
+    #ts-explore { left: var(--w-rail); width: calc(100vw - var(--w-rail)); }
+    .ts-ex-head { height: 92px; padding: 10px clamp(24px, 3.2vw, 56px) 0; }
+    .ts-ex-title { font-size: 38px; }
+    .ts-ex-head > .ts-ex-iconbtn:first-child { display: none; }     /* leaving = the rail */
+    .ts-ex-tools { flex-flow: row wrap; align-items: center; gap: 14px; padding: 8px clamp(24px, 3.2vw, 56px) 12px; }
+    .ts-ex-searchwrap { flex: 1 1 320px; max-width: 520px; }
+    .ts-ex-sortsrow { flex: 0 1 auto; }
+    .ts-ex-tools > .ts-ex-tags { flex: 1 0 100%; min-width: 0; }
+    .ts-ex-body { padding-left: clamp(24px, 3.2vw, 56px); padding-right: clamp(24px, 3.2vw, 56px); scrollbar-width: thin; }
+    .ts-ex-grid { grid-template-columns: repeat(auto-fill, minmax(186px, 1fr)); gap: 20px; padding-top: 8px; }
+    .ts-ex-name { font-size: 17px; }
+    .ts-ex-setup { max-width: 460px; }
+
+    /* ---------- Sheets become centred dialogs ---------- */
+    :is(.ts-rpg-sheet, .ts-th-sheet, #ts-lib-sheet .ts-lib-panel) {
+        left: 0; right: 0; top: 0; bottom: 0; width: min(620px, 100vw - 64px); max-width: none; height: fit-content; max-height: min(84dvh, 860px); margin: auto;
+        border: 1px solid transparent; border-radius: 28px; box-shadow: var(--w-float);
+        opacity: 0; transform: translateY(26px) scale(.975); transition: transform 170ms var(--t1-out), opacity 150ms linear;
+    }
+    .ts-th-root { z-index: 3600; }
+    .ts-cs :is(.ts-rpg-sheet, #_) { height: min(84dvh, 860px); }
+    :is(.ts-rpg.ts-open .ts-rpg-sheet, .ts-th-root.ts-open .ts-th-sheet, #ts-lib-sheet.is-open .ts-lib-panel) { opacity: 1; transform: none; transition: transform 340ms var(--w-soft), opacity 200ms linear; }
+    :is(.ts-rpg-handle, .ts-th-grip) { visibility: hidden; height: 8px; }
+    /* A character in Explore: picture on the left, words on the right. */
+    .ts-ex-sheet {
+        left: 0; right: 0; top: 0; bottom: 0; margin: auto; width: min(1040px, 100vw - 160px); height: min(82dvh, 760px); border-radius: 32px; overflow: hidden; box-shadow: var(--w-float);
+        opacity: 0; transform: translateY(26px) scale(.975); transition: transform 170ms var(--t1-out), opacity 150ms linear;
+    }
+    .ts-ex-hero { position: absolute; top: 0; left: 0; width: 42%; height: 100%; }
+    .ts-ex-hero::after { background: linear-gradient(90deg, transparent 62%, var(--ts-bg)); }
+    .ts-ex-dscroll, .ts-ex-dfoot { margin-left: 42%; scrollbar-width: thin; }
+    .ts-ex-dcontent { margin-top: 0; padding: 44px 36px 28px; gap: 16px; }
+    .ts-ex-dname { font-size: 42px; line-height: 1.02; padding-right: 40px; }
+    .ts-ex-dfoot { padding: 16px 36px 24px; border: 0; }
+    .ts-ex-detail.is-open .ts-ex-sheet { opacity: 1; transform: none; transition: transform 340ms var(--w-soft), opacity 200ms linear; }
+
+    /* Popups answer side by side. Mood picker and banner stop at a sane width. */
+    &.ts-skin-one .popup .popup-controls { flex-direction: row-reverse; justify-content: flex-start; }
+    &.ts-skin-one .popup .popup-controls .menu_button { width: auto !important; min-width: 132px; flex: 0 1 auto; }
+    #ts-look { left: calc(50vw + var(--w-rail) / 2 - 360px); width: 720px; grid-template-columns: 1fr 132px; padding: 14px 12px; border-radius: 28px; gap: 8px 10px; }
+    .ts-look-undo, .ts-look-done { width: 100%; }
+    & ~ .ts-bgr { width: auto; max-width: 560px; }
+
+    /* ---------- Small touches for a mouse ---------- */
+    #send_but { transition: transform 200ms var(--w-soft); }
+    #send_but:hover { transform: scale(1.07) rotate(-6deg); }
+    .ts-hub-close, .ts-rpg-close, .ts-ex-dclose, .ts-lib-close { transition: transform 180ms var(--w-soft); }
+    :is(.ts-hub-close, .ts-rpg-close, .ts-ex-dclose, .ts-lib-close):hover { transform: rotate(90deg); }
+    :is(button, [role="button"], a, .menu_button, .character_select, .recentChat):focus-visible { outline: 2px solid var(--ts-accent); outline-offset: 2px; }
+}
+
+@keyframes w-drift-a { to { transform: translate(34vw, -30dvh) scale(1.2); } }
+@keyframes w-drift-b { to { transform: translate(-30vw, 26dvh) scale(1.12); } }
+@keyframes w-breathe { from { transform: scale(1.01); } to { transform: scale(1.07) translateY(-1%); } }
+@keyframes w-dock { from { opacity: 0; transform: translateX(-28px); } }
+@keyframes w-stage-in { from { opacity: 0; transform: translateX(36px); } }
+@keyframes w-page { from { opacity: 0; transform: translateY(18px); } }
+}
+
+@media (min-width: 1001px) and (prefers-reduced-motion: reduce) {
+body.ts-on.ts-skin-one {
+    #ts-amb i, #ts-hero .ts-hero-img, .ts-h-cont-pic, #ts-portrait-bg > img { animation: none !important; }
+    #top-settings-holder .drawer-content.openDrawer, #right-nav-panel.openDrawer { animation: none !important; }
+    :is(.ts-fav, .ts-ex-card, .ts-h-cont, .character_select, .recentChat, .ts-h-cont-go, .ts-dock-btn svg, #send_but) { transform: none !important; translate: none !important; transition: none !important; }
+    :is(.ts-rpg-sheet, .ts-th-sheet, .ts-lib-panel, .ts-ex-sheet) { transform: none !important; transition: opacity 140ms linear !important; }
+    #ts-dock::after, #ts-hub .ts-hub-sheet { transition-duration: 1ms !important; }
+}
+}

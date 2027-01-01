@@ -4,7 +4,7 @@
 import { TOKENS } from '../core/tokens.js';
 import { MOODS as ONE } from '../skins/one/moods.js';
 
-const ONE_CSS = ['skins/one/base.css', 'skins/one/chat.css', 'skins/one/parts.css', 'skins/one/pages-ai.css', 'skins/one/pages-user.css', 'skins/one/characters.css', 'skins/one/explore.css', 'skins/one/pages-world.css', 'skins/one/surfaces.css'];
+const ONE_CSS = ['skins/one/base.css', 'skins/one/chat.css', 'skins/one/parts.css', 'skins/one/pages-ai.css', 'skins/one/pages-user.css', 'skins/one/characters.css', 'skins/one/explore.css', 'skins/one/pages-world.css', 'skins/one/surfaces.css', 'skins/one/wide.css'];
 /** The look's own stylesheets, so index.js can fetch them at once while SillyTavern is still starting. */
 export const cssFor = () => ONE_CSS;
 const moodOk = (m) => m === 'theme' || Object.hasOwn(ONE, m);

@@ -16,10 +16,6 @@ body.ts-on.ts-skin-one #ts-hero .ts-hero-img::after {
         radial-gradient(80% 50% at 0 100%, color-mix(in srgb, var(--ts-accent) 32%, transparent), transparent);
 }
 body.ts-on.ts-skin-one #ts-hero .ts-hero-tx { position: absolute; left: 16px; right: 16px; bottom: 24px; color: var(--ts-drawer-text); }
-/* Laptop: the title lines up with the message column (ST's chat width, --sheldWidth) instead of the screen edge. Phone unchanged. */
-@media (min-width: 900px) {
-    body.ts-on.ts-skin-one #ts-hero .ts-hero-tx { left: max(16px, calc((100vw - var(--sheldWidth, 100vw)) / 2 + 14px)); right: max(16px, calc((100vw - var(--sheldWidth, 100vw)) / 2 + 14px)); }
-}
 body.ts-on.ts-skin-one #ts-hero .ts-hero-n { font-size: 38px; line-height: 1.04; text-wrap: balance; }
 body.ts-on.ts-skin-one #ts-hero .ts-hero-s { margin-top: 8px; max-width: 34ch; font-size: 14.5px; line-height: 1.45; color: color-mix(in srgb, var(--ts-drawer-text) 78%, transparent); }
 body.ts-on.ts-skin-one #ts-hero .ts-hero-s:empty { display: none; }

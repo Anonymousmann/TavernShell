@@ -610,6 +610,7 @@ export function init(a) {
     if (!api.active) return;
     st = api.st;
     document.addEventListener('ts:open-explore', open);
+    document.addEventListener('ts:close-explore', close);
     window.addEventListener('online', wake);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) wake(); });
 }
