@@ -17,7 +17,10 @@ const QUALITY = 0.9;
 export function init(api) {
     if (!api.active) return;
     const st = api.st;
-    if (!('caches' in window) || typeof createImageBitmap !== 'function') return; // old browser: keep ST's thumbnails
+    if (typeof createImageBitmap !== 'function') return; // old browser: keep ST's thumbnails
+    // Cache Storage only exists on https or localhost. The laptop opens the phone's SillyTavern over plain http (home Wi-Fi),
+    // where `caches` is missing: the copies went unmade and the soft thumbnails stayed (owner 2027-01-01). Use IndexedDB there.
+    const caches_ = window.caches || idbCaches();
 
     const queue = [];
     let running = 0;
@@ -25,7 +28,7 @@ export function init(api) {
 
     const keyOf = (file, kind, version) => `/ts-sharp/${kind}/${encodeURIComponent(file)}?v=${encodeURIComponent(version || '')}`;
     let cacheP = null;
-    const openCache = () => (cacheP ||= caches.open(CACHE));
+    const openCache = () => (cacheP ||= caches_.open(CACHE));
     async function cached(file, kind, version) {
         const hit = await (await openCache()).match(keyOf(file, kind, version));
         return hit ? hit.blob() : null;
@@ -158,6 +161,17 @@ export function init(api) {
         scanList();
     }
 
+    // Home favourites (built by ui/home.js, which sends ts:sharp-scan after each build).
+    const scanFavs = () => requestAnimationFrame(() => {
+        document.querySelectorAll('.ts-fav-pic img').forEach((img) => {
+            if (img.dataset.tsWatched === img.getAttribute('src')) return;
+            img.dataset.tsWatched = img.getAttribute('src');
+            seen.observe(img);
+        });
+    });
+    document.addEventListener('ts:sharp-scan', scanFavs);
+    scanFavs();
+
     // Character page picture.
     const pic = st.profilePictureEl();
     if (pic) {
@@ -181,7 +195,7 @@ export function init(api) {
         try { files = st.allAvatarFiles(); saved = await savedKeys(); } catch { return; }
         work.length = 0;
         const wanted = new Set();
-        for (const kind of ['card', 'page']) for (const f of files) {
+        for (const kind of (innerWidth > 1000 ? ['card'] : ['card', 'page'])) for (const f of files) {
             const key = plain(keyOf(f, kind, ''));
             wanted.add(key);
             if (!saved.has(key)) work.push([f, kind]);
@@ -200,6 +214,35 @@ export function init(api) {
         }
         if (work.length) setTimeout(() => idle(step, { timeout: 4000 }), 250); else stepping = false;
     }
-    setTimeout(prewarm, 5000);
-    try { st.on('CHARACTER_EDITED', () => setTimeout(prewarm, 3000)); } catch { /* optional */ }
+    // Not over a network link: a laptop reading the phone's SillyTavern would pull every full-size original across Wi-Fi.
+    // There copies are made only for pictures that are shown, once (they are kept in IndexedDB).
+    const local = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+    if (local) setTimeout(prewarm, 5000);
+    try { if (local) st.on('CHARACTER_EDITED', () => setTimeout(prewarm, 3000)); } catch { /* optional */ }
+}
+
+/** The small part of Cache Storage this module uses (open, match, put, keys, delete), kept in IndexedDB. */
+function idbCaches() {
+    const db = new Promise((ok, bad) => {
+        const r = indexedDB.open('ts-sharp', 1);
+        r.onupgradeneeded = () => r.result.createObjectStore('c');
+        r.onsuccess = () => ok(r.result);
+        r.onerror = () => bad(r.error);
+    });
+    const run = async (mode, fn) => {
+        const d = await db;
+        return new Promise((ok, bad) => {
+            const st = d.transaction('c', mode).objectStore('c');
+            const q = fn(st);
+            q.onsuccess = () => ok(q.result);
+            q.onerror = () => bad(q.error);
+        });
+    };
+    const cache = {
+        match: async (key) => { const b = await run('readonly', (s) => s.get(String(key))); return b ? { blob: async () => b } : undefined; },
+        put: async (key, res) => { const b = await res.blob(); await run('readwrite', (s) => s.put(b, String(key))); },
+        keys: async () => (await run('readonly', (s) => s.getAllKeys())).map((k) => ({ url: new URL(k, location.origin).href })),
+        delete: async (key) => { await run('readwrite', (s) => s.delete(String(key))); },
+    };
+    return { open: async () => cache };
 }

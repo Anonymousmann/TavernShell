@@ -48,6 +48,7 @@ export function init(api) {
             row.append(b);
         }
         box.append(row);
+        document.dispatchEvent(new CustomEvent('ts:sharp-scan'));
         return box;
     }
 
