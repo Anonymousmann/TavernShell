@@ -138,3 +138,4 @@ Owner's decisions about TavernShell, newest last. Any AI working on this project
 - 2026-12-30 (v0.7.21, owner): a tap anywhere outside an enlarged picture closes it, like its ✕. That tap presses nothing underneath.
 - 2026-12-30 (v0.7.22, owner): while a reply is coming, the character's portrait (with dots) stands where "Name is writing", the empty bubble and the Thinking line were; it gives way at the first real words. Continue, Write as me, retry and failed keep their words.
 - 2026-12-31: Laptop and desktop (1001px and wider) get their own layout, not the phone layout made wider: rail, portrait stage beside the chat, gallery pages, docked panels, centred dialogs. Motion added there on request ("cool moving uis"). The phone layout stays as it is.
+- 2027-01-01 (v0.8.1, owner): the home banner on a laptop shows the whole character picture in its own shape, never a zoomed strip of it.

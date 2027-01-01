@@ -122,7 +122,7 @@ body.ts-on.ts-skin-one {
     &[data-ts-h-cover] .ts-hello-title { font-size: 24px; letter-spacing: var(--t1-track); color: var(--ts-drawer-text); text-shadow: none; }
     html[data-ts-mode="light"] &[data-ts-h-cover] .ts-hello-title { color: var(--ts-drawer-text); text-shadow: none; }
     .ts-h-cont {
-        height: clamp(300px, 46dvh, 470px); margin: 0; align-items: center; border: 1px solid transparent; border-radius: 32px; box-shadow: var(--w-float);
+        height: clamp(320px, 50dvh, 540px); margin: 0; align-items: center; border: 1px solid transparent; border-radius: 32px; box-shadow: var(--w-float);
         background: radial-gradient(60% 130% at 0 100%, color-mix(in srgb, var(--ts-accent) 34%, transparent), transparent) padding-box, var(--t1-face), var(--t1-edge);
         transform: perspective(1400px) rotateX(calc(var(--ry, 0) * -1deg)) rotateY(calc(var(--rx, 0) * 1deg)); transition: transform 420ms var(--w-soft);
     }
@@ -132,10 +132,17 @@ body.ts-on.ts-skin-one {
         opacity: 0; transition: opacity 260ms;
     }
     .ts-h-cont:hover::before { opacity: 1; }
-    .ts-h-cont-pic {
-        inset: -12px -12px -12px auto; width: 58%; background-position: center 20%; animation: w-breathe 26s ease-in-out infinite alternate;
-        -webkit-mask-image: linear-gradient(90deg, transparent 2%, #000 52%); mask-image: linear-gradient(90deg, transparent 2%, #000 52%);
-        translate: calc(var(--rx, 0) * -5px) calc(var(--ry, 0) * -5px); transition: translate 420ms var(--w-soft);
+    /* Character pictures are tall. The whole picture stands framed on the right (never cut to a strip: owner, 2027-01-01);
+       a large, blurred copy of it only colours the banner behind. Both take the picture from the element's own inline style. */
+    .ts-h-cont-pic { inset: 0; background-size: 0 0; animation: none !important; }
+    .ts-h-cont-pic::before {
+        content: ""; position: absolute; inset: -6% -4% -6% 30%; background: inherit; background-size: cover; background-position: center 24%; opacity: .5; filter: blur(30px);   /* still picture: blurred once, then reused */
+        -webkit-mask-image: linear-gradient(90deg, transparent, #000 70%); mask-image: linear-gradient(90deg, transparent, #000 70%);
+    }
+    .ts-h-cont-pic::after {
+        content: ""; position: absolute; top: 24px; bottom: 24px; right: clamp(36px, 7vw, 120px); aspect-ratio: 2 / 3; background: inherit; background-size: cover; background-position: center;
+        border-radius: 20px; box-shadow: 0 0 0 1px rgba(255, 255, 255, .16), 0 30px 60px -18px rgba(0, 0, 0, .8);
+        translate: calc(var(--rx, 0) * 4px) calc(var(--ry, 0) * 4px); transition: translate 420ms var(--w-soft);
     }
     .ts-h-cont-tx { max-width: 56%; padding: 0 0 0 clamp(32px, 4vw, 64px); }
     .ts-h-cont-k { display: block; margin-bottom: 14px; font-size: 13px; font-weight: 600; color: var(--ts-accent); }
@@ -329,7 +336,7 @@ body.ts-on.ts-skin-one {
 
 @media (min-width: 1001px) and (prefers-reduced-motion: reduce) {
 body.ts-on.ts-skin-one {
-    #ts-amb i, #ts-hero .ts-hero-img, .ts-h-cont-pic, #ts-portrait-bg > img { animation: none !important; }
+    #ts-amb i, #ts-hero .ts-hero-img, #ts-portrait-bg > img { animation: none !important; }
     #top-settings-holder .drawer-content.openDrawer, #right-nav-panel.openDrawer { animation: none !important; }
     :is(.ts-fav, .ts-ex-card, .ts-h-cont, .character_select, .recentChat, .ts-h-cont-go, .ts-dock-btn svg, #send_but) { transform: none !important; translate: none !important; transition: none !important; }
     :is(.ts-rpg-sheet, .ts-th-sheet, .ts-lib-panel, .ts-ex-sheet) { transform: none !important; transition: opacity 140ms linear !important; }
