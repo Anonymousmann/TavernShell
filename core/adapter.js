@@ -298,6 +298,14 @@ export function setPersonality(text) {
     if (ch) ch.personality = text; // ST copies it on its debounced save; keep our check in step at once
     return true;
 }
+/** Opens ST's Advanced definitions popup at the Personality box. */
+export function openPersonality() {
+    const b = $id('advanced_div'), ta = $id('personality_textarea');
+    if (!b || !ta) return false;
+    if (!ta.offsetParent) b.click();
+    setTimeout(() => ta.scrollIntoView({ block: 'center' }), 350);
+    return true;
+}
 /** One quiet AI request with the current connection (no chat message is added). */
 export async function writeText({ system, prompt, length }) {
     return ctx().generateRaw({ systemPrompt: system, prompt, responseLength: length });

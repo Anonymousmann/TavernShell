@@ -1,4 +1,4 @@
-/* "Write personality" card on a character's page (ui/personality.js). Shown only when the Personality field is empty. */
+/* "Write personality" card on a character's page (ui/personality.js). Shown when the field is empty, or to show what was just written. */
 body.ts-on .ts-pers {
     margin: 10px 0; padding: 12px 14px; border-radius: var(--ts-radius-control);
     background: color-mix(in srgb, var(--ts-accent) 8%, var(--ts-field-bg));
@@ -14,6 +14,11 @@ body.ts-on .ts-pers-tag {
 }
 body.ts-on .ts-pers-msg { font-size: 12.5px; line-height: 1.4; opacity: .75; margin-bottom: 10px; }
 body.ts-on .ts-pers-msg.ts-pers-err { color: var(--ts-danger); opacity: 1; }
+body.ts-on .ts-pers-out {
+    max-height: 40vh; overflow-y: auto; margin-bottom: 10px; padding: 10px 12px; border-radius: var(--ts-radius-control);
+    background: var(--ts-field-bg); font-size: 13.5px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text;
+}
+body.ts-on .ts-pers-out[hidden] { display: none; }
 body.ts-on .ts-pers-row { display: flex; align-items: center; gap: 8px; }
 body.ts-on .ts-pers-btn {
     display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 14px; border: 0; border-radius: 999px;

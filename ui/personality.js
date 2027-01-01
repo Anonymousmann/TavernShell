@@ -2,11 +2,14 @@
 // personality, so the card arrives with an empty Personality field. On such a character's page this shows a small card
 // with one button. The connected AI reads the rest of the card (description, scenario, first message, examples, notes)
 // and writes a personality, which goes into SillyTavern's own Personality field (ST saves it like a typed edit).
-// Undo puts the field back to empty. Works in every skin; Classic mode: nothing.
+// The card then shows the text, an Edit button (opens that box) and Undo, which puts the field back to empty. Works in every skin; Classic mode: nothing.
 let api = null;
 let card = null, btn = null, msg = null, undo = null;
+let out = null, open = null, tag = null;
 let busy = false, lastAvatar = null;
+const written = new Set(); // characters we wrote for since ST was opened: their card keeps showing the text
 
+const WRITTEN = 'Saved in this character\'s Personality box (in Advanced definitions). This is what it says:';
 const SYSTEM = 'You write character card fields for a roleplay app. Reply with the field text only: no title, no preamble, no notes.';
 
 function buildPrompt(c) {
@@ -32,7 +35,10 @@ function build() {
     card = el('div', 'ts-pers');
     card.hidden = true;
     const head = el('div', 'ts-pers-head');
-    head.append(el('span', 'ts-pers-title', 'Personality'), el('span', 'ts-pers-tag', 'Empty'));
+    tag = el('span', 'ts-pers-tag', 'Empty');
+    head.append(el('span', 'ts-pers-title', 'Personality'), tag);
+    out = el('div', 'ts-pers-out');
+    out.hidden = true;
     msg = el('div', 'ts-pers-msg', 'This card has no personality. The AI can write one from the rest of the card.');
     const row = el('div', 'ts-pers-row');
     btn = el('button', 'ts-pers-btn');
@@ -41,11 +47,18 @@ function build() {
     undo = el('button', 'ts-pers-undo', 'Undo');
     undo.type = 'button';
     undo.hidden = true;
-    row.append(btn, undo);
-    card.append(head, msg, row);
+    open = el('button', 'ts-pers-undo', 'Edit');
+    open.type = 'button';
+    open.hidden = true;
+    open.addEventListener('click', () => { if (!api.st.openPersonality()) setMsg('Could not open it. Look in Advanced definitions.', true); });
+    row.append(btn, open, undo);
+    card.append(head, msg, out, row);
     btn.addEventListener('click', write);
     undo.addEventListener('click', () => {
-        if (api.st.setPersonality('')) { undo.hidden = true; setMsg('Removed. The field is empty again.'); btn.hidden = false; }
+        if (!api.st.setPersonality('')) return;
+        written.delete(lastAvatar);
+        sync();
+        setMsg('Removed. The field is empty again.');
     });
 }
 
@@ -58,13 +71,18 @@ function sync() {
     const anchor = api.st.personalityAnchor();
     if (!c || !anchor) { card.hidden = true; return; }
     if (card.nextElementSibling !== anchor) anchor.before(card);
-    if (c.avatar !== lastAvatar) { // another character: fresh card
+    const text = c.personality.trim();
+    const mine = written.has(c.avatar) && !!text; // show what we wrote, as the field holds it now
+    if (c.avatar !== lastAvatar || (!mine && !undo.hidden)) { // another character, or the field was cleared
         lastAvatar = c.avatar;
-        undo.hidden = true; btn.hidden = false;
         setMsg('This card has no personality. The AI can write one from the rest of the card.');
     }
-    const empty = !c.personality.trim();
-    card.hidden = !empty && undo.hidden;
+    if (mine) setMsg(WRITTEN);
+    out.textContent = mine ? text : '';
+    tag.textContent = mine ? 'Written by AI' : 'Empty';
+    out.hidden = open.hidden = undo.hidden = !mine;
+    btn.hidden = mine;
+    card.hidden = !!text && !mine;
 }
 
 async function write() {
@@ -85,9 +103,7 @@ async function write() {
         if (now.personality.trim()) throw new Error('The field is no longer empty; nothing was changed.');
         if (text.length < 20) throw new Error('The AI sent back an empty answer. Try again.');
         if (!api.st.setPersonality(text)) throw new Error('Could not find the Personality field.');
-        setMsg('Written and saved. Open Details (Advanced definitions) to read or edit it.');
-        undo.hidden = false;
-        btn.hidden = true;
+        written.add(c.avatar);
     } catch (err) {
         setMsg(err?.message ? `Not written: ${err.message}` : 'Not written. Check the AI connection and try again.', true);
     } finally {

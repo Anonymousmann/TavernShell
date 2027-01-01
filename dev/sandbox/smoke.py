@@ -88,7 +88,12 @@ with sync_playwright() as pw:
     val = p.evaluate("document.getElementById('personality_textarea').value")
     check('Write personality fills SillyTavern\'s Personality field', val.startswith('Calm, dry humour'), val[:40])
     shot(p, '06b-personality')
-    p.tap('.ts-pers-undo'); p.wait_for_timeout(1500)
+    check('Write personality: the card shows what was written', p.is_visible('.ts-pers-out') and p.inner_text('.ts-pers-out') == val.strip())
+    p.tap('.ts-pers-row button:has-text("Edit")'); p.wait_for_timeout(1200)
+    check('Write personality: Edit opens the Personality box', p.is_visible('#personality_textarea'))
+    shot(p, '06c-personality-edit')
+    p.evaluate("document.getElementById('character_cross').click()"); p.wait_for_timeout(800)
+    p.tap('.ts-pers-row button:has-text("Undo")'); p.wait_for_timeout(1500)
     check('Write personality Undo empties the field again', p.evaluate("!document.getElementById('personality_textarea').value"))
     p.evaluate("SillyTavern.getContext = window.__tsGC; 0")
     # ‹ on the page goes to the list, ‹ again closes.

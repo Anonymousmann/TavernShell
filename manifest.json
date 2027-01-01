@@ -6,7 +6,7 @@
     "js": "index.js",
     "css": "ui/base.css",
     "author": "TavernShell",
-    "version": "0.7.24",
+    "version": "0.7.25",
     "homePage": "",
     "auto_update": true
 }
