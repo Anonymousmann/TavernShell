@@ -16,6 +16,7 @@ export const DEFAULTS = {
     textNarr: '',          // ui/text-colors.js: your narration colour
     weather: 'off',
     msgStyle: 'bubbles',   // ui/novel.js: 'bubbles' | 'novel' (book-page reading mode)
+    // wideMotion (ui/wide.js): true = laptop motion always, false = calm, left out = automatic. Not listed here on purpose.
     autoUpdate: true,      // ui/auto-update.js: fetch new TavernShell versions and restart on the home screen
     smoothScreens: false,  // ui/transitions.js: View Transitions on chat open/back and card -> page (off until the owner has tried it)        // ui/weather.js: off | rain | snow | auto  // ui/portrait-accent.js: accent colour follows the character's picture
     portraitPos: 'top',

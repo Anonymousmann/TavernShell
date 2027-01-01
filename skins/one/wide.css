@@ -348,3 +348,15 @@ body.ts-on.ts-skin-one {
     #ts-dock::after, #ts-hub .ts-hub-sheet { transition-duration: 1ms !important; }
 }
 }
+
+/* Calm mode (ui/wide.js, setting wideMotion): the same stillness as reduced motion, for laptops whose drawing can't keep up
+   (Firefox without strong graphics). Lights, picture and cards stay, they just stop moving. Screens still fade in. */
+@media (min-width: 1001px) {
+body.ts-on.ts-skin-one[data-ts-calm] {
+    #ts-amb i, #ts-hero .ts-hero-img, #ts-portrait-bg > img { animation: none !important; will-change: auto; }
+    #ts-hero .ts-hero-img { transition: none !important; translate: none !important; }
+    .ts-h-cont-pic::after { translate: none; transition: none; }
+    :is(.ts-fav, .ts-ex-card, .ts-h-cont, .character_select, .recentChat, .ts-h-cont-go, .ts-dock-btn svg, #send_but) { transform: none !important; translate: none !important; transition: none !important; }
+    .ts-w-glare { display: none !important; }
+}
+}

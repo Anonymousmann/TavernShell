@@ -435,6 +435,7 @@ function syncOptions() {
     opt.portraitPos.pick(s.portraitPos === 'center' ? 'center' : 'top');
     opt.msgStyle.pick(s.msgStyle === 'novel' ? 'novel' : 'bubbles');
     opt.autoUpdate.checked = s.autoUpdate !== false;
+    opt.wideMotion.checked = s.wideMotion === true || (s.wideMotion === undefined && !document.body.hasAttribute('data-ts-calm'));
     opt.smoothScreens.checked = s.smoothScreens === true;
     opt.chatWindow.pick([0, 20, 40, 70].includes(Number(s.chatWindow)) ? Number(s.chatWindow) : 40);
     opt.weather.pick(['off', 'rain', 'snow', 'auto'].includes(s.weather) ? s.weather : 'off');
@@ -563,6 +564,7 @@ function build() {
             buildMsgStyle(),
             buildChatWindow(),
             toggleRow('autoUpdate', 'Update TavernShell automatically'),
+            toggleRow('wideMotion', 'Moving background and card tilt (laptop)'),
             toggleRow('smoothScreens', 'Smooth screen changes (new, try it)'),
             toggleRow('keepOocNote', 'Keep OOC note after sending'),
             toggleRow('hideOocFromAi', 'Hide OOC-only messages from the AI'),

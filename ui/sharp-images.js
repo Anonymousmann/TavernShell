@@ -22,6 +22,7 @@ export function init(api) {
     // where `caches` is missing: the copies went unmade and the soft thumbnails stayed (owner 2027-01-01). Use IndexedDB there.
     const caches_ = window.caches || idbCaches();
 
+    const local = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname); // false = reading SillyTavern over a network link
     const queue = [];
     let running = 0;
     const pending = new Map(); // key -> Promise<Blob|null>
@@ -48,7 +49,7 @@ export function init(api) {
     } catch { worker = null; }
     async function encode(url, w, h) {
         if (worker) return new Promise((ok, bad) => { const id = ++seq; waiting.set(id, { ok, bad }); worker.postMessage({ id, url, w, h, q: QUALITY }); });
-        const res = await fetch(url, { cache: 'no-store' });
+        const res = await fetch(url);
         if (!res.ok) return null;
         const bmp = await createImageBitmap(await res.blob());
         const scale = Math.min(1, w / bmp.width, h / bmp.height);
@@ -79,7 +80,7 @@ export function init(api) {
     }
 
     function pump() {
-        while (running < 2 && queue.length) {
+        while (running < (local ? 2 : 4) && queue.length) {
             const { img, kind } = queue.shift();
             running++;
             upgrade(img, kind).finally(() => { running--; delete img.dataset.tsQueued; pump(); });
@@ -96,10 +97,10 @@ export function init(api) {
         await swapIn(img, thumb, blob);
     }
 
-    async function showOriginal(img, thumb, file) {
+    async function showOriginal(img, thumb, file, expect = thumb) {
         const url = st.avatarFullUrl(file);
         try { const pre = new Image(); pre.src = url; await pre.decode(); } catch { /* swap anyway */ }
-        if (img.getAttribute('src') !== thumb) return;
+        if (img.getAttribute('src') !== expect) return;
         img.dataset.tsSharp = thumb;
         img.setAttribute('src', url);
         img.classList.remove('ts-sharp-wait');
@@ -128,7 +129,11 @@ export function init(api) {
         if (hit) { swapIn(img, thumb, hit); return; }
         if (kind === 'page') {
             // One big picture: show the full-size original right away (local, fast), make the WebP copy for next time.
-            showOriginal(img, thumb, file);
+            // Over a network link the original takes a while: if the card copy already exists, show that meanwhile (sharper than ST's thumbnail).
+            const card = await cached(file, 'card', version).catch(() => null);
+            let expect = thumb;
+            if (card) { await swapIn(img, thumb, card); expect = img.getAttribute('src'); }
+            showOriginal(img, thumb, file, expect);
             sharpBlob(file, kind, version);
             return;
         }
@@ -216,7 +221,6 @@ export function init(api) {
     }
     // Not over a network link: a laptop reading the phone's SillyTavern would pull every full-size original across Wi-Fi.
     // There copies are made only for pictures that are shown, once (they are kept in IndexedDB).
-    const local = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
     if (local) setTimeout(prewarm, 5000);
     try { if (local) st.on('CHARACTER_EDITED', () => setTimeout(prewarm, 3000)); } catch { /* optional */ }
 }

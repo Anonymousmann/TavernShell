@@ -3,7 +3,7 @@
 self.onmessage = async (e) => {
     const { id, url, w, h, q } = e.data;
     try {
-        const res = await fetch(url, { cache: 'no-store' });
+        const res = await fetch(url);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const bmp = await createImageBitmap(await res.blob());
         const scale = Math.min(1, w / bmp.width, h / bmp.height); // never upscale

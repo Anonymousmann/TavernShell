@@ -1,17 +1,40 @@
 // Movement for wide screens (laptop, desktop): a slow living background, cards that turn towards the pointer, a portrait with
 // depth, and the gliding tile in the rail. Styles: skins/one/wide.css (same 1001px limit as ui/drawers.css). On a phone this
 // does nothing. The pointer is read once per frame, and only the element under it is touched.
-import { hasState, watchState } from '../core/state.js';
+import { hasState, setState, watchState } from '../core/state.js';
 
 const CARDS = '.ts-fav, .ts-ex-card, .ts-h-cont, #rm_print_characters_block .character_select';
 const MAX = { card: 9, cover: 2.2 }; // degrees
 
 export function init(api) {
     if (!api.active) return;
+    let cur = null, frame = 0, ev = null;
     const wide = matchMedia('(min-width: 1001px)');
     const calm = matchMedia('(prefers-reduced-motion: reduce)');
     const mouse = matchMedia('(hover: hover) and (pointer: fine)');
     const $ = (id) => document.getElementById(id);
+
+    // ---- calm mode: the same look without the movement, for laptops that cannot draw it smoothly ----
+    // Setting wideMotion: true = always move, false = always calm, unset = automatic: calm in Firefox (owner's laptop lagged
+    // there, 2027-01-01), and on other browsers once the frame times stay slow for two checks in a row (remembered).
+    const firefox = /firefox/i.test(navigator.userAgent);
+    const slowKey = 'ts-slow-frames';
+    const calmNow = () => { const v = api.settings.wideMotion; return v === false || (v !== true && (firefox || localStorage.getItem(slowKey) === '1')); };
+    const applyCalm = () => { setState('calm', calmNow()); if (hasState('calm') && cur) { rest(cur); cur = null; } };
+    document.addEventListener('ts:settings-changed', (e) => { if (e.detail?.key === 'wideMotion') applyCalm(); });
+    function judge(round) {            // 2 s of frame times while the page sits still with its lights drifting
+        if (calmNow() || api.settings.wideMotion !== undefined || !wide.matches || document.hidden) return;
+        const d = []; let last = performance.now(), n = 0;
+        const tick = (now) => {
+            d.push(now - last); last = now;
+            if (++n < 90) return requestAnimationFrame(tick);
+            d.sort((a, b) => a - b);
+            if (d[d.length >> 1] <= 26) return;          // about 40 fps or better: fine
+            if (round === 1) { localStorage.setItem(slowKey, '1'); applyCalm(); } else setTimeout(() => judge(1), 5000);
+        };
+        requestAnimationFrame(tick);
+    }
+    document.addEventListener('ts:ready', () => setTimeout(() => judge(0), 4000), { once: true });
 
     // ---- living background ----
     function ambient() {
@@ -24,9 +47,9 @@ export function init(api) {
     }
     wide.addEventListener('change', () => { if (wide.matches) ambient(); else $('ts-amb')?.remove(); });
     ambient();
+    applyCalm();
 
     // ---- pointer: tilt, glare, portrait depth ----
-    let cur = null, frame = 0, ev = null;
     function rest(el) {
         delete el.dataset.tilt;
         for (const v of ['--rx', '--ry']) el.style.removeProperty(v);
@@ -58,7 +81,7 @@ export function init(api) {
         }
     }
     document.addEventListener('pointermove', (e) => {
-        if (!wide.matches || calm.matches || !mouse.matches || e.pointerType === 'touch') return;
+        if (!wide.matches || calm.matches || !mouse.matches || e.pointerType === 'touch' || hasState('calm')) return;
         ev = e;
         if (!frame) frame = requestAnimationFrame(paint);
     }, { passive: true });
