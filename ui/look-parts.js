@@ -92,7 +92,13 @@ function buildContinue() {
     const card = el('button', { type: 'button', class: 'ts-h-cont', 'data-key': key, 'aria-label': `Continue chat with ${name}` });
     const pic = el('span', { class: 'ts-h-cont-pic', 'aria-hidden': 'true' });
     const file = first.dataset.avatar;
-    if (file) pic.style.backgroundImage = `url("${api.st.avatarFullUrl(file)}")`;
+    if (file) {
+        const url = api.st.avatarFullUrl(file);
+        pic.style.backgroundImage = `url("${url}")`;
+        const im = new Image();   // its shape, so a wide screen can show the whole picture (skins/one/wide.css --ar)
+        im.onload = () => pic.style.setProperty('--ar', Math.min(1.3, Math.max(.5, im.naturalWidth / im.naturalHeight)).toFixed(4));
+        im.src = url;
+    }
     const tx = el('span', { class: 'ts-h-cont-tx' });
     const k = el('span', { class: 'ts-h-cont-k' }); k.textContent = 'Continue';
     const n = el('span', { class: 'ts-h-cont-n' }); n.textContent = name;

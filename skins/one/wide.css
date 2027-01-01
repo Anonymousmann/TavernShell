@@ -140,7 +140,7 @@ body.ts-on.ts-skin-one {
         -webkit-mask-image: linear-gradient(90deg, transparent, #000 70%); mask-image: linear-gradient(90deg, transparent, #000 70%);
     }
     .ts-h-cont-pic::after {
-        content: ""; position: absolute; top: 24px; bottom: 24px; right: clamp(36px, 7vw, 120px); aspect-ratio: 2 / 3; background: inherit; background-size: cover; background-position: center;
+        content: ""; position: absolute; top: 24px; bottom: 24px; right: clamp(36px, 7vw, 120px); aspect-ratio: var(--ar, .6667); background: inherit;   /* --ar = the picture's own shape (ui/look-parts.js) */ background-size: cover; background-position: center;
         border-radius: 20px; box-shadow: 0 0 0 1px rgba(255, 255, 255, .16), 0 30px 60px -18px rgba(0, 0, 0, .8);
         translate: calc(var(--rx, 0) * 4px) calc(var(--ry, 0) * 4px); transition: translate 420ms var(--w-soft);
     }
@@ -255,6 +255,11 @@ body.ts-on.ts-skin-one {
         padding: 14px 20px 20px !important; border: 1px solid transparent !important; border-radius: 28px !important; box-shadow: var(--w-float) !important;
         background: linear-gradient(var(--ts-drawer-bg), var(--ts-drawer-bg)) padding-box, var(--t1-edge) !important;
     }
+    /* The whole picture in its own shape, nothing trimmed and no button over it (owner, 2027-01-01). */
+    #right-nav-panel #avatar-and-name-block #avatar_div_div { align-self: center !important; width: fit-content !important; max-width: 100%; max-height: none; aspect-ratio: auto; }
+    #right-nav-panel #avatar_div_div img#avatar_load_preview { display: block; width: auto !important; height: min(54dvh, 640px) !important; max-width: 100% !important; object-fit: contain; }
+    #right-nav-panel #avatar_div_div::after { background: none; }
+    #right-nav-panel #avatar-and-name-block #ts-h-start { margin: 4px 0 8px; }
     #right-nav-panel #avatar_controls .form_create_bottom_buttons_block .menu_button:hover { background: var(--t1-face), var(--t1-lit) !important; transform: translateY(-2px); }
 
     /* ---------- Settings menu: slides out of the rail ---------- */

@@ -16,6 +16,7 @@ export const DEFAULTS = {
     textNarr: '',          // ui/text-colors.js: your narration colour
     weather: 'off',
     msgStyle: 'bubbles',   // ui/novel.js: 'bubbles' | 'novel' (book-page reading mode)
+    autoUpdate: true,      // ui/auto-update.js: fetch new TavernShell versions and restart on the home screen
     smoothScreens: false,  // ui/transitions.js: View Transitions on chat open/back and card -> page (off until the owner has tried it)        // ui/weather.js: off | rain | snow | auto  // ui/portrait-accent.js: accent colour follows the character's picture
     portraitPos: 'top',
     avatarShape: 'theme',  // Appearance pick: theme | circle | squircle | rounded | leaf (overrides the theme's shape)
@@ -89,10 +90,11 @@ const MODULES = [
     'ui/long-chat.js',
     'ui/look-switcher.js',
     'ui/wide.js',
+    'ui/auto-update.js',
 ];
 
 // Modules with no stylesheet of their own.
-const NO_CSS = new Set(['ui/skin.js', 'ui/slider-steps.js', 'ui/long-chat.js', 'ui/look-parts.js', 'ui/prompt-mode.js', 'ui/rpg-mode.js', 'ui/wide.js']);
+const NO_CSS = new Set(['ui/skin.js', 'ui/slider-steps.js', 'ui/long-chat.js', 'ui/look-parts.js', 'ui/prompt-mode.js', 'ui/rpg-mode.js', 'ui/wide.js', 'ui/auto-update.js']);
 
 // ---------- Fetch everything at once, while SillyTavern is still starting (speed, v0.7.0) ----------
 // This file runs seconds before SillyTavern is ready. The parts used to be fetched one after another AFTER that
